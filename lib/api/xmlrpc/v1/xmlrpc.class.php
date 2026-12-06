@@ -3555,7 +3555,7 @@ class TestlinkXMLRPCServer extends IXR_Server {
                     'outputFormat' => 'mapAccessByID'
             );
             $platformSet = (array)$this->tplanMgr->getPlatforms( $tplan_id, $opt );
-            $hasPlatforms = (count((array)$platformSet) > 0);
+            $hasPlatforms = (count( $platformSet ) > 0);
             $hasPlatformIDArgs = $this->_isParamPresent( self::$platformIDParamName );
 
             if($hasPlatforms) {

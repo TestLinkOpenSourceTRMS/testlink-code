@@ -1,0 +1,329 @@
+{
+  "base": "http://localhost/tl20-git/",
+  "user": "admin",
+  "capturedAt": "2026-12-07T12:40:38.004Z",
+  "browser": "131.0.6778.33",
+  "login": {
+    "url": "http://localhost/tl20-git/login.php?lang=en",
+    "ok": true,
+    "finalUrl": "http://localhost/tl20-git/index.php?caller=login&tproject_id=0",
+    "error": null
+  },
+  "tproject_id": "1",
+  "tplan_id": null,
+  "pages": [
+    {
+      "name": "home",
+      "url": "http://localhost/tl20-git/index.php?lang=en",
+      "note": "Landing shell",
+      "finalUrl": "http://localhost/tl20-git/index.php?lang=en",
+      "status": 200,
+      "ok": true,
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "failedRequests": [],
+      "notFound": [],
+      "uncaught": [],
+      "screenshot": "docs\\adminlte4-phase1-run2\\home.png",
+      "frames": [
+        "http://localhost/tl20-git/index.php?lang=en",
+        "http://localhost/tl20-git/lib/general/navBar.php?tproject_id=0&tplan_id=0&updateMainPage=1",
+        "http://localhost/tl20-git/lib/general/mainPage.php?tproject_id=0&tplan_id=0&projectView=0"
+      ],
+      "phpError": false
+    },
+    {
+      "name": "projectView",
+      "url": "http://localhost/tl20-git/lib/project/projectView.php?tproject_id=1&tplan_id=0",
+      "note": "Project-scoped page",
+      "finalUrl": "http://localhost/tl20-git/lib/project/projectView.php?tproject_id=1&tplan_id=0",
+      "status": 200,
+      "ok": true,
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "failedRequests": [],
+      "notFound": [],
+      "uncaught": [],
+      "screenshot": "docs\\adminlte4-phase1-run2\\projectView.png",
+      "frames": [
+        "http://localhost/tl20-git/lib/project/projectView.php?tproject_id=1&tplan_id=0"
+      ],
+      "phpError": true
+    },
+    {
+      "name": "usersView",
+      "url": "http://localhost/tl20-git/lib/usermanagement/usersView.php?tproject_id=1&tplan_id=0",
+      "note": "Project-scoped page",
+      "finalUrl": "http://localhost/tl20-git/lib/usermanagement/usersView.php?tproject_id=1&tplan_id=0",
+      "status": 200,
+      "ok": true,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "consoleWarnings": [],
+      "failedRequests": [
+        {
+          "url": "http://localhost/tl20-git/gui/themes/dashio/images/edit-undo.png",
+          "status": 404
+        },
+        {
+          "url": "http://localhost/tl20-git/gui/themes/dashio/images/reset_filter.png",
+          "status": 404
+        }
+      ],
+      "notFound": [
+        "http://localhost/tl20-git/gui/themes/dashio/images/edit-undo.png",
+        "http://localhost/tl20-git/gui/themes/dashio/images/reset_filter.png"
+      ],
+      "uncaught": [],
+      "screenshot": "docs\\adminlte4-phase1-run2\\usersView.png",
+      "frames": [
+        "http://localhost/tl20-git/lib/usermanagement/usersView.php?tproject_id=1&tplan_id=0"
+      ],
+      "phpError": false
+    },
+    {
+      "name": "usersAssign",
+      "url": "http://localhost/tl20-git/lib/usermanagement/usersAssign.php?featureType=testproject&tproject_id=1&tplan_id=0",
+      "note": "Project-scoped page",
+      "finalUrl": "http://localhost/tl20-git/lib/usermanagement/usersAssign.php?featureType=testproject&tproject_id=1&tplan_id=0",
+      "status": 200,
+      "ok": true,
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "failedRequests": [],
+      "notFound": [],
+      "uncaught": [],
+      "screenshot": "docs\\adminlte4-phase1-run2\\usersAssign.png",
+      "frames": [
+        "http://localhost/tl20-git/lib/usermanagement/usersAssign.php?featureType=testproject&tproject_id=1&tplan_id=0"
+      ],
+      "phpError": false
+    },
+    {
+      "name": "eventviewer",
+      "url": "http://localhost/tl20-git/lib/events/eventviewer.php?tproject_id=1&tplan_id=0",
+      "note": "Project-scoped page",
+      "finalUrl": "http://localhost/tl20-git/lib/events/eventviewer.php?tproject_id=1&tplan_id=0",
+      "status": 200,
+      "ok": true,
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "consoleWarnings": [],
+      "failedRequests": [
+        {
+          "url": "http://localhost/tl20-git/gui/themes/dashio/images/edit-undo.png",
+          "status": 404
+        },
+        {
+          "url": "http://localhost/tl20-git/gui/themes/dashio/images/question16_16.gif",
+          "status": 404
+        },
+        {
+          "url": "http://localhost/tl20-git/gui/themes/dashio/images/reset_filter.png",
+          "status": 404
+        }
+      ],
+      "notFound": [
+        "http://localhost/tl20-git/gui/themes/dashio/images/edit-undo.png",
+        "http://localhost/tl20-git/gui/themes/dashio/images/question16_16.gif",
+        "http://localhost/tl20-git/gui/themes/dashio/images/reset_filter.png"
+      ],
+      "uncaught": [],
+      "screenshot": "docs\\adminlte4-phase1-run2\\eventviewer.png",
+      "frames": [
+        "http://localhost/tl20-git/lib/events/eventviewer.php?tproject_id=1&tplan_id=0"
+      ],
+      "phpError": false
+    },
+    {
+      "name": "cfieldsView",
+      "url": "http://localhost/tl20-git/lib/cfields/cfieldsView.php?tproject_id=1&tplan_id=0",
+      "note": "Project-scoped page",
+      "finalUrl": "http://localhost/tl20-git/lib/cfields/cfieldsView.php?tproject_id=1&tplan_id=0",
+      "status": 200,
+      "ok": true,
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "failedRequests": [],
+      "notFound": [],
+      "uncaught": [],
+      "screenshot": "docs\\adminlte4-phase1-run2\\cfieldsView.png",
+      "frames": [
+        "http://localhost/tl20-git/lib/cfields/cfieldsView.php?tproject_id=1&tplan_id=0"
+      ],
+      "phpError": true
+    },
+    {
+      "name": "cfieldsAssign",
+      "url": "http://localhost/tl20-git/lib/cfields/cfieldsTprojectAssign.php?tproject_id=1&tplan_id=0",
+      "note": "Project-scoped page",
+      "finalUrl": "http://localhost/tl20-git/lib/cfields/cfieldsTprojectAssign.php?tproject_id=1&tplan_id=0",
+      "status": 200,
+      "ok": true,
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "failedRequests": [],
+      "notFound": [],
+      "uncaught": [],
+      "screenshot": "docs\\adminlte4-phase1-run2\\cfieldsAssign.png",
+      "frames": [
+        "http://localhost/tl20-git/lib/cfields/cfieldsTprojectAssign.php?tproject_id=1&tplan_id=0"
+      ],
+      "phpError": true
+    },
+    {
+      "name": "keywordsView",
+      "url": "http://localhost/tl20-git/lib/keywords/keywordsView.php?tproject_id=1&tplan_id=0",
+      "note": "Project-scoped page",
+      "finalUrl": "http://localhost/tl20-git/lib/keywords/keywordsView.php?tproject_id=1&tplan_id=0",
+      "status": 200,
+      "ok": true,
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "failedRequests": [],
+      "notFound": [],
+      "uncaught": [],
+      "screenshot": "docs\\adminlte4-phase1-run2\\keywordsView.png",
+      "frames": [
+        "http://localhost/tl20-git/lib/keywords/keywordsView.php?tproject_id=1&tplan_id=0"
+      ],
+      "phpError": true
+    },
+    {
+      "name": "platformsView",
+      "url": "http://localhost/tl20-git/lib/platforms/platformsView.php?tproject_id=1&tplan_id=0",
+      "note": "Project-scoped page",
+      "finalUrl": "http://localhost/tl20-git/lib/platforms/platformsView.php?tproject_id=1&tplan_id=0",
+      "status": 200,
+      "ok": true,
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "failedRequests": [],
+      "notFound": [],
+      "uncaught": [],
+      "screenshot": "docs\\adminlte4-phase1-run2\\platformsView.png",
+      "frames": [
+        "http://localhost/tl20-git/lib/platforms/platformsView.php?tproject_id=1&tplan_id=0"
+      ],
+      "phpError": true
+    },
+    {
+      "name": "reqOverview",
+      "url": "http://localhost/tl20-git/lib/requirements/reqOverview.php?tproject_id=1&tplan_id=0",
+      "note": "Project-scoped page",
+      "finalUrl": "http://localhost/tl20-git/lib/requirements/reqOverview.php?tproject_id=1&tplan_id=0",
+      "status": 200,
+      "ok": true,
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "failedRequests": [],
+      "notFound": [],
+      "uncaught": [],
+      "screenshot": "docs\\adminlte4-phase1-run2\\reqOverview.png",
+      "frames": [
+        "http://localhost/tl20-git/lib/requirements/reqOverview.php?tproject_id=1&tplan_id=0"
+      ],
+      "phpError": false
+    },
+    {
+      "name": "reqMonitor",
+      "url": "http://localhost/tl20-git/lib/requirements/reqMonitorOverview.php?tproject_id=1&tplan_id=0",
+      "note": "Project-scoped page",
+      "finalUrl": "http://localhost/tl20-git/lib/requirements/reqMonitorOverview.php?tproject_id=1&tplan_id=0",
+      "status": 200,
+      "ok": true,
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "failedRequests": [],
+      "notFound": [],
+      "uncaught": [],
+      "screenshot": "docs\\adminlte4-phase1-run2\\reqMonitor.png",
+      "frames": [
+        "http://localhost/tl20-git/lib/requirements/reqMonitorOverview.php?tproject_id=1&tplan_id=0"
+      ],
+      "phpError": false
+    },
+    {
+      "name": "tcSearch",
+      "url": "http://localhost/tl20-git/lib/testcases/tcSearch.php?doAction=userInput&tproject_id=1&tplan_id=0",
+      "note": "Project-scoped page",
+      "finalUrl": "http://localhost/tl20-git/lib/testcases/tcSearch.php?doAction=userInput&tproject_id=1&tplan_id=0",
+      "status": 200,
+      "ok": true,
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "failedRequests": [],
+      "notFound": [],
+      "uncaught": [],
+      "screenshot": "docs\\adminlte4-phase1-run2\\tcSearch.png",
+      "frames": [
+        "http://localhost/tl20-git/lib/testcases/tcSearch.php?doAction=userInput&tproject_id=1&tplan_id=0"
+      ],
+      "phpError": false
+    },
+    {
+      "name": "metricsDash",
+      "url": "http://localhost/tl20-git/lib/results/metricsDashboard.php?tproject_id=1&tplan_id=0",
+      "note": "Project-scoped page",
+      "finalUrl": "http://localhost/tl20-git/lib/results/metricsDashboard.php?tproject_id=1&tplan_id=0",
+      "status": 200,
+      "ok": true,
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "failedRequests": [],
+      "notFound": [],
+      "uncaught": [],
+      "screenshot": "docs\\adminlte4-phase1-run2\\metricsDash.png",
+      "frames": [
+        "http://localhost/tl20-git/lib/results/metricsDashboard.php?tproject_id=1&tplan_id=0"
+      ],
+      "phpError": true
+    },
+    {
+      "name": "planView",
+      "url": "http://localhost/tl20-git/lib/plan/planView.php?tproject_id=1&tplan_id=0",
+      "note": "Project-scoped page",
+      "finalUrl": "http://localhost/tl20-git/lib/plan/planView.php?tproject_id=1&tplan_id=0",
+      "status": 200,
+      "ok": true,
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "failedRequests": [],
+      "notFound": [],
+      "uncaught": [],
+      "screenshot": "docs\\adminlte4-phase1-run2\\planView.png",
+      "frames": [
+        "http://localhost/tl20-git/lib/plan/planView.php?tproject_id=1&tplan_id=0"
+      ],
+      "phpError": true
+    },
+    {
+      "name": "fullTextSearch",
+      "url": "http://localhost/tl20-git/lib/search/searchMgmt.php?tproject_id=1&tplan_id=0",
+      "note": "Project-scoped page",
+      "finalUrl": "http://localhost/tl20-git/lib/search/searchMgmt.php?tproject_id=1&tplan_id=0",
+      "status": 200,
+      "ok": true,
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "failedRequests": [],
+      "notFound": [],
+      "uncaught": [],
+      "screenshot": "docs\\adminlte4-phase1-run2\\fullTextSearch.png",
+      "frames": [
+        "http://localhost/tl20-git/lib/search/searchMgmt.php?tproject_id=1&tplan_id=0"
+      ],
+      "phpError": false
+    }
+  ],
+  "asset404Unique": [
+    "http://localhost/tl20-git/gui/themes/dashio/images/edit-undo.png",
+    "http://localhost/tl20-git/gui/themes/dashio/images/reset_filter.png",
+    "http://localhost/tl20-git/gui/themes/dashio/images/question16_16.gif"
+  ]
+}

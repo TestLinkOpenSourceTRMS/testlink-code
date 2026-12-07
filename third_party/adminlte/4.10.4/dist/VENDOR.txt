@@ -1,0 +1,39 @@
+AdminLTE v4.10.4 (pinned)
+=========================
+
+Vendored for the AdminLTE 4 theme migration (Phase 1) per
+MIGRATION_dashio_to_adminlte4.md (Decision D4: vendor locally, pinned, no CDN).
+
+Version : 4.10.4
+Source  : https://github.com/ColorlibHQ/AdminLTE/releases/tag/v4.10.4
+Zip     : admin-lte-v4.10.4.zip (5,117,823 bytes)
+Zip SHA256:
+  374125cc76a169c0be9a7d2b0047cac9cbfafbcce37ad286cd3c33b7a83fecd4
+License : MIT (see upstream)
+Vendored: 2026-12-07
+
+Files (relative to third_party/), with SHA256:
+
+36a871699fb3d9559403988a0033a3798e5efdd817e2e6b92b68b5ced8638aa3  380126  adminlte/4.10.4/dist/css/adminlte.css
+3810965ca8bcc73a63ffc9676086254c833dd52a58c766537434b6283aaaafbf  314397  adminlte/4.10.4/dist/css/adminlte.min.css
+33ffeb3dab92973d192411841741d9818a8ce9b804eea505f8f6b15fea788120   68096  adminlte/4.10.4/dist/js/adminlte.js
+a64f0b6d529497595de4ebf95c434885ef6041d87bd6f939f7fa9f1f215022a0   29883  adminlte/4.10.4/dist/js/adminlte.min.js
+
+Notes
+-----
+- `adminlte.min.css` is the single pre-built stylesheet. It ALREADY BUNDLES
+  Bootstrap 5.3.9 (it begins with Bootstrap's `:root` custom properties and all
+  BS5 component rules) and is fully self-contained: it has NO @font-face, NO
+  external font references, and only inline `url("data:image/svg+xml,...")`
+  for the small form-control/checkbox glyphs. So it needs no companion icon
+  font from this tree.
+- `adminlte.min.js` is the vanilla-JS component runtime (sidebar, treeview,
+  card widgets, color mode, ...). It has no jQuery dependency and coexists with
+  the application's own jQuery 3.4.1 (Decision D3).
+- Bootstrap 5 JavaScript is NOT bundled into adminlte.min.js; it is vendored
+  separately at third_party/bootstrap/5.3.9/ (see that VENDOR.txt). The chrome
+  (main.tpl, Phase 3) loads adminlte.min.js after bootstrap.bundle.min.js.
+- The release zip also ships demo-only content (sample pages, ~5 MB of demo
+  images under dist/assets/img, docs). Those are NOT vendored here: TestLink
+  builds its own chrome (Phase 3) with its own logo and does not use the demo
+  photos. Only the runtime css/js above are committed.

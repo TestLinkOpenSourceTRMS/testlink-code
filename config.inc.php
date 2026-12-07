@@ -121,6 +121,15 @@ $tlCfg->testlinkdotorg = 'http://www.testlink.org';
 /** GUI themes (base for CSS and images)- modify if you create own one */
 $tlCfg->theme_dir = 'gui/themes/default/';
 
+/** GUI template theme: 'dashio' (default, classic Dashio look) or 'adminlte4'
+    (AdminLTE 4 look, gui/templates/adminlte4/). The value selects the Smarty
+    template tree (gui/templates/<theme>/). A missing or unknown value falls
+    back to 'dashio'.
+    See MIGRATION_dashio_to_adminlte4.md (phase plan) and
+    lib/functions/tlsmarty.inc.php where the option is read.
+    @since 2.0.0 AdminLTE 4 migration */
+$tlCfg->theme = 'dashio'; // or 'adminlte4'
+
 /** Dir for compiled templates */
 $tlCfg->temp_dir = TL_ABS_PATH . 'gui' . DIRECTORY_SEPARATOR . 
                    'templates_c' . DIRECTORY_SEPARATOR;

@@ -1,0 +1,34 @@
+Bootstrap v5.3.9 (pinned)
+=========================
+
+Vendored for the AdminLTE 4 theme migration (Phase 1). AdminLTE 4.10.4 is built
+on Bootstrap 5.3.9 (its devDependencies pin `bootstrap ^5.3.9`), and the
+pinned-versions doc (docs/adminlte4-pinned-versions.md) lists Bootstrap 5.3.9
+as an AdminLTE dependency at `third_party/bootstrap/5.3.9/dist/`.
+
+Version : 5.3.9
+Source  : https://github.com/ColorlibHQ/AdminLTE/releases/tag/v4.10.4
+          (Bootstrap dist pulled from the official npm/jsDelivr dist, version-pinned
+          to the same 5.3.9 that AdminLTE 4.10.4 ships against:
+            https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/)
+License : MIT (see upstream)
+Vendored: 2026-12-07
+
+Files (relative to third_party/), with SHA256:
+
+9caac977a0af0c2229abd397eee3345899c4020da2a1a0b711c1cc543fe3719d  232360  bootstrap/5.3.9/dist/css/bootstrap.min.css
+4ad2ad30a7df1fa0a615c4cfeb1aeffbe92019a8dff0262c99464acbd56dca5c   80669  bootstrap/5.3.9/dist/js/bootstrap.bundle.min.js
+
+Notes
+-----
+- `bootstrap.bundle.min.js` is the Bootstrap 5 JS bundle that already includes
+  Popper 2 (the `@popperjs/core` UMD is inside it). So no separate Popper file
+  is needed; AdminLTE 4's demo pages load Popper separately only when using the
+  non-bundle `bootstrap.min.js`. The AdminLTE chrome (main.tpl, Phase 3) loads
+  this single bundle file.
+- `bootstrap.min.css` is the standalone Bootstrap 5 stylesheet. It is vendored
+  for offline completeness and for any Phase 3/4 page that wants raw Bootstrap
+  5 without the AdminLTE layer. NOTE: `adminlte.min.css` (in
+  third_party/adminlte/4.10.4/dist/css/) already bundles the same Bootstrap 5
+  CSS, so when a page loads adminlte.min.css it does NOT also need this file.
+  Load one or the other, not both, to avoid duplicate rules.

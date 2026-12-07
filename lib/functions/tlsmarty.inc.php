@@ -86,6 +86,8 @@ class TLSmarty extends Smarty {
   var $tlTemplateCfg;
 	var $dashioHome;
 	var $fontawesomeHome;
+	var $adminlteHome;
+  var $theme;
 
   function __construct() {
     global $tlCfg;
@@ -96,7 +98,15 @@ class TLSmarty extends Smarty {
 
     parent::__construct();
     
-    $main = TL_ABS_PATH . 'gui/templates/dashio/';
+    // GUI theme (template tree). 'dashio' (default) keeps the existing tree;
+    // 'adminlte4' selects the parallel AdminLTE 4 tree (Phase 2). Additive only;
+    // any missing/unknown value falls back to Dashio so the site keeps working.
+    $theme = isset($tlCfg->theme) ? $tlCfg->theme : 'dashio';
+    if ($theme !== 'adminlte4') $theme = 'dashio';
+    $this->theme = $theme;
+    $this->assign('theme', $theme);
+
+    $main = TL_ABS_PATH . 'gui/templates/' . $theme . '/';
 
     // @20230812 I need to review documentation about how this is used
     $this->template_dir = 
@@ -124,6 +134,12 @@ class TLSmarty extends Smarty {
     $this->dashioHome = 'gui/templates/dashio/dashio-template/';
     $this->assign('dashioHome', $this->dashioHome);
     $this->assign('dashioHomeURL', $basehref . $this->dashioHome);
+
+    // AdminLTE 4 runtime assets (Phase 1, additive). Assigned for both themes;
+    // Dashio templates simply never reference them.
+    $this->adminlteHome = 'third_party/adminlte/4.10.4/dist/';
+    $this->assign('adminlteHome', $this->adminlteHome);
+    $this->assign('adminlteHomeURL', $basehref . $this->adminlteHome);
 
     //$this->assign('fontawesomeHomeURL', $basehref . $this->dashioHome . 'lib/fontawesome-4.7.0');
     $this->assign('fontawesomeHomeURL', $basehref . $this->dashioHome . 'lib/fontawesome-free-6.2.0-web');

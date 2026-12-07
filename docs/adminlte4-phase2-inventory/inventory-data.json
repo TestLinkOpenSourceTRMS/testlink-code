@@ -1,0 +1,365 @@
+{
+  "generated": "2026-12-07T12:55:00.840Z",
+  "root": "gui/templates/adminlte4/",
+  "filesScanned": 266,
+  "filesWithHits": 8,
+  "totalMatchLines": 68,
+  "categoryTotals": {
+    "dashioHomeVar": 42,
+    "dashioTemplate": 0,
+    "bootstrapV3": 4,
+    "dcjqaccordion": 1,
+    "nicescroll": 1,
+    "gritter": 0,
+    "dataWidget": 0,
+    "dashioOther": 20
+  },
+  "categories": [
+    {
+      "id": "dashioHomeVar",
+      "label": "dashioHome / dashioHomeURL Smarty vars"
+    },
+    {
+      "id": "dashioTemplate",
+      "label": "dashio-template/ vendor-tree paths"
+    },
+    {
+      "id": "bootstrapV3",
+      "label": "Bootstrap 3.x asset paths"
+    },
+    {
+      "id": "dcjqaccordion",
+      "label": "jquery.dcjqaccordion (retired in Ph3)"
+    },
+    {
+      "id": "nicescroll",
+      "label": "jquery.nicescroll (retired in Ph3)"
+    },
+    {
+      "id": "gritter",
+      "label": "gritter notifications (BS5 toasts in Ph4)"
+    },
+    {
+      "id": "dataWidget",
+      "label": "data-widget= (AdminLTE-3 hook; -> data-lte-widget)"
+    },
+    {
+      "id": "dashioOther",
+      "label": "other \"dashio\" occurrences"
+    }
+  ],
+  "perFile": [
+    {
+      "file": "gui\\templates\\adminlte4\\content.tpl",
+      "hits": [
+        {
+          "line": 5,
+          "category": "dashioOther"
+        },
+        {
+          "line": 263,
+          "category": "dashioOther"
+        },
+        {
+          "line": 290,
+          "category": "dashioOther"
+        },
+        {
+          "line": 301,
+          "category": "dashioOther"
+        },
+        {
+          "line": 332,
+          "category": "dashioOther"
+        },
+        {
+          "line": 344,
+          "category": "dashioOther"
+        },
+        {
+          "line": 477,
+          "category": "dashioOther"
+        },
+        {
+          "line": 489,
+          "category": "dashioOther"
+        },
+        {
+          "line": 501,
+          "category": "dashioOther"
+        },
+        {
+          "line": 513,
+          "category": "dashioOther"
+        },
+        {
+          "line": 547,
+          "category": "dashioOther"
+        },
+        {
+          "line": 553,
+          "category": "dashioOther"
+        },
+        {
+          "line": 556,
+          "category": "dashioOther"
+        }
+      ]
+    },
+    {
+      "file": "gui\\templates\\adminlte4\\mainPage.tpl",
+      "hits": [
+        {
+          "line": 21,
+          "category": "dashioHomeVar"
+        },
+        {
+          "line": 22,
+          "category": "dashioHomeVar"
+        },
+        {
+          "line": 24,
+          "category": "dashioHomeVar"
+        },
+        {
+          "line": 27,
+          "category": "dashioHomeVar"
+        },
+        {
+          "line": 28,
+          "category": "dashioHomeVar"
+        },
+        {
+          "line": 61,
+          "category": "dashioOther"
+        },
+        {
+          "line": 67,
+          "category": "dashioOther"
+        },
+        {
+          "line": 70,
+          "category": "dashioOther"
+        },
+        {
+          "line": 85,
+          "category": "dashioHomeVar"
+        },
+        {
+          "line": 86,
+          "category": "dashioHomeVar"
+        },
+        {
+          "line": 88,
+          "category": "dashioHomeVar"
+        },
+        {
+          "line": 90,
+          "category": "dashioHomeVar"
+        },
+        {
+          "line": 93,
+          "category": "dashioHomeVar"
+        }
+      ]
+    },
+    {
+      "file": "gui\\templates\\adminlte4\\main.tpl",
+      "hits": [
+        {
+          "line": 10,
+          "category": "dashioOther"
+        },
+        {
+          "line": 13,
+          "category": "dashioHomeVar"
+        },
+        {
+          "line": 14,
+          "category": "dashioHomeVar"
+        },
+        {
+          "line": 17,
+          "category": "dashioHomeVar"
+        },
+        {
+          "line": 21,
+          "category": "dashioHomeVar"
+        },
+        {
+          "line": 22,
+          "category": "dashioHomeVar"
+        },
+        {
+          "line": 23,
+          "category": "dashioHomeVar"
+        },
+        {
+          "line": 24,
+          "category": "dashioHomeVar"
+        },
+        {
+          "line": 44,
+          "category": "dashioHomeVar"
+        },
+        {
+          "line": 49,
+          "category": "bootstrapV3"
+        },
+        {
+          "line": 50,
+          "category": "dcjqaccordion"
+        },
+        {
+          "line": 52,
+          "category": "nicescroll"
+        }
+      ]
+    },
+    {
+      "file": "gui\\templates\\adminlte4\\login\\login-dashio.tpl",
+      "hits": [
+        {
+          "line": 12,
+          "category": "dashioHomeVar"
+        },
+        {
+          "line": 15,
+          "category": "dashioHomeVar"
+        },
+        {
+          "line": 16,
+          "category": "dashioHomeVar"
+        },
+        {
+          "line": 19,
+          "category": "dashioHomeVar"
+        },
+        {
+          "line": 24,
+          "category": "dashioHomeVar"
+        },
+        {
+          "line": 25,
+          "category": "dashioHomeVar"
+        },
+        {
+          "line": 28,
+          "category": "dashioOther"
+        },
+        {
+          "line": 29,
+          "category": "dashioOther"
+        },
+        {
+          "line": 110,
+          "category": "dashioHomeVar"
+        },
+        {
+          "line": 111,
+          "category": "dashioHomeVar"
+        },
+        {
+          "line": 115,
+          "category": "dashioHomeVar"
+        }
+      ]
+    },
+    {
+      "file": "gui\\templates\\adminlte4\\navBar.tpl",
+      "hits": [
+        {
+          "line": 20,
+          "category": "dashioHomeVar"
+        },
+        {
+          "line": 25,
+          "category": "dashioHomeVar"
+        },
+        {
+          "line": 26,
+          "category": "dashioHomeVar"
+        },
+        {
+          "line": 114,
+          "category": "dashioHomeVar"
+        },
+        {
+          "line": 115,
+          "category": "dashioHomeVar"
+        },
+        {
+          "line": 116,
+          "category": "dashioHomeVar"
+        },
+        {
+          "line": 119,
+          "category": "dashioHomeVar"
+        }
+      ]
+    },
+    {
+      "file": "gui\\templates\\adminlte4\\include\\supportJS.inc.tpl",
+      "hits": [
+        {
+          "line": 7,
+          "category": "dashioHomeVar"
+        },
+        {
+          "line": 9,
+          "category": "dashioHomeVar"
+        },
+        {
+          "line": 10,
+          "category": "dashioHomeVar"
+        },
+        {
+          "line": 11,
+          "category": "dashioHomeVar"
+        },
+        {
+          "line": 13,
+          "category": "dashioHomeVar"
+        }
+      ]
+    },
+    {
+      "file": "gui\\templates\\adminlte4\\include\\inc_head.tpl",
+      "hits": [
+        {
+          "line": 24,
+          "category": "dashioOther"
+        },
+        {
+          "line": 99,
+          "category": "dashioHomeVar"
+        },
+        {
+          "line": 104,
+          "category": "dashioHomeVar"
+        },
+        {
+          "line": 105,
+          "category": "dashioHomeVar"
+        }
+      ]
+    },
+    {
+      "file": "gui\\templates\\adminlte4\\include\\bootstrap.inc.tpl",
+      "hits": [
+        {
+          "line": 1,
+          "category": "bootstrapV3"
+        },
+        {
+          "line": 2,
+          "category": "bootstrapV3"
+        },
+        {
+          "line": 4,
+          "category": "bootstrapV3"
+        }
+      ]
+    }
+  ]
+}

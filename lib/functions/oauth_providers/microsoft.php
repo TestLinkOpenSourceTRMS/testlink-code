@@ -54,7 +54,6 @@ function oauth_get_token($authCfg, $code) {
     echo '</pre>';
     die();
   }
-  curl_close($curl);
   $tokenInfo = json_decode($result_curl);
 
   // If token is received start session
@@ -74,7 +73,6 @@ function oauth_get_token($authCfg, $code) {
 
     $result_curl = curl_exec($curl);
     $userInfo = json_decode($result_curl, true);
-    curl_close($curl);
 
     if (!isset($userInfo['userPrincipalName'])) {
       $result->status['msg'] = 'User ID is empty';

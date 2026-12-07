@@ -3566,7 +3566,7 @@ class testcase extends tlObjectWithAttachments {
     }
 
     switch( $my['opt']['accessKey'] ) {
-      case 'testcase_id,tcversion_id';
+      case 'testcase_id,tcversion_id':
         $items = $this->db->fetchMapRowsIntoMap($sql,'testcase_id','tcversion_id',database::CUMULATIVE);
       break;
 
@@ -10013,7 +10013,7 @@ class testcase extends tlObjectWithAttachments {
     }
 
     switch( $my['opt']['accessKey'] ) {
-      case 'testcase_id,tcversion_id';
+      case 'testcase_id,tcversion_id':
         $items = $this->db->fetchMapRowsIntoMap($sql,'testcase_id','tcversion_id',database::CUMULATIVE);
       break;
 
@@ -10183,7 +10183,7 @@ class testcase extends tlObjectWithAttachments {
     }
 
     switch( $my['opt']['accessKey'] ) {
-      case 'testcase_id,tcversion_id';
+      case 'testcase_id,tcversion_id':
         $items = $this->db->fetchMapRowsIntoMap($sql,'testcase_id','tcversion_id',database::CUMULATIVE);
       break;
 

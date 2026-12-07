@@ -52,7 +52,6 @@ function oauth_get_token($authCfg, $code) {
     echo '</pre>';
     die();
   }
-  curl_close($curl);
   $tokenInfo = json_decode($result_curl);
 
   // If token is received start session
@@ -72,7 +71,6 @@ function oauth_get_token($authCfg, $code) {
     curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
     $result_curl = curl_exec($curl);
     $userInfo = json_decode($result_curl, true);
-    curl_close($curl);
 
     if (!isset($userInfo['login'])) {
       $result->status['msg'] = 'User ID is empty';
@@ -87,7 +85,6 @@ function oauth_get_token($authCfg, $code) {
     curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
     $result_curl = curl_exec($curl);
     $emailInfo = json_decode($result_curl, true);
-    curl_close($curl);
 
 
     $result->options = new stdClass();

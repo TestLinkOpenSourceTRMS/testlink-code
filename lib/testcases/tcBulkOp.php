@@ -52,7 +52,7 @@ function init_args(&$tcaseMgr)
   $args->doAction = isset($_REQUEST['doAction']) ? $_REQUEST['doAction'] : null;
   switch($args->doAction)
   {
-    case 'apply';
+    case 'apply':
     break;
 
     default:

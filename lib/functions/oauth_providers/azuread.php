@@ -38,7 +38,6 @@ function oauth_get_token($authCfg, $code) {
   curl_setopt($token_curl, CURLOPT_RETURNTRANSFER, true);
   curl_setopt($token_curl, CURLOPT_SSL_VERIFYPEER, false);
   $result_token_curl = curl_exec($token_curl);
-  curl_close($token_curl);
   $tokenInfo = json_decode($result_token_curl, true);
 
   // To get user principal name, given name, and surname from token endpoint, Directory.ReadWriteAll permission is required.
@@ -53,7 +52,6 @@ function oauth_get_token($authCfg, $code) {
   curl_setopt($graph_curl, CURLOPT_RETURNTRANSFER, true);
   curl_setopt($graph_curl, CURLOPT_SSL_VERIFYPEER, false);
   $result_graph_curl = curl_exec($graph_curl);
-  curl_close($graph_curl);
   $userInfo = json_decode($result_graph_curl, true);
 
   // At this point we may turn to the user_info endpoint for additional information

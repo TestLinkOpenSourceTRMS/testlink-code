@@ -611,7 +611,7 @@ class requirement_spec_mgr extends tlObjectWithAttachments
 	$sql = "/* $debugMsg */ SELECT NH_REQ.id FROM {$this->tables['nodes_hierarchy']} NH_REQ ";
 	$addFields = '';
 	switch($range) {
-		case 'all';
+		case 'all':
 		break;
 
 		case 'assigned':
@@ -675,7 +675,7 @@ class requirement_spec_mgr extends tlObjectWithAttachments
 			$addFields = '';
 			switch($range)
 			{
-				case 'all';
+				case 'all':
 				break;
 
 				case 'assigned':

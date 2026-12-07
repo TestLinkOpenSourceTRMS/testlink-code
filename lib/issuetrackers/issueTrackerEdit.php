@@ -47,7 +47,7 @@ function renderGui(&$dbHandler,&$argsObj,$guiObj,$opObj,$templateCfg) {
     case "doDelete":
     case "doCreate":
     case "doUpdate":
-    case "checkConnection";
+    case "checkConnection":
         $key2loop = get_object_vars($opObj);
         foreach($key2loop as $key => $value) {
           $guiObj->$key = $value;

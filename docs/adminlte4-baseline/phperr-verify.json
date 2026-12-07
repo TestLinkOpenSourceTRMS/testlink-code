@@ -1,0 +1,55 @@
+{
+  "projectView": {
+    "url": "http://localhost/tl20-git/lib/project/projectView.php?tproject_id=1&tplan_id=0",
+    "n": 1,
+    "samples": [
+      "emes/default/images/upload_16_greyed.png&quot;<br><b>warning<\\/b> =&gt; &quot;http://localhost/tl20-git/gui/themes/defau"
+    ]
+  },
+  "cfieldsView": {
+    "url": "http://localhost/tl20-git/lib/cfields/cfieldsView.php?tproject_id=1&tplan_id=0",
+    "n": 1,
+    "samples": [
+      "emes/default/images/upload_16_greyed.png&quot;<br><b>warning<\\/b> =&gt; &quot;http://localhost/tl20-git/gui/themes/defau"
+    ]
+  },
+  "cfieldsAssign": {
+    "url": "http://localhost/tl20-git/lib/cfields/cfieldsTprojectAssign.php?tproject_id=1&tplan_id=0",
+    "n": 1,
+    "samples": [
+      "emes/default/images/upload_16_greyed.png&quot;<br><b>warning<\\/b> =&gt; &quot;http://localhost/tl20-git/gui/themes/defau"
+    ]
+  },
+  "keywordsView": {
+    "url": "http://localhost/tl20-git/lib/keywords/keywordsView.php?tproject_id=1&tplan_id=0",
+    "n": 1,
+    "samples": [
+      "emes/default/images/upload_16_greyed.png&quot;<br><b>warning<\\/b> =&gt; &quot;http://localhost/tl20-git/gui/themes/defau"
+    ]
+  },
+  "platformsView": {
+    "url": "http://localhost/tl20-git/lib/platforms/platformsView.php?tproject_id=1&tplan_id=0",
+    "n": 3,
+    "samples": [
+      "atform<\\/b> =&gt; &quot;Delete platform?&quot;<br><b>warning_delete_platform<\\/b> =&gt; &quot;You are going to delete: %",
+      "&lt;b&gt;ALL&lt;/b&gt; execution data...&quot;<br><b>warning_cannot_delete_platform<\\/b> =&gt; &quot;&lt;b&gt;%s&lt;/b&g",
+      "emes/default/images/upload_16_greyed.png&quot;<br><b>warning<\\/b> =&gt; &quot;http://localhost/tl20-git/gui/themes/defau"
+    ]
+  },
+  "metricsDash": {
+    "url": "http://localhost/tl20-git/lib/results/metricsDashboard.php?tproject_id=1&tplan_id=0",
+    "n": 2,
+    "samples": [
+      "<html><head></head><body><br> <b>Fatal error</b>: Uncaught TypeError: array_keys(): Argument #1 ($arra",
+      "html><head></head><body><br> <b>Fatal error</b>: Uncaught TypeError: array_keys(): Argument #1 ($array) must be of type"
+    ]
+  },
+  "planView": {
+    "url": "http://localhost/tl20-git/lib/plan/planView.php?tproject_id=1&tplan_id=0",
+    "n": 2,
+    "samples": [
+      "te_testplans<\\/b> =&gt; &quot;Inactivate&quot;<br><b>warning<\\/b> =&gt; &quot;Warning!!&quot;<br><b>no_testplan_checked<",
+      "emes/default/images/upload_16_greyed.png&quot;<br><b>warning<\\/b> =&gt; &quot;http://localhost/tl20-git/gui/themes/defau"
+    ]
+  }
+}

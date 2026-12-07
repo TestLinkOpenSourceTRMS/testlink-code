@@ -5,3 +5,12 @@ config_db.inc.php
 /custom_config.inc.php
 **/._*
 upload_area/**
+
+# --- AdminLTE 4 migration tooling (Phase 0+) ---
+# Node-based screenshot/verification harness. Do not commit deps or lockfile;
+# `tools/*.js` (the method) and docs/ are committed, the runtime deps are not.
+node_modules/
+package.json
+package-lock.json
+pw-chromium/
+pw-install/

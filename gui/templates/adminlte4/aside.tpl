@@ -11,9 +11,10 @@ nav-link, nav-icon, nav-treeview).
 The expand/collapse of the whole sidebar is driven from the top bar via the
 shell script (parent.tl4Shell.toggleSidebar()), which toggles the
 .sidebar-collapse class on .app-sidebar; adminlte4 testlink.css handles the
-layout shift. Sub-menus are simple open/close on click (no AdminLTE treeview
-JS is required in Phase 3; the adminlte4-frame.js can enable data-lte-toggle
-later if needed).
+layout shift. Sub-menus expand/collapse via the AdminLTE 4 treeview: each parent link
+carries data-lte-toggle="treeview" and adminlte.min.js (loaded on every document
+that renders this aside) handles the click (adds .menu-open, slides the
+.nav-treeview).
 *}
 {$whoami = $smarty.template}
 {include file="./labels/labels.$whoami"}
@@ -40,8 +41,8 @@ later if needed).
           {/if}
 
           {if $gui->showMenu.search == true}
-          <li class="nav-item">
-            <a id="a_search" class="nav-link {$gui->activeMenu.search}" href="javascript:;">
+          <li class="nav-item {if $gui->activeMenu.search == "active"}menu-open{/if}">
+            <a id="a_search" class="nav-link {$gui->activeMenu.search}" href="javascript:;" data-lte-toggle="treeview">
               <i class="nav-icon fas fa-search"></i>
               <p>{$labels.search} <i class="nav-arrow fas fa-chevron-right"></i></p>
             </a>
@@ -63,8 +64,8 @@ later if needed).
           {/if}
 
           {if $gui->showMenu.system == true}
-          <li class="nav-item">
-            <a id="system" class="nav-link {$gui->activeMenu.system}" href="javascript:;">
+          <li class="nav-item {if $gui->activeMenu.system == "active"}menu-open{/if}">
+            <a id="system" class="nav-link {$gui->activeMenu.system}" href="javascript:;" data-lte-toggle="treeview">
               <i class="nav-icon fas fa-desktop"></i>
               <p>{$labels.system} <i class="nav-arrow fas fa-chevron-right"></i></p>
             </a>
@@ -104,8 +105,8 @@ later if needed).
           {/if}
 
           {if $gui->showMenu.projects == true}
-          <li class="nav-item">
-            <a id="projects" class="nav-link {$gui->activeMenu.projects}" href="javascript:;">
+          <li class="nav-item {if $gui->activeMenu.projects == "active"}menu-open{/if}">
+            <a id="projects" class="nav-link {$gui->activeMenu.projects}" href="javascript:;" data-lte-toggle="treeview">
               <i class="nav-icon fas fa-flask"></i>
               <p>{$labels.projects} <i class="nav-arrow fas fa-chevron-right"></i></p>
             </a>
@@ -151,8 +152,8 @@ later if needed).
           {/if}
 
           {if $gui->showMenu.requirements_design == true}
-          <li class="nav-item">
-            <a class="nav-link {$gui->activeMenu.requirements_design}" href="javascript:;">
+          <li class="nav-item {if $gui->activeMenu.requirements_design == "active"}menu-open{/if}">
+            <a class="nav-link {$gui->activeMenu.requirements_design}" href="javascript:;" data-lte-toggle="treeview">
               <i class="nav-icon fas fa-prescription-bottle"></i>
               <p>{$labels.requirements_design} <i class="nav-arrow fas fa-chevron-right"></i></p>
             </a>
@@ -189,8 +190,8 @@ later if needed).
           {/if}
 
           {if $gui->showMenu.tests_design == true}
-          <li class="nav-item">
-            <a class="nav-link {$gui->activeMenu.tests_design}" href="javascript:;">
+          <li class="nav-item {if $gui->activeMenu.tests_design == "active"}menu-open{/if}">
+            <a class="nav-link {$gui->activeMenu.tests_design}" href="javascript:;" data-lte-toggle="treeview">
               <i class="nav-icon fas fa-drafting-compass"></i>
               <p>{$labels.tests_design} <i class="nav-arrow fas fa-chevron-right"></i></p>
             </a>
@@ -224,8 +225,8 @@ later if needed).
           {/if}
 
           {if $gui->showMenu.plans == true}
-          <li class="nav-item">
-            <a class="nav-link {$gui->activeMenu.plans}" href="javascript:;">
+          <li class="nav-item {if $gui->activeMenu.plans == "active"}menu-open{/if}">
+            <a class="nav-link {$gui->activeMenu.plans}" href="javascript:;" data-lte-toggle="treeview">
               <i class="nav-icon fas fa-swatchbook"></i>
               <p>{$labels.title_test_plan_mgmt} <i class="nav-arrow fas fa-chevron-right"></i></p>
             </a>
@@ -278,8 +279,8 @@ later if needed).
           {/if}
 
           {if $gui->showMenu.execution == true}
-          <li class="nav-item">
-            <a class="nav-link {$gui->activeMenu.execution}" href="javascript:;">
+          <li class="nav-item {if $gui->activeMenu.execution == "active"}menu-open{/if}">
+            <a class="nav-link {$gui->activeMenu.execution}" href="javascript:;" data-lte-toggle="treeview">
               <i class="nav-icon fas fa-gamepad"></i>
               <p>{$labels.testcase_execution} <i class="nav-arrow fas fa-chevron-right"></i></p>
             </a>

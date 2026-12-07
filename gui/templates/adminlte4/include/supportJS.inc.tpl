@@ -2,13 +2,16 @@
  * TestLink Open Source Project - http://testlink.sourceforge.net/
  * @filesource  supportJS.inc.tpl
  *
+ * AdminLTE 4 variant: loads the AdminLTE 4 core JS, which drives the
+ * sidebar sub-menus (native treeview, triggered by data-lte-toggle="treeview"
+ * in aside.tpl). The legacy Dashio dcjqaccordion left-bar scripts are NOT
+ * loaded here: they target the old Dashio markup (dcjq-*, sub-menu, #sidebar)
+ * and would fight the AdminLTE treeview over the same #nav-accordion.
+ *
+ * The Bootstrap 3.4.1 bundle is kept: DataTables (Bootstrap 3 flavour) and
+ * other legacy components still expect it on leaf pages (Phase 4 scope).
  *}
 
 <script src="{$dashioHome}lib/bootstrap/js/bootstrap.min.js"></script>
-<script class="include" type="text/javascript" 
-  src="{$dashioHome}lib/jquery.dcjqaccordion.2.7.js"></script>
-<script src="{$dashioHome}lib/jquery.scrollTo.min.js"></script>
-<script src="{$dashioHome}lib/jquery.nicescroll.js" type="text/javascript"></script>  
-
-<script src="{$dashioHome}lib/left-bar-scripts.js"></script>
+<script src="{$adminlteHomeURL}js/adminlte.min.js"></script>
 

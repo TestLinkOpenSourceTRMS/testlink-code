@@ -37,6 +37,10 @@ frmInner.tpl (AdminLTE 4 chrome CSS + adminlte4 frame.css flex layout).
 
     	<script type="text/javascript" src="{$basehref}third_party/chosen/chosen.jquery.js"></script>
     	{include file="bootstrap.inc.tpl"}
+
+    	{* AdminLTE 4 core JS: drives the sidebar sub-menu treeview (see aside.tpl) *}
+    	<script src="{$adminlteHomeURL}js/adminlte.min.js"></script>
+
     </head>
     <body class="workbench-body" style="margin:0;overflow:hidden;background:#f4f6f9;">
       {include file="aside.tpl"}

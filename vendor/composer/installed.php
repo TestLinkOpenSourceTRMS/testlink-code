@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => '__root__',
-        'pretty_version' => 'dev-2.0.0-20220827-PHP8.1',
-        'version' => 'dev-2.0.0-20220827-PHP8.1',
-        'reference' => 'b4916d04f555d1b6b0e708135b284c06fd8d0bdc',
+        'pretty_version' => 'dev-2.0.0-December-2026-AdminLTE4',
+        'version' => 'dev-2.0.0-December-2026-AdminLTE4',
+        'reference' => 'a756e21e594714cf6266c882265388a25619a903',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -11,9 +11,9 @@
     ),
     'versions' => array(
         '__root__' => array(
-            'pretty_version' => 'dev-2.0.0-20220827-PHP8.1',
-            'version' => 'dev-2.0.0-20220827-PHP8.1',
-            'reference' => 'b4916d04f555d1b6b0e708135b284c06fd8d0bdc',
+            'pretty_version' => 'dev-2.0.0-December-2026-AdminLTE4',
+            'version' => 'dev-2.0.0-December-2026-AdminLTE4',
+            'reference' => 'a756e21e594714cf6266c882265388a25619a903',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

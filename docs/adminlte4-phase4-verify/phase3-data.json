@@ -1,0 +1,293 @@
+{
+  "base": "http://localhost/tl20-git/",
+  "user": "admin",
+  "capturedAt": "2026-12-07T18:26:52.325Z",
+  "browser": "131.0.6778.33",
+  "login": {
+    "url": "http://localhost/tl20-git/login.php?lang=en",
+    "ok": true,
+    "finalUrl": "http://localhost/tl20-git/index.php?caller=login&tproject_id=0",
+    "error": null
+  },
+  "tproject_id": "1",
+  "tplan_id": null,
+  "pages": [
+    {
+      "name": "home",
+      "url": "http://localhost/tl20-git/index.php?lang=en",
+      "note": "Landing shell",
+      "finalUrl": "http://localhost/tl20-git/index.php?lang=en",
+      "status": 200,
+      "ok": true,
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "failedRequests": [],
+      "notFound": [],
+      "uncaught": [],
+      "screenshot": "docs\\adminlte4-phase4-verify\\home.png",
+      "frames": [
+        "http://localhost/tl20-git/index.php?lang=en",
+        "http://localhost/tl20-git/lib/general/navBar.php?tproject_id=0&tplan_id=0&updateMainPage=1",
+        "http://localhost/tl20-git/lib/general/mainPage.php?tproject_id=0&tplan_id=0&projectView=0"
+      ],
+      "phpError": false
+    },
+    {
+      "name": "projectView",
+      "url": "http://localhost/tl20-git/lib/project/projectView.php?tproject_id=1&tplan_id=0",
+      "note": "Project-scoped page",
+      "finalUrl": "http://localhost/tl20-git/lib/project/projectView.php?tproject_id=1&tplan_id=0",
+      "status": 200,
+      "ok": true,
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "failedRequests": [],
+      "notFound": [],
+      "uncaught": [],
+      "screenshot": "docs\\adminlte4-phase4-verify\\projectView.png",
+      "frames": [
+        "http://localhost/tl20-git/lib/project/projectView.php?tproject_id=1&tplan_id=0"
+      ],
+      "phpError": false
+    },
+    {
+      "name": "usersView",
+      "url": "http://localhost/tl20-git/lib/usermanagement/usersView.php?tproject_id=1&tplan_id=0",
+      "note": "Project-scoped page",
+      "finalUrl": "http://localhost/tl20-git/lib/usermanagement/usersView.php?tproject_id=1&tplan_id=0",
+      "status": 200,
+      "ok": true,
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "failedRequests": [],
+      "notFound": [],
+      "uncaught": [],
+      "screenshot": "docs\\adminlte4-phase4-verify\\usersView.png",
+      "frames": [
+        "http://localhost/tl20-git/lib/usermanagement/usersView.php?tproject_id=1&tplan_id=0"
+      ],
+      "phpError": false
+    },
+    {
+      "name": "usersAssign",
+      "url": "http://localhost/tl20-git/lib/usermanagement/usersAssign.php?featureType=testproject&tproject_id=1&tplan_id=0",
+      "note": "Project-scoped page",
+      "finalUrl": "http://localhost/tl20-git/lib/usermanagement/usersAssign.php?featureType=testproject&tproject_id=1&tplan_id=0",
+      "status": 200,
+      "ok": true,
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "failedRequests": [],
+      "notFound": [],
+      "uncaught": [],
+      "screenshot": "docs\\adminlte4-phase4-verify\\usersAssign.png",
+      "frames": [
+        "http://localhost/tl20-git/lib/usermanagement/usersAssign.php?featureType=testproject&tproject_id=1&tplan_id=0"
+      ],
+      "phpError": false
+    },
+    {
+      "name": "eventviewer",
+      "url": "http://localhost/tl20-git/lib/events/eventviewer.php?tproject_id=1&tplan_id=0",
+      "note": "Project-scoped page",
+      "finalUrl": "http://localhost/tl20-git/lib/events/eventviewer.php?tproject_id=1&tplan_id=0",
+      "status": 200,
+      "ok": true,
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "failedRequests": [],
+      "notFound": [],
+      "uncaught": [],
+      "screenshot": "docs\\adminlte4-phase4-verify\\eventviewer.png",
+      "frames": [
+        "http://localhost/tl20-git/lib/events/eventviewer.php?tproject_id=1&tplan_id=0"
+      ],
+      "phpError": false
+    },
+    {
+      "name": "cfieldsView",
+      "url": "http://localhost/tl20-git/lib/cfields/cfieldsView.php?tproject_id=1&tplan_id=0",
+      "note": "Project-scoped page",
+      "finalUrl": "http://localhost/tl20-git/lib/cfields/cfieldsView.php?tproject_id=1&tplan_id=0",
+      "status": 200,
+      "ok": true,
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "failedRequests": [],
+      "notFound": [],
+      "uncaught": [],
+      "screenshot": "docs\\adminlte4-phase4-verify\\cfieldsView.png",
+      "frames": [
+        "http://localhost/tl20-git/lib/cfields/cfieldsView.php?tproject_id=1&tplan_id=0"
+      ],
+      "phpError": false
+    },
+    {
+      "name": "cfieldsAssign",
+      "url": "http://localhost/tl20-git/lib/cfields/cfieldsTprojectAssign.php?tproject_id=1&tplan_id=0",
+      "note": "Project-scoped page",
+      "finalUrl": "http://localhost/tl20-git/lib/cfields/cfieldsTprojectAssign.php?tproject_id=1&tplan_id=0",
+      "status": 200,
+      "ok": true,
+      "consoleErrors": [],
+      "consoleWarnings": [
+        "jQuery.Deferred exception: Cannot read properties of undefined (reading 'aDataSort') TypeError: Cannot read properties of undefined (reading 'aDataSort')\n    at I (http://localhost/tl20-git/third_party/datatables/1.13.11/datatables.min.js:30:42243)\n    at ce (http://localhost/tl20-git/third_party/datatables/1.13.11/datatables.min.js:30:44395)\n    at t (http://localhost/tl20-git/third_party/datatables/1.13.11/datatables.min.js:30:7702)\n    at pe (http://localhost/tl20-git/third_party/datatables/1.13.11/datatables.min.js:30:46554)\n    at he (http://localhost/tl20-git/third_party/datatables/1.13.11/datatables.min.js:30:45493)\n    at HTMLTableElement.<anonymous> (http://localhost/tl20-git/third_party/datatables/1.13.11/datatables.min.js:30:8700)\n    at Function.each (http://localhost/tl20-git/third_party/jquery/jquery-3.4.1.min.js:2:2777)\n    at k.fn.init.each (http://localhost/tl20-git/third_party/jquery/jquery-3.4.1.min.js:2:1419)\n    at k.fn.init.w [as dataTable] (http://localhost/tl20-git/third_party/datatables/1.13.11/datatables.min.js:30:3602)\n    at P.fn.DataTable (http://localhost/tl20-git/third_party/datatables/1.13.11/datatables.min.js:30:87272) undefined"
+      ],
+      "failedRequests": [],
+      "notFound": [],
+      "uncaught": [
+        "Cannot read properties of undefined (reading 'aDataSort')"
+      ],
+      "screenshot": "docs\\adminlte4-phase4-verify\\cfieldsAssign.png",
+      "frames": [
+        "http://localhost/tl20-git/lib/cfields/cfieldsTprojectAssign.php?tproject_id=1&tplan_id=0"
+      ],
+      "phpError": false
+    },
+    {
+      "name": "keywordsView",
+      "url": "http://localhost/tl20-git/lib/keywords/keywordsView.php?tproject_id=1&tplan_id=0",
+      "note": "Project-scoped page",
+      "finalUrl": "http://localhost/tl20-git/lib/keywords/keywordsView.php?tproject_id=1&tplan_id=0",
+      "status": 200,
+      "ok": true,
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "failedRequests": [],
+      "notFound": [],
+      "uncaught": [],
+      "screenshot": "docs\\adminlte4-phase4-verify\\keywordsView.png",
+      "frames": [
+        "http://localhost/tl20-git/lib/keywords/keywordsView.php?tproject_id=1&tplan_id=0"
+      ],
+      "phpError": false
+    },
+    {
+      "name": "platformsView",
+      "url": "http://localhost/tl20-git/lib/platforms/platformsView.php?tproject_id=1&tplan_id=0",
+      "note": "Project-scoped page",
+      "finalUrl": "http://localhost/tl20-git/lib/platforms/platformsView.php?tproject_id=1&tplan_id=0",
+      "status": 200,
+      "ok": true,
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "failedRequests": [],
+      "notFound": [],
+      "uncaught": [],
+      "screenshot": "docs\\adminlte4-phase4-verify\\platformsView.png",
+      "frames": [
+        "http://localhost/tl20-git/lib/platforms/platformsView.php?tproject_id=1&tplan_id=0"
+      ],
+      "phpError": false
+    },
+    {
+      "name": "reqOverview",
+      "url": "http://localhost/tl20-git/lib/requirements/reqOverview.php?tproject_id=1&tplan_id=0",
+      "note": "Project-scoped page",
+      "finalUrl": "http://localhost/tl20-git/lib/requirements/reqOverview.php?tproject_id=1&tplan_id=0",
+      "status": 200,
+      "ok": true,
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "failedRequests": [],
+      "notFound": [],
+      "uncaught": [],
+      "screenshot": "docs\\adminlte4-phase4-verify\\reqOverview.png",
+      "frames": [
+        "http://localhost/tl20-git/lib/requirements/reqOverview.php?tproject_id=1&tplan_id=0"
+      ],
+      "phpError": false
+    },
+    {
+      "name": "reqMonitor",
+      "url": "http://localhost/tl20-git/lib/requirements/reqMonitorOverview.php?tproject_id=1&tplan_id=0",
+      "note": "Project-scoped page",
+      "finalUrl": "http://localhost/tl20-git/lib/requirements/reqMonitorOverview.php?tproject_id=1&tplan_id=0",
+      "status": 200,
+      "ok": true,
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "failedRequests": [],
+      "notFound": [],
+      "uncaught": [],
+      "screenshot": "docs\\adminlte4-phase4-verify\\reqMonitor.png",
+      "frames": [
+        "http://localhost/tl20-git/lib/requirements/reqMonitorOverview.php?tproject_id=1&tplan_id=0"
+      ],
+      "phpError": false
+    },
+    {
+      "name": "tcSearch",
+      "url": "http://localhost/tl20-git/lib/testcases/tcSearch.php?doAction=userInput&tproject_id=1&tplan_id=0",
+      "note": "Project-scoped page",
+      "finalUrl": "http://localhost/tl20-git/lib/testcases/tcSearch.php?doAction=userInput&tproject_id=1&tplan_id=0",
+      "status": 200,
+      "ok": true,
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "failedRequests": [],
+      "notFound": [],
+      "uncaught": [],
+      "screenshot": "docs\\adminlte4-phase4-verify\\tcSearch.png",
+      "frames": [
+        "http://localhost/tl20-git/lib/testcases/tcSearch.php?doAction=userInput&tproject_id=1&tplan_id=0"
+      ],
+      "phpError": false
+    },
+    {
+      "name": "metricsDash",
+      "url": "http://localhost/tl20-git/lib/results/metricsDashboard.php?tproject_id=1&tplan_id=0",
+      "note": "Project-scoped page",
+      "finalUrl": "http://localhost/tl20-git/lib/results/metricsDashboard.php?tproject_id=1&tplan_id=0",
+      "status": 200,
+      "ok": true,
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "failedRequests": [],
+      "notFound": [],
+      "uncaught": [],
+      "screenshot": "docs\\adminlte4-phase4-verify\\metricsDash.png",
+      "frames": [
+        "http://localhost/tl20-git/lib/results/metricsDashboard.php?tproject_id=1&tplan_id=0"
+      ],
+      "phpError": true
+    },
+    {
+      "name": "planView",
+      "url": "http://localhost/tl20-git/lib/plan/planView.php?tproject_id=1&tplan_id=0",
+      "note": "Project-scoped page",
+      "finalUrl": "http://localhost/tl20-git/lib/plan/planView.php?tproject_id=1&tplan_id=0",
+      "status": 200,
+      "ok": true,
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "failedRequests": [],
+      "notFound": [],
+      "uncaught": [],
+      "screenshot": "docs\\adminlte4-phase4-verify\\planView.png",
+      "frames": [
+        "http://localhost/tl20-git/lib/plan/planView.php?tproject_id=1&tplan_id=0"
+      ],
+      "phpError": false
+    },
+    {
+      "name": "fullTextSearch",
+      "url": "http://localhost/tl20-git/lib/search/searchMgmt.php?tproject_id=1&tplan_id=0",
+      "note": "Project-scoped page",
+      "finalUrl": "http://localhost/tl20-git/lib/search/searchMgmt.php?tproject_id=1&tplan_id=0",
+      "status": 200,
+      "ok": true,
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "failedRequests": [],
+      "notFound": [],
+      "uncaught": [],
+      "screenshot": "docs\\adminlte4-phase4-verify\\fullTextSearch.png",
+      "frames": [
+        "http://localhost/tl20-git/lib/search/searchMgmt.php?tproject_id=1&tplan_id=0"
+      ],
+      "phpError": false
+    }
+  ],
+  "asset404Unique": []
+}

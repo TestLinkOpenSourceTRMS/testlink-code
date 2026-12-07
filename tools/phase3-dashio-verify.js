@@ -8,7 +8,7 @@ const path = require('path');
 const crypto = require('crypto');
 
 const ROOT = path.join(__dirname, '..');
-const P3 = path.join(ROOT, 'docs', 'adminlte4-phase3-dashio-verify', 'phase3-dashio-data.json');
+const P3 = path.join(ROOT, process.env.P3_DIR || path.join('docs', 'adminlte4-phase3-dashio-verify'), 'phase3-dashio-data.json');
 const B0 = path.join(ROOT, 'docs', 'adminlte4-baseline', 'baseline-data.json');
 
 function load(p) { return JSON.parse(fs.readFileSync(p, 'utf8')); }

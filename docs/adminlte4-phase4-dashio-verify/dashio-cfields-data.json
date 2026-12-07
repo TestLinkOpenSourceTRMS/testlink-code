@@ -1,0 +1,16 @@
+{
+  "name": "cfieldsAssign",
+  "url": "http://localhost/tl20-git/lib/cfields/cfieldsTprojectAssign.php?tproject_id=1&tplan_id=0",
+  "finalUrl": "http://localhost/tl20-git/lib/cfields/cfieldsTprojectAssign.php?tproject_id=1&tplan_id=0",
+  "status": 200,
+  "uncaught": [
+    "Cannot read properties of undefined (reading 'aDataSort')"
+  ],
+  "consoleErrors": [],
+  "notFound": [],
+  "screenshot": "docs\\adminlte4-phase4-dashio-verify\\cfieldsAssign.png",
+  "tableInfo": {
+    "rows": 1,
+    "cols": 10
+  }
+}

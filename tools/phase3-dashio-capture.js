@@ -25,7 +25,9 @@ const BASE = 'http://localhost/tl20-git/';
 const LOGIN = BASE + 'login.php?lang=en';
 const USER = 'admin';
 const PASS = 'admin';
-const OUT = path.join(__dirname, '..', 'docs', 'adminlte4-phase3-dashio-verify');
+const OUT = process.env.OUT_DIR
+  ? path.join(__dirname, '..', process.env.OUT_DIR)
+  : path.join(__dirname, '..', 'docs', 'adminlte4-phase3-dashio-verify');
 const VIEWPORT = { width: 1440, height: 900 };
 const WAIT_RENDER = 2000; // let charts / async content settle
 

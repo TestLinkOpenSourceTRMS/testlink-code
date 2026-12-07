@@ -1,6 +1,6 @@
 # Migration Plan: Dashio (Bootstrap 3) to AdminLTE 4
 
-**Status:** Phases 0-3 complete (tag adminlte4-phase-3); Phases 4-7 open
+**Status:** Phases 0-4 complete (tag adminlte4-phase-4); Phases 5-7 open
 **Date:** 2026-12-07
 **Branch:** `2.0.0-December-2026-AdminLTE4`
 **Target template:** AdminLTE 4 (stable, pinned to **v4.10.4**)
@@ -172,7 +172,7 @@ Tasks:
 
 Exit criteria: with `theme='adminlte4'`: login, shell, sidebar (all menu branches, active states), project/plan switching, logout all work; with `theme='dashio'`: unchanged. Full smoke matrix run, screenshots committed. Tag `adminlte4-phase-3`.
 
-### Phase 4 - Leaf pages, by functional area (mechanical, repetitive)
+### Phase 4 - Leaf pages, by functional area (mechanical, repetitive)  [DONE - tag adminlte4-phase-4]
 
 Migrate `gui/templates/adminlte4/` page by page. Each area is its own PR + tag. Order is by user frequency (do the painful core first to shake out patterns early):
 
@@ -235,6 +235,8 @@ Verification: `tools/phase4-verify.js` — 8/8 PASS (table in viewport, small ga
 Note for Phase 7: the Dashio BS3 asset stack (two BS3 `bootstrap.min.js`, BS3 CSS via `bootstrap.inc.tpl`/`supportJS.inc.tpl`) is still included on adminlte4 leaf pages; it coexists with the BS5 chrome without layout breakage but is redundant weight. Consolidating it is deferred to the Dashio-removal phase to keep this fix surgical.
 
 Exit criteria: all areas migrated, full smoke matrix green for both themes, no new console errors vs baseline, tag `adminlte4-phase-4`.
+
+Verification (final gate, see `docs/adminlte4-phase4-verify-report.md`): with `theme='adminlte4'` the 15-page project-scoped matrix shows **no regression** vs the Phase 0 Dashio baseline (login, status, no new PHP errors, no new console/uncaught JS, frames intact, no new asset 404s) and `tools/phase4-verify.js` confirms the four leaf pages (projectView / keywordsView / cfieldsView / platformsView) render their data tables **inside the viewport** with a small length-control-to-table gap and **zero JS errors** at 1000x1000 and 1600x900 (8/8 PASS). With `theme='dashio'` at the clean empty-project state the full 15-page matrix is **byte-identical** to the Phase 0 baseline (15/15; metrics + screenshot SHA256, with the two known non-deterministic pages eventviewer/home allowed to drift on screenshots only). One flagged item, `cfieldsAssign` `aDataSort` uncaught error, was proven to be a pre-existing upstream DataTables quirk triggered by seed data and is identical under the Dashio theme (see report), so it is not a Phase 4 theme regression.
 
 ### Phase 5 - Default the theme, polish
 

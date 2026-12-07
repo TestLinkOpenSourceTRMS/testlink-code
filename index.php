@@ -70,7 +70,7 @@ $gui = initGui($db,$args);
 
 $tplEngine = new TLSmarty();
 $tplEngine->assign('gui', $gui);
-$tplEngine->display('../dashio/main.tpl');
+$tplEngine->display('../' . $tplEngine->theme . '/main.tpl');
 
 /**
  *

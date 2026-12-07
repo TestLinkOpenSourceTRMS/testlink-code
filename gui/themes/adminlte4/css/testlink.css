@@ -1,0 +1,286 @@
+/* AdminLTE 4 theme CSS - testlink.css (Phase 3: chrome only)
+ *
+ * Phase 3 provides the minimum rules needed by the chrome templates
+ * (sidebar, top bar, login, workbench frame).  The full translation
+ * of the Dashio testlink.css (tables, forms, badges, status colours,
+ * print rules, …) happens in Phase 4, page by page.
+ *
+ * Loaded AFTER the Dashio vendor CSS in inc_head.tpl so that the
+ * AdminLTE chrome classes win where they overlap.
+ */
+
+/* ---------- sidebar (rendered inside content-page iframes) ---------- */
+
+/* Make the AdminLTE sidebar fill the left side of the content iframe */
+.app-sidebar {
+  width: 260px;
+  min-width: 260px;
+  float: left;
+  height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  position: relative;
+  z-index: 1019;
+}
+
+/* Collapsed sidebar (toggled from the top bar) */
+.app-sidebar.sidebar-collapse {
+  width: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* Push the main content to the right of the sidebar */
+#main-content {
+  margin-left: 260px;
+  min-height: 100vh;
+}
+
+/* When the sidebar is collapsed, content takes full width */
+.sidebar-collapse ~ #main-content,
+.app-sidebar.sidebar-collapse ~ #main-content {
+  margin-left: 0;
+}
+
+/* Sidebar brand area */
+.sidebar-brand {
+  padding: 1rem 1rem 0.5rem;
+  text-align: center;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  margin-bottom: 0.5rem;
+}
+
+.sidebar-brand .brand-link {
+  display: block;
+  color: #fff;
+  text-decoration: none;
+}
+
+.sidebar-brand .brand-link:hover {
+  color: #e9ecef;
+}
+
+.sidebar-brand .brand-image {
+  max-height: 40px;
+  width: auto;
+  display: block;
+  margin: 0 auto 0.25rem;
+}
+
+.sidebar-brand .brand-text {
+  font-size: 0.85rem;
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Sidebar wrapper scroll area */
+.sidebar-wrapper {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* Nav sidebar menu items */
+.nav-sidebar .nav-link {
+  display: flex;
+  align-items: center;
+  padding: 0.5rem 1rem;
+  color: #cfd4dc;
+  text-decoration: none;
+  border-left: 3px solid transparent;
+  transition: background 0.15s, color 0.15s;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.nav-sidebar .nav-link:hover {
+  background: rgba(255,255,255,0.05);
+  color: #fff;
+}
+
+.nav-sidebar .nav-link.active {
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+  border-left-color: #0d6efd;
+  font-weight: 600;
+}
+
+/* Nav icons inside sidebar links */
+.nav-sidebar .nav-icon {
+  width: 20px;
+  margin-right: 0.5rem;
+  text-align: center;
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
+
+/* Treeview (sub-menu) */
+.nav-sidebar .nav-treeview {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  background: rgba(0,0,0,0.15);
+}
+
+.nav-sidebar .nav-treeview .nav-link {
+  padding-left: 2.5rem;
+  font-size: 0.85rem;
+  border-left: none;
+}
+
+.nav-sidebar .nav-treeview .nav-link:hover {
+  background: rgba(255,255,255,0.05);
+}
+
+/* Nav arrow for expandable items */
+.nav-sidebar .nav-arrow {
+  margin-left: auto;
+  font-size: 0.7rem;
+  transition: transform 0.2s;
+}
+
+.nav-sidebar .menu-open > .nav-link .nav-arrow {
+  transform: rotate(90deg);
+}
+
+/* Nav header (section labels) */
+.nav-sidebar .nav-header {
+  padding: 0.5rem 1rem 0.25rem;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  color: #8a93a2;
+  letter-spacing: 0.05em;
+}
+
+/* ---------- top bar (rendered inside the titlebar iframe) ---------- */
+
+/* The titlebar iframe is 50 px tall; the navbar fills it */
+.app-header.navbar {
+  min-height: 50px;
+  padding: 0;
+  box-shadow: none;
+  border-bottom: none;
+}
+
+.app-header.navbar .container-fluid {
+  padding: 0 0.75rem;
+  flex-wrap: nowrap;
+}
+
+/* Navbar brand / logo link */
+.app-header .navbar-brand,
+.app-header .brand-text {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #fff;
+  text-decoration: none;
+  font-size: 1.1rem;
+}
+
+.app-header .brand-text span {
+  font-weight: 300;
+}
+
+/* Project / plan switcher selects */
+.app-header .form-select {
+  max-width: 200px;
+  background-color: rgba(255,255,255,0.1);
+  border-color: rgba(255,255,255,0.2);
+  color: #fff;
+}
+
+.app-header .form-select:focus {
+  background-color: rgba(255,255,255,0.15);
+  border-color: rgba(255,255,255,0.4);
+  color: #fff;
+  box-shadow: 0 0 0 0.2rem rgba(13,110,253,0.25);
+}
+
+.app-header .form-select option {
+  color: #212529;
+  background: #fff;
+}
+
+.app-header .form-select label,
+.app-header .nav-link.me-1 {
+  color: rgba(255,255,255,0.7);
+  font-size: 0.8rem;
+}
+
+/* Logout link */
+.app-header .text-danger {
+  color: #ff6b6b !important;
+}
+
+.app-header .text-danger:hover {
+  color: #ff4d4d !important;
+}
+
+/* ---------- login page ---------- */
+
+/* AdminLTE login page background uses the TestLink login image */
+.login-page {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.login-page .card {
+  width: 380px;
+  max-width: 90vw;
+  border: none;
+  box-shadow: 0 2px 15px rgba(0,0,0,0.2);
+}
+
+/* ---------- workbench / frmInner ---------- */
+
+/* The workbench body is a flex row: sidebar + tree + workframe */
+.workbench-body {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+  margin: 0;
+}
+
+.workbench-body .app-sidebar {
+  float: none;
+  flex-shrink: 0;
+}
+
+.workbench-body .workbench-frames {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+.workbench-body .workbench-frames .treeframe {
+  float: none;
+  flex-shrink: 0;
+}
+
+.workbench-body .workbench-frames .workframe {
+  float: none;
+  flex: 1;
+}
+
+/* ---------- print: hide chrome ---------- */
+
+@media print {
+  .app-sidebar,
+  .app-header,
+  .shell-header,
+  .shell-footer,
+  .sidebar-brand {
+    display: none !important;
+  }
+
+  #main-content {
+    margin-left: 0 !important;
+  }
+}

@@ -1,6 +1,6 @@
 # Migration Plan: Dashio (Bootstrap 3) to AdminLTE 4
 
-**Status:** Draft for review
+**Status:** Phases 0-3 complete (tag adminlte4-phase-3); Phases 4-7 open
 **Date:** 2026-12-07
 **Branch:** `2.0.0-December-2026-AdminLTE4`
 **Target template:** AdminLTE 4 (stable, pinned to **v4.10.4**)
@@ -127,7 +127,7 @@ Tasks:
 
 Exit criteria: both themes render; inventory list committed. Tag `adminlte4-phase-2`.
 
-### Phase 3 - New chrome: shell, sidebar, top bar, login (the visible change, behind the flag)
+### Phase 3 - New chrome: shell, sidebar, top bar, login (the visible change, behind the flag)  [DONE - tag adminlte4-phase-3]
 
 This is the first user-visible step. It touches only the 7 chrome templates + the theme CSS entry points. Leaf pages are untouched at this point (they will look Dashio-styled inside the new shell, which is expected mid-migration).
 

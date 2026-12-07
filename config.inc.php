@@ -128,7 +128,7 @@ $tlCfg->theme_dir = 'gui/themes/default/';
     See MIGRATION_dashio_to_adminlte4.md (phase plan) and
     lib/functions/tlsmarty.inc.php where the option is read.
     @since 2.0.0 AdminLTE 4 migration */
-$tlCfg->theme = 'dashio'; // or 'adminlte4'
+$tlCfg->theme = 'dashio'; // 'dashio' (default) | 'adminlte4' - becomes 'adminlte4' in Phase 5
 
 /** Dir for compiled templates */
 $tlCfg->temp_dir = TL_ABS_PATH . 'gui' . DIRECTORY_SEPARATOR . 

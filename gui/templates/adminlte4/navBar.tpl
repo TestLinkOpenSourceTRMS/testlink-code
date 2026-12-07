@@ -1,122 +1,152 @@
 {*
-Testlink Open Source Project - http://testlink.sourceforge.net/
+TestLink Open Source Project - http://testlink.sourceforge.net/
 
-title bar + menu
+Top bar (AdminLTE 4) - Phase 3.
 
-@filesource navBar.tpl
+This template is rendered by lib/general/navBar.php inside the "titlebar"
+iframe of the shell (main.tpl). It is a standalone document, so it loads its
+own assets. The project / plan switchers keep the exact same form logic as the
+Dashio version (POST to index.php?action=projectChange / planChange, target=_top);
+only the presentation is the AdminLTE 4 navbar.
+
+The sidebar lives inside the content pages (mainframe), so the hamburger does
+not use AdminLTE's same-document toggle; it bridges to the shell script:
+parent.tl4Shell.toggleSidebar().
 *}
 {lang_get var="labels"
   s="title_events,event_viewer,home,testproject,title_specification,
      title_execute,testplan,title_edit_personal_data,th_tcid,
      link_logout,title_admin,search_testcase,title_results,
-     title_user_mgmt,full_text_search,reload_main_view,
-     toggle_navigation"}
+     title_user_mgmt,full_text_search,reload_main_view,toggle_navigation"}
 
 {$cfg_section=$smarty.template|replace:".tpl":""}
 {config_load file="input_dimensions.conf" section=$cfg_section}
 
-{include file="inc_head.tpl" openHead="yes"}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TestLink</title>
 
-  <link href="{$dashioHome}lib/bootstrap/css/bootstrap.min.css" rel="stylesheet">
-  <link href="{$fontawesomeHomeURL}/css/all.css" rel="stylesheet" />
-
-
-
-  <link href="{$dashioHome}css/style.css" rel="stylesheet">
-  <link href="{$dashioHome}css/style-responsive.css" rel="stylesheet">
+  {* AdminLTE 4 dist bundles Bootstrap 5.3.9 into adminlte.min.css*}
+  <link rel="stylesheet" href="{$adminlteHomeURL}css/adminlte.min.css">
+  <link rel="stylesheet" href="{$fontawesomeHomeURL}/css/all.min.css">
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; }
+    body { background: #343a40; }
+    .app-header.navbar { min-height: 50px; box-shadow: none; }
+    .app-header.navbar .container-fluid { padding: 0 0.5rem; min-height: 50px; }
+    .app-header .brand-text { font-size: 1.15rem; }
+    .app-header .form-select { min-width: 150px; max-width: 220px; }
+    .app-header .nav-link { padding: 0.35rem 0.55rem; }
+    .app-header .switcher-label {
+      color: rgba(255,255,255,0.65); font-size: 0.78rem; white-space: nowrap;
+    }
+  </style>
 </head>
 
-<!--
-IMPORTANT DEVELOPMENT INFORMATION
-=================================
-About the _top Value
-The _top value of the target attribute specifies that the URL should open in the top browsing context (or current, if the current is already the top browsing context).
--->
-{$topBrowsingContext = "_top"}
+<body>
+  {*
+  IMPORTANT DEVELOPMENT INFORMATION
+  =================================
+  The _top value of the target attribute specifies that the URL should open in
+  the top browsing context (or current, if the current is already the top).*}
+  {$topBrowsingContext = "_top"}
 
-<body style="min-width: 800px;">
-    <header class="header black-bg">
-      <div class="sidebar-toggle-box">
-        <a href="index.php?tproject_id={$gui->tproject_id}&tplan_id={$gui->tplan_id}" 
-           target="{$topBrowsingContext}">
-        <div class="fas fa-sync tooltips" data-placement="right" data-original-title="{$labels.reload_main_view}"></div>
-        </a>
-      </div>
-      <div class="sidebar-toggle-box">
-        <div class="fa fa-bars tooltips" data-placement="right" data-original-title="{$labels.toggle_navigation}"></div>
-      </div>
-      <a class="logo" 
-         href="index.php?tproject_id={$gui->tproject_id}&tplan_id={$gui->tplan_id}" target="{$topBrowsingContext}" title="{$labels.reload_main_view}">
-         <b>TEST<span>LINK</span></b></a>
+  <nav class="app-header navbar navbar-expand bg-body">
+    <div class="container-fluid">
 
-  <div class="top-menu">
-        <ul class="nav pull-right top-menu">
+      {* ---- left: hamburger + reload + brand ----*}
+      <ul class="navbar-nav">
+        <li class="nav-item">
+          <a class="nav-link" href="#" role="button"
+             title="{$labels.toggle_navigation}"
+             aria-label="Toggle sidebar"
+             onclick="parent.tl4Shell.toggleSidebar(); return false;">
+            <i class="fas fa-bars"></i>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link"
+             href="index.php?tproject_id={$gui->tproject_id}&tplan_id={$gui->tplan_id}"
+             target="{$topBrowsingContext}"
+             title="{$labels.reload_main_view}" aria-label="{$labels.reload_main_view}">
+            <i class="fas fa-sync"></i>
+          </a>
+        </li>
+        <li class="nav-item d-none d-md-block">
+          <a class="nav-link brand-text"
+             href="index.php?tproject_id={$gui->tproject_id}&tplan_id={$gui->tplan_id}"
+             target="{$topBrowsingContext}" title="{$labels.reload_main_view}">
+            <b>TEST<span>LINK</span></b>
+          </a>
+        </li>
+      </ul>
 
-{* style="margin-top: 20px;padding-right: 30px;" *}
-{if $gui->testProjects != ""}
-  <li class="combo">
-    <form style="display:inline" name="projectForm" 
-          target="{$topBrowsingContext}" 
-          action="index.php?action=projectChange" 
-          method="post">
-       {$labels.testproject}
-      <select style="font-size: 80%;position:relative; top:-1px;" 
-        name="tproject_id" onchange="this.form.submit();">
-          {foreach key=item_id item=tproject_name from=$gui->testProjects}
-          <option value="{$item_id}" title="{$tproject_name|escape}"
-            {if $item_id == $gui->tproject_id} selected="selected" {/if}>
-            {$tproject_name|truncate:#TESTPROJECT_TRUNCATE_SIZE#|escape}</option>
-        {/foreach}
-      </select>
-    </form>
-  </li>
+      {* ---- right: project / plan switchers + user + logout ----*}
+      <ul class="navbar-nav ms-auto align-items-center">
 
-  {* the place for test plans will be always displayed*}
-  {if $gui->testPlans != null} 
-    <li class="combo">
-      <form style="display:inline" name="planForm" 
-            target="{$topBrowsingContext}"
-            action="index.php?action=planChange" 
-            method="post">
-        {$labels.testplan}
-        <input type="hidden" name="tproject_id" value="{$gui->tproject_id}">
-        <select style="font-size: 80%;position:relative; top:-1px;" 
-            name="tplan_id" onchange="this.form.submit();">
-            {foreach key=idx item=tplan from=$gui->testPlans}
-            {$planID = $tplan['id']} 
-            {$planName = $tplan['name']}
-            <option value="{$planID}" title="{$planName|escape}"
-              {if $planID == $gui->tplan_id} selected="selected" {/if}>
-              {$planName|escape}</option>
-          {/foreach}
-        </select>
-      </form>
-    </li>
-  {/if}
+        {if $gui->testProjects != ""}
+          <li class="nav-item">
+            <form class="d-inline" name="projectForm"
+                  target="{$topBrowsingContext}"
+                  action="index.php?action=projectChange" method="post">
+              <span class="switcher-label me-1">{$labels.testproject}</span>
+              <select name="tproject_id" class="form-select form-select-sm"
+                      onchange="this.form.submit();">
+                {foreach key=item_id item=tproject_name from=$gui->testProjects}
+                <option value="{$item_id}" title="{$tproject_name|escape}"
+                  {if $item_id == $gui->tproject_id} selected="selected" {/if}>
+                  {$tproject_name|truncate:#TESTPROJECT_TRUNCATE_SIZE#|escape}</option>
+                {/foreach}
+              </select>
+            </form>
+          </li>
 
+          {* the place for test plans is always displayed*}
+          {if $gui->testPlans != null}
+            <li class="nav-item">
+              <form class="d-inline" name="planForm"
+                    target="{$topBrowsingContext}"
+                    action="index.php?action=planChange" method="post">
+                <span class="switcher-label me-1">{$labels.testplan}</span>
+                <input type="hidden" name="tproject_id" value="{$gui->tproject_id}">
+                <select name="tplan_id" class="form-select form-select-sm"
+                        onchange="this.form.submit();">
+                  {foreach key=idx item=tplan from=$gui->testPlans}
+                    {$planID = $tplan['id']}
+                    {$planName = $tplan['name']}
+                    <option value="{$planID}" title="{$planName|escape}"
+                      {if $planID == $gui->tplan_id} selected="selected" {/if}>
+                      {$planName|escape}</option>
+                  {/foreach}
+                </select>
+              </form>
+            </li>
+          {/if}
+        {/if}
 
-{/if}
+        <li class="nav-item d-none d-lg-block">
+          <a class="nav-link text-white text-opacity-75" href="{$gui->userInfo|default:"#"}"
+             target="{$topBrowsingContext}" title="{$labels.title_edit_personal_data}">
+            <i class="fas fa-user me-1"></i>{$gui->whoami|default:""}
+          </a>
+        </li>
 
-          <li>&nbsp;</li>
-          <li><a class="logout" href="{$gui->logout}" target="top">Logout</a></li>
+        <li class="nav-item">
+          <a class="nav-link text-danger" href="{$gui->logout}" target="top">
+            <i class="fas fa-sign-out-alt me-1"></i>{$labels.link_logout}
+          </a>
+        </li>
 
-        </ul>
-      </div>
-    </header>
+      </ul>
+    </div>
+  </nav>
 
-
-  <script type="text/javascript" 
-    src="{$basehref}{$smarty.const.TL_JQUERY}" 
-    language="javascript"></script>
-
-
-  <script 
-    src="{$dashioHome}lib/bootstrap/js/bootstrap.min.js"></script>
-  <script src="{$dashioHome}lib/jquery.nicescroll.js" type="text/javascript"></script>
-  <script class="include" type="text/javascript" src="{$dashioHome}lib/jquery.dcjqaccordion.2.7.js"></script>
-  
-  <!--common script for all pages-->
-  <script src="{$dashioHome}lib/common-scripts.js"></script>
-
+  <script type="text/javascript"
+          src="{$basehref}{$smarty.const.TL_JQUERY}" language="javascript"></script>
+  <script src="{$basehref}third_party/bootstrap/5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{$adminlteHomeURL}js/adminlte.min.js"></script>
 </body>
 </html>

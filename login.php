@@ -323,11 +323,20 @@ function renderLoginScreen($guiObj)
   $smarty = new TLSmarty();
   $algo = config_get('gui')->loginImageAlgorithm;
   $guiObj->loginBackgroundImg = $smarty->getLoginBackgroundImg($algo);
+  // AdminLTE 4 migration (Phase 3): the adminlte4 login template only needs
+  // the background file name (it rebuilds a web-relative URL). Compute it in
+  // PHP because this Smarty build has no 'last' modifier.
+  $guiObj->loginBgName = basename(str_replace('\\', '/', trim((string)$guiObj->loginBackgroundImg)));
   $smarty->assign('gui', $guiObj);
 
   // $tpl = str_replace('.php','.tpl',basename($_SERVER['SCRIPT_NAME']));
   // $tpl = 'login/login-model-marcobiedermann.tpl';
-  $tpl = '../dashio/login/login-dashio.tpl';
+  // AdminLTE 4 migration (Phase 3): login template follows the active theme.
+  // 'dashio' keeps the original template; 'adminlte4' uses the AdminLTE auth
+  // page (same form fields / POST target).
+  $tpl = ($smarty->theme == 'adminlte4')
+       ? '../adminlte4/login/login-adminlte4.tpl'
+       : '../dashio/login/login-dashio.tpl';
   $smarty->display($tpl);
 }
 

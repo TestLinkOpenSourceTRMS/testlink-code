@@ -1,10 +1,23 @@
 {*
 TestLink Open Source Project - http://testlink.sourceforge.net/
 @filesource mainPage.tpl
+
+Main content page (AdminLTE 4) - Phase 3.
+
+Rendered as a full document inside the "mainframe" iframe of the shell
+(main.tpl). The sidebar (aside.tpl) is part of this document; the top bar
+lives in the sibling "titlebar" iframe, so the sidebar width / collapse is
+driven by adminlte4 testlink.css + the shell script (adminlte4-frame.js).
+
+Layout:
+  <body class="mainframe-body">
+    {aside.tpl}  -> <aside class="app-sidebar">
+    <div id="main-content"> ...page... </div>
+    <footer class="app-footer"> ... </footer>
 *}
 {$cfg_section=$smarty.template|basename|replace:".tpl":"" }
 {config_load file="input_dimensions.conf" section=$cfg_section}
-{lang_get 
+{lang_get
   var='labels'
   s='tc_monthly_creation_rate_on_tproj,
      tc_monthly_creation_rate_on_tproj_hint'}
@@ -15,83 +28,50 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="">
 
-  <!-- Favicons -->
-  <link href="{$dashioHomeURL}img/favicon.png" rel="icon">
-  <link href="{$dashioHomeURL}img/apple-touch-icon.png" rel="apple-touch-icon">
+  <link rel="icon" href="{$dashioHomeURL}img/favicon.png">
 
-  <link href="{$dashioHomeURL}lib/bootstrap/css/bootstrap.min.css" rel="stylesheet">
-  <link href="{$fontawesomeHomeURL}/css/all.css" rel="stylesheet" />      
-
-  <link href="{$dashioHomeURL}css/style.css" rel="stylesheet">
-  <link href="{$dashioHomeURL}css/style-responsive.css" rel="stylesheet">
-  <link rel="stylesheet" type="text/css" href="{$basehref}gui/themes/default/css/frame.css">  
+  {* AdminLTE 4 dist (bundles Bootstrap 5.3.9) + FontAwesome 6*}
+  <link rel="stylesheet" href="{$adminlteHomeURL}css/adminlte.min.css">
+  <link rel="stylesheet" href="{$fontawesomeHomeURL}/css/all.min.css">
+  {* AdminLTE chrome overrides (sidebar / top bar / workbench)*}
+  <link rel="stylesheet" href="{$basehref}gui/themes/adminlte4/css/testlink.css">
+  <link rel="stylesheet" type="text/css" href="{$basehref}gui/themes/adminlte4/css/frame.css">
 </head>
-<body>
-{include file="aside.tpl"}
-    <section id="main-content">
-      <section class="wrapper">
-        <div class="row">
-          <div class="col-lg-9 main-chart">
-            <!--CUSTOM CHART START -->
-            <div class="border-head">
-              <h3 style="border-bottom: 0px; 
-                         margin-bottom: 0px;
-                         padding-bottom: 0px;">{$gui->tc_monthly_creation_rate_on_tproj|escape}</h3>
-              <h5 style="border-bottom: 1px solid #c9cdd7;">{$labels.tc_monthly_creation_rate_on_tproj_hint|escape}</h5>
-              <br>
+<body class="mainframe-body" style="margin:0;overflow:hidden;background:#f4f6f9;">
+
+  {include file="aside.tpl"}
+
+  <div id="main-content" style="overflow-y:auto;height:100vh;">
+    <div class="content-wrapper" style="min-height:100%;">
+      <section class="content">
+        <div class="container-fluid">
+          <div class="row">
+            <div class="col-lg-12">
+              <!--CUSTOM CHART START -->
+              <div class="card" style="margin-top:1rem;">
+                <div class="card-header">
+                  <h3 class="card-title">{$gui->tc_monthly_creation_rate_on_tproj|escape}</h3>
+                  <small class="text-muted">{$labels.tc_monthly_creation_rate_on_tproj_hint|escape}</small>
+                </div>
+                <div class="card-body">
+                  <div class="custom-bar-chart">
+                    {$gui->dashboard->yAxis}
+                    {$gui->dashboard->chart}
+                  </div>
+                </div>
+              </div>
+              <!--custom chart end-->
             </div>
-            <div class="custom-bar-chart">
-              {$gui->dashboard->yAxis}
-              {$gui->dashboard->chart}
-            </div>
-            <!--custom chart end-->
           </div>
-          <!-- /col-lg-9 END SECTION MIDDLE -->
         </div>
-        <!-- /row -->
       </section>
-    </section>
-    <!--main content end-->
-    <!--footer start-->
-    <footer class="site-footer">
-      <div class="text-center">
-        <p>
-          &copy; Copyrights <strong>Dashio</strong>. All Rights Reserved
-        </p>
-        <div class="credits">
-          <!--
-            You are NOT allowed to delete the credit link to TemplateMag with free version.
-            You can delete the credit link only if you bought the pro version.
-            Buy the pro version with working PHP/AJAX contact form: https://templatemag.com/dashio-bootstrap-admin-template/
-            Licensing information: https://templatemag.com/license/
-          -->
-          Created with Dashio template by <a href="https://templatemag.com/">TemplateMag</a>
-        </div>
-        <a href="index.html#" class="go-top">
-          <i class="fa fa-angle-up"></i>
-          </a>
-      </div>
-    </footer>
-    <!--footer end-->
+    </div>
+  </div>
 
-
-  <!-- js placed at the end of the document so the pages load faster -->
-  <script type="text/javascript" 
-          src="{$basehref}{$smarty.const.TL_JQUERY}" 
-          language="javascript"></script>
-
-  <script src="{$dashioHomeURL}lib/bootstrap/js/bootstrap.min.js"></script>
-  <script class="include" type="text/javascript" src="{$dashioHomeURL}lib/jquery.dcjqaccordion.2.7.js"></script>
-
-  <script src="{$dashioHomeURL}lib/jquery.scrollTo.min.js"></script>
-
-  <script src="{$dashioHomeURL}lib/jquery.nicescroll.js" type="text/javascript"></script>  
-
-  <!--common script for all pages-->
-  <script src="{$dashioHomeURL}lib/left-bar-scripts.js"></script>
-
-  <!--script for this page-->
+  {* AdminLTE 4 vanilla JS + jQuery (Decision D3)*}
+  <script type="text/javascript"
+          src="{$basehref}{$smarty.const.TL_JQUERY}" language="javascript"></script>
+  <script src="{$adminlteHomeURL}js/adminlte.min.js"></script>
 </body>
 </html>

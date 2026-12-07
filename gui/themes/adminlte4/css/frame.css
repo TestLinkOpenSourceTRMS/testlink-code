@@ -1,0 +1,92 @@
+/* AdminLTE 4 frame.css - shell iframe layout (Phase 3)
+ * Replaces gui/themes/default/css/frame.css for the adminlte4 theme.
+ * The shell (main.tpl) positions the titlebar + mainframe iframes and
+ * a footer inside an AdminLTE-style vertical flex layout.
+ */
+
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  font-family: var(--bs-font-sans-serif, "Source Sans 3", system-ui, sans-serif);
+}
+
+.shell-wrapper {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: #f4f6f9;
+}
+
+/* ---- header bar (titlebar iframe container) ---- */
+.shell-header {
+  height: 50px;
+  flex-shrink: 0;
+  background: #343a40;
+  position: relative;
+  z-index: 1030;
+  box-shadow: 0 1px 3px rgba(0,0,0,.15);
+}
+
+.shell-header iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+/* ---- content area (mainframe iframe container) ---- */
+.shell-content {
+  flex: 1 1 auto;
+  overflow: hidden;
+  position: relative;
+  background: #f4f6f9;
+}
+
+.shell-content iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+/* ---- footer ---- */
+.shell-footer {
+  flex-shrink: 0;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  color: #6c757d;
+  background: #fff;
+  border-top: 1px solid #dee2e6;
+  line-height: 1.4;
+}
+
+.shell-footer a {
+  color: #0d6efd;
+  text-decoration: none;
+}
+
+.shell-footer a:hover {
+  text-decoration: underline;
+}
+
+/* ---- workbench / frmInner iframe sizing (tree + workframe) ---- */
+.treeframe {
+  width: 280px;
+  min-width: 220px;
+  height: 100%;
+  border: 0;
+  vertical-align: top;
+  float: left;
+  background: #fff;
+  border-right: 1px solid #dee2e6;
+}
+
+.workframe {
+  width: calc(100% - 280px);
+  height: 100%;
+  border: 0;
+  vertical-align: top;
+  float: left;
+}

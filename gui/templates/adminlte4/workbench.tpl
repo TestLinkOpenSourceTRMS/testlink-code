@@ -1,6 +1,13 @@
 {* TestLink Open Source Project - http://testlink.sourceforge.net/ *}
-{* @filesource frmInner.tpl *}
-{* Purpose: smarty template - inner frame for workarea *}
+{* @filesource workbench.tpl *}
+{* Purpose: smarty template - workbench: adminLTE sidebar + inner workarea frames (AdminLTE 4) - Phase 3.
+
+Sidebar (aside.tpl) + two-pane frame (treeframe + workframe).
+Note: as of Phase 3 the active inner workbench is frmInner.tpl (rendered by
+lib/general/frmWorkArea.php, linkto.php, ltx.php); this variant keeps the
+aside in the same document as the two panes. It is restyled identically to
+frmInner.tpl (AdminLTE 4 chrome CSS + adminlte4 frame.css flex layout).
+*}
 <!DOCTYPE html>
 <html>
     <head>
@@ -13,20 +20,29 @@
     	<meta name="copyright" content="GNU" />
     	<meta name="robots" content="NOFOLLOW" />
     	<base href="{$basehref}" />
-    	<title>TestLink Inner Frame</title>
-    	<style media="all" type="text/css">@import "{$css}";</style>
-    	<link rel="stylesheet" type="text/css" 
-              href="{$basehref}gui/themes/default/css/frame.css">
+    	<title>TestLink Workbench</title>
 
-    	<script type="text/javascript" 
+    	{* leaf-pane base styling (Dashio testlink.css) - imported first so the
+           AdminLTE chrome below wins*}
+    	<style media="all" type="text/css">@import "{$css}";</style>
+
+    	{* AdminLTE 4 chrome CSS + adminlte4 frame.css (positions sidebar + panes)*}
+    	<link rel="stylesheet" href="{$adminlteHomeURL}css/adminlte.min.css">
+    	<link rel="stylesheet" href="{$fontawesomeHomeURL}/css/all.min.css">
+    	<link rel="stylesheet" type="text/css" href="{$basehref}gui/themes/adminlte4/css/testlink.css">
+    	<link rel="stylesheet" type="text/css" href="{$basehref}gui/themes/adminlte4/css/frame.css">
+
+    	<script type="text/javascript"
                 src="{$basehref}{$smarty.const.TL_JQUERY}" language="javascript"></script>
 
     	<script type="text/javascript" src="{$basehref}third_party/chosen/chosen.jquery.js"></script>
     	{include file="bootstrap.inc.tpl"}
     </head>
-    <body>
-      {include file="aside.tpl"}  
-      <iframe src="{$treeframe}" name="treeframe" class="treeframe"></iframe>
-      <iframe src="{$workframe}" name="workframe" class="workframe"></iframe>
+    <body class="workbench-body" style="margin:0;overflow:hidden;background:#f4f6f9;">
+      {include file="aside.tpl"}
+      <div class="workbench-frames">
+        <iframe src="{$treeframe}" name="treeframe" class="treeframe"></iframe>
+        <iframe src="{$workframe}" name="workframe" class="workframe"></iframe>
+      </div>
     </body>
 </html>

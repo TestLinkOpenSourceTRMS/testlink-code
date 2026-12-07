@@ -5,16 +5,22 @@ Login page (AdminLTE 4) - Phase 3.
 
 Same form fields, same POST target and same conditional blocks as the Dashio
 login template; only the presentation is the AdminLTE 4 auth-page (card on a
-background image).
+light background, teal brand header).
 
 Note on the background: getLoginBackgroundImg() (tlsmarty.inc.php) resolves the
-file with glob() against a filesystem path ($this->dashioHome . 'img/login-background'),
-so $gui->loginBackgroundImg is an ABSOLUTE SERVER PATH, not a browser URL. The
-Dashio template passes it to jquery.backstretch (which also cannot load it in a
-normal deployment). The AdminLTE 4 login does it properly: the file name is
-extracted from the path and a web-relative URL is built under the existing
-dashio login-background asset folder.
+file with glob() against a filesystem path ($this->dashioHome . 'img/login-background').
+When the configured algorithm is a real file, $gui->loginBgName is that file name;
+login.php computes it and the card rebuilds a web-relative URL under the
+existing dashio login-background asset folder. If the value is not a usable
+file name (e.g. the legacy dead Unsplash algorithm string), the card falls back
+to its light background color so the page never 404s on the background.
+
+Language strings: the lang_get tag must run before the first labels tag renders
+(the <title>), so it sits at the very top of the template - same as the Dashio
+login template.
 *}
+{lang_get var='labels'
+          s='login_name,password,btn_login,new_user_q,login,demo_usage,lost_password_q,oauth_login'}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -29,20 +35,24 @@ dashio login-background asset folder.
   <link rel="stylesheet" href="{$basehref}gui/themes/adminlte4/css/testlink.css">
 </head>
 
-{* getLoginBackgroundImg() returns an absolute server path; renderLoginScreen()
-   (login.php) extracts the file name into $gui->loginBgName because this
-   Smarty build has no 'last' modifier; the card points at the same asset
-   folder via a web-relative URL *}
+{* login.php() normalizes the background into $gui->loginBgName (a bare file
+   name) only when the configured algorithm is a real image file; otherwise it
+   is empty. Build the web-relative URL only in the valid case so the card
+   falls back to its background color (avoids a directory 404/403 request). *}
 {$loginBgName = $gui->loginBgName}
-<body class="login-page" style="background-color:#1a1d20;">
+<body class="login-page" style="background-color:#eef1f4;">
   <div class="login-card card" style="position:relative;z-index:5;">
-    <div class="card-body" style="background-image:url('{$basehref}gui/templates/dashio/dashio-template/img/login-background/{$loginBgName}');background-size:cover;background-position:center;min-height:340px;">
-      <div class="login-logo">
-        <img src="{$tlCfg->theme_dir}images/{$tlCfg->logo_login}"
-             alt="TestLink" class="img-fluid" style="max-height:64px;">
-      </div>
+    {* Teal brand header: TestLink logo + version, centered (Dashio look) *}
+    <div class="login-logo card-header" style="background-color:#4ECDC4;color:#fff;text-align:center;border-radius:0;">
+      <img src="{$tlCfg->theme_dir}images/{$tlCfg->logo_login}"
+           alt="TestLink" class="img-fluid" style="max-height:56px;max-width:100%;">
+      <div style="font-size:1.1rem;font-weight:600;margin-top:6px;">{$tlVersion|escape}</div>
+    </div>
 
-      <h5 class="card-title m-auto">{$tlVersion|escape}</h5>
+    {* Background: only set when login.php validated a real file name; the
+       inline URL (variables placed adjacent) matches the original approach.
+       Otherwise the card falls back to its background color. *}
+    <div class="card-body" style="{if $loginBgName neq ''}background-image:url('{$basehref}gui/templates/dashio/dashio-template/img/login-background/{$loginBgName}');{/if}background-size:cover;background-position:center;background-color:#eef1f4;">
 
       <form class="login-form" name="login" id="login"
             action="login.php?viewer={$gui->viewer}" method="post">
@@ -79,11 +89,13 @@ dashio login-background asset folder.
           <div class="row">
             <div class="col-12">
               <button name="tl_login_btn" id="tl_login_btn"
-                class="btn btn-primary btn-block" type="submit">
+                class="btn btn-primary w-100" type="submit">
                 <i class="fas fa-sign-in-alt me-1"></i>{$labels.btn_login}
               </button>
             </div>
           </div>
+
+          <hr>
 
           {foreach from=$gui->oauth item=oauth_item}
             <div class="mb-2 text-center">
@@ -117,7 +129,7 @@ dashio login-background asset folder.
     </div>
   </div>
 
-  <div class="register-link-footer" style="position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:.85rem;color:#fff;opacity:.8;z-index:5;">
+  <div class="register-link-footer" style="position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:.85rem;color:#555;opacity:.9;z-index:5;">
     &copy; TestLink community
   </div>
 </body>

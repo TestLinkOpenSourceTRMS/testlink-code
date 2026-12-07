@@ -1583,6 +1583,15 @@ div.workBack {
   clear: none;
 }
 
+/* The legacy TestLink button skin (input[type=submit], button {
+   background: url(../images/navbar.gif) }, defined above) paints a gray image
+   over every button. Bootstrap .btn sets only background-color, so the gray
+   gif wins on the auth-page login button (it rendered gray instead of its blue
+   primary). Clear the image on .btn there so the Bootstrap color shows. */
+.login-page .btn {
+  background-image: none;
+}
+
 /* Keep TestLink status/feedback text sizes readable under BS5 base */
 .error, .info, .warning, div.user_feedback {
   font-size: 1rem;

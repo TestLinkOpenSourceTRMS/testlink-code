@@ -326,7 +326,17 @@ function renderLoginScreen($guiObj)
   // AdminLTE 4 migration (Phase 3): the adminlte4 login template only needs
   // the background file name (it rebuilds a web-relative URL). Compute it in
   // PHP because this Smarty build has no 'last' modifier.
-  $guiObj->loginBgName = basename(str_replace('\\', '/', trim((string)$guiObj->loginBackgroundImg)));
+  $loginBgName = basename(str_replace('\\', '/', trim((string)$guiObj->loginBackgroundImg)));
+  // The configured algorithm may be a legacy Unsplash URL rather than a file;
+  // basename would then yield a non-file string (e.g. "?water,rock") and the
+  // web URL would 404. Use the image only when a matching file exists,
+  // otherwise leave it empty (the card falls back to its background color).
+  if ($loginBgName === '' || strpos($loginBgName, '?') !== false
+      || strpos($loginBgName, '/') !== false
+      || !is_file($smarty->dashioHome . 'img/login-background/' . $loginBgName)) {
+    $loginBgName = '';
+  }
+  $guiObj->loginBgName = $loginBgName;
   $smarty->assign('gui', $guiObj);
 
   // $tpl = str_replace('.php','.tpl',basename($_SERVER['SCRIPT_NAME']));

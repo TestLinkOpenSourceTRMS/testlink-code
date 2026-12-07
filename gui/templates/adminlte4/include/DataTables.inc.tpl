@@ -89,6 +89,11 @@ Sorting icons now are UTF-8 character based rather than using external images an
  (tools/dt-vendor.ps1, pinned in docs/adminlte4-pinned-versions.md) instead of
  the CDN BS3 build. This keeps the adminlte4 theme offline-safe and avoids the
  BS3/BS5 wrapper-class clash; the dashio/default trees still use the CDN build.
+ Phase 4.2: the bundle is re-vendored WITHOUT the Select extension - the CDN's
+ sl-2.1.0 (Select 2.x) is a DataTables-2-only extension that throws
+ 'p.type is not a function' on the 1.13 core at load time; TestLink does not use
+ the Select API (verified). If Select is ever needed, use the DT1-compatible
+ sl-1.x series (1.4.x, like the default theme), never sl-2.x.
 *}
 
 <link rel="stylesheet" type="text/css" href="{$basehref}third_party/datatables/1.13.11/datatables.min.css"/>

@@ -220,6 +220,20 @@ Fix (in the theme, not core markup):
 
 Verification: `tools/phase4-verify.js` (Playwright, logged-in session) — projectView / keywordsView / cfieldsView / platformsView each render their data table inside the viewport with a small length-control-to-table gap at 1000×1000 and 1600×900 (8/8 PASS). Note: the three list pages need seed data in their tables (`keywords`, `platforms`, `custom_fields` + `cfield_node_types` linkage for cfieldsView) to render a table at all; seed via `pw-work/phase4-seed.php`, clean with `pw-work/phase4-unseed.php`.
 
+### Phase 4.2 - Fix: `p.type is not a function` console error on every leaf page
+
+Observed: every leaf page (projectView, etc.) threw `TypeError: p.type is not a function` from the vendored `third_party/datatables/1.13.11/datatables.min.js` (line 203) at load time. This violated the "no new console errors vs baseline" exit criterion.
+
+Root cause (verified, not a guess): the Phase-4 vendor URL paired the DataTables **1.13.11** core with **Select 2.1.0** (`sl-2.1.0`). The Select **2.x** series is a **DataTables-2-only** extension: its standalone source contains `if(!p.versionCheck("2")) throw "Warning: Select requires DataTables 2 or newer"`, and the bundled build calls the DT2-core API `p.type("select-checkbox", ...)` **at load time** (before its own guard runs). `p.type` does not exist on the 1.13 core, so the registration throws. Proven to be the upstream CDN composition, not a local artifact: loading the exact official CDN URL in a clean 2-script page reproduces the identical error, while the default theme's CDN build uses `sl-1.4.0` (the DT1-compatible series) and is clean.
+
+Impact: none functionally — TestLink **does not use** the DataTables Select API (every `select:`/`.select()` call in `gui/` is ExtJS, CKEditor, DOM, or a picker, verified by grep), and the tables init and render correctly despite the error. But it is a hard Phase 4 exit criterion.
+
+Fix: re-vendored the adminlte4 bundle **without Select** (`tools/dt-vendor.ps1` URL drops `sl-2.1.0`; all other components unchanged). Hashes recorded in `docs/adminlte4-pinned-versions.md` / `tools/dt-vendor.txt`. `tools/phase4-verify.js` now also asserts **zero** console/page JS errors per page, so this regression cannot pass unnoticed.
+
+Verification: `tools/phase4-verify.js` — 8/8 PASS (table in viewport, small gap, `clear:none`, **no console/page errors** at 1000×1000 and 1600×900).
+
+Note for Phase 7: the Dashio BS3 asset stack (two BS3 `bootstrap.min.js`, BS3 CSS via `bootstrap.inc.tpl`/`supportJS.inc.tpl`) is still included on adminlte4 leaf pages; it coexists with the BS5 chrome without layout breakage but is redundant weight. Consolidating it is deferred to the Dashio-removal phase to keep this fix surgical.
+
 Exit criteria: all areas migrated, full smoke matrix green for both themes, no new console errors vs baseline, tag `adminlte4-phase-4`.
 
 ### Phase 5 - Default the theme, polish

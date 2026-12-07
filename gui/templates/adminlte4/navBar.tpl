@@ -29,6 +29,11 @@ parent.tl4Shell.toggleSidebar().
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TestLink</title>
 
+  {* This document is served from lib/general/navBar.php; the base tag keeps
+     relative links (logout.php, index.php, form actions) resolving against
+     the site root, same as inc_head.tpl in the Dashio tree. *}
+  <base href="{$basehref}"/>
+
   {* AdminLTE 4 dist bundles Bootstrap 5.3.9 into adminlte.min.css*}
   <link rel="stylesheet" href="{$adminlteHomeURL}css/adminlte.min.css">
   <link rel="stylesheet" href="{$fontawesomeHomeURL}/css/all.min.css">

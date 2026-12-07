@@ -14,3 +14,7 @@ package.json
 package-lock.json
 pw-chromium/
 pw-install/
+pw-work/
+# installer-generated DB config backups (contain credentials)
+config_db.inc.php-02
+config_db.inc.php-2.0

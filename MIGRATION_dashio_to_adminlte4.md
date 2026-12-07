@@ -203,6 +203,23 @@ Known plugin touchpoints inside this phase:
 - **Gritter** (notification popups, used by `inc_feedback.tpl`/`inc_update.tpl`): replace with Bootstrap 5 toasts in the adminlte4 copies of `inc_feedback.tpl` / `inc_update.tpl` (jQuery-free).
 - **ExtJS, TinyMCE, CKEditor, zabuto calendar, chart libs**: leave loaded as-is; only adjust CSS where the container changed (cards).
 
+### Phase 4.1 - Regression fix: leaf-page data tables rendered below the fold
+
+Observed (all leaf pages, e.g. `projectView`): the DataTables length control rendered at the top but the table header, rows and pagination were pinned to the bottom of the viewport with an empty ~880px in-flow band between them; `html`/`body` height pinned to the viewport so the page could not scroll.
+
+Root cause (verified with Playwright computed-style dumps + per-rule bisection): a **compound** effect, not a single rule. The Phase-3 chrome CSS makes `.app-sidebar` a `float: left; height: 100vh` element, and the DataTables **BS3** vendor CSS sets `clear: both` on `table.dataTable`. A `clear` against a 100vh float pushes the table to `top = viewport height - ~82px` (1:1 with viewport size). Bisection showed disabling the whole `testlink.css` `@import` moved the table from 918px to 41px while disabling its individual rules did nothing, which is consistent with the effect being the interaction of the float (theme chrome) with the `clear` (vendor CSS) plus the viewport-pinned `html/body`.
+
+Fix (in the theme, not core markup):
+
+- `gui/themes/adminlte4/css/testlink.css`: `#main-content table.dataTable { clear: none; }` — the content is already offset by `margin-left: 260px`, so the table can never overlap the sidebar and the `clear` serves no purpose. (Rebuild: `node tools/build-adminlte4-css.js`; idempotent.)
+- `adminlte4/include/inc_head.tpl`: load AdminLTE 4 dist (`adminlte.min.css`, bundles BS 5) + FA6 **before** the theme `testlink.css` so app/chrome overrides win; drop the Dashio asset block.
+- `lib/functions/tlsmarty.inc.php`: `$css` is theme-aware — adminlte4 points at `gui/themes/adminlte4/css/testlink.css` (no more `str_replace` of the dashio path).
+- `adminlte4/include/DataTables.inc.tpl`: point at the **vendored DataTables 1.13.11 (BS5 styling package)** in `third_party/datatables/1.13.11/` (`tools/dt-vendor.ps1`, pinned in `docs/adminlte4-pinned-versions.md`) instead of the CDN **BS3** build. This removes the BS3 `clear: both`/`dt-bootstrap` wrapper at the source and makes the adminlte4 tree offline-safe; the dashio/default trees keep the CDN build untouched.
+- `config.inc.php`: `theme = 'adminlte4'` for Phase 4 verification (default switch is Phase 5).
+- `gui/themes/adminlte4/images/`: committed copy of the default theme's images so the app CSS `../images/` refs resolve inside the theme dir.
+
+Verification: `tools/phase4-verify.js` (Playwright, logged-in session) — projectView / keywordsView / cfieldsView / platformsView each render their data table inside the viewport with a small length-control-to-table gap at 1000×1000 and 1600×900 (8/8 PASS). Note: the three list pages need seed data in their tables (`keywords`, `platforms`, `custom_fields` + `cfield_node_types` linkage for cfieldsView) to render a table at all; seed via `pw-work/phase4-seed.php`, clean with `pw-work/phase4-unseed.php`.
+
 Exit criteria: all areas migrated, full smoke matrix green for both themes, no new console errors vs baseline, tag `adminlte4-phase-4`.
 
 ### Phase 5 - Default the theme, polish

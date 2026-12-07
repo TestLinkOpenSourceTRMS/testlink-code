@@ -21,8 +21,12 @@ editorType: used to understand if code for tinymce need to be loaded
 	<title>{$pageTitle|default:"TestLink"}</title>
 	<link rel="icon" href="{$basehref}{$smarty.const.TL_THEME_IMG_DIR}favicon.ico" type="image/x-icon" />
 
-{$css = str_replace('default','dashio',$css)}
+	{* 4.0a: $css already points at gui/themes/adminlte4/css/testlink.css (theme-aware in tlsmarty) *}
 {* ----- load CSS ----------------------------------------------- *} 
+	{* AdminLTE 4 dist (bundles Bootstrap 5) + FontAwesome 6, loaded before the
+	   theme testlink.css so the app/chrome/overrides win on overlap. *}
+	<link rel="stylesheet" href="{$adminlteHomeURL}css/adminlte.min.css">
+	<link href="{$fontawesomeHomeURL}/css/all.min.css" rel="stylesheet" />
 	<style media="all" type="text/css">@import "{$css}";</style>
 
 	{if $use_custom_css}
@@ -96,14 +100,7 @@ editorType: used to understand if code for tinymce need to be loaded
 	//-->
 	</script> 
 
-  <link href="{$dashioHomeURL}lib/bootstrap/css/bootstrap.min.css" rel="stylesheet">
-
-  <link href="{$fontawesomeHomeURL}/css/all.css" rel="stylesheet" />
-
-
-  <link href="{$dashioHomeURL}css/style.css" rel="stylesheet">
-  <link href="{$dashioHomeURL}css/style-responsive.css" rel="stylesheet">
-  <link rel="stylesheet" type="text/css" href="{$basehref}gui/themes/default/css/frame.css">  
+  {* 4.0b: Dashio asset block removed - AdminLTE 4 dist + FA6 loaded above the theme css *}
 
 {if $openHead == "no"} {* 'no' is default defined in config *}
 </head>

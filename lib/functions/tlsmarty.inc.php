@@ -195,7 +195,7 @@ class TLSmarty extends Smarty {
     // -------------------------------------------------------------
     
     $this->assign('basehref', $basehref);
-    $this->assign('css', $basehref . TL_TESTLINK_CSS);
+    $this->assign('css', $basehref . ($this->theme === 'adminlte4' ? 'gui/themes/adminlte4/css/' . TL_CSS_MAIN : TL_TESTLINK_CSS)); // 4.0a: theme-aware main css (dashio flow still str_replaces default->dashio in its inc_head.tpl)
     $this->assign('use_custom_css', 0);
     if(!is_null($tlCfg->custom_css) && $tlCfg->custom_css != '') {
       $this->assign('use_custom_css', 1);

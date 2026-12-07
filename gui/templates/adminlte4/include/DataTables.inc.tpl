@@ -1,4 +1,4 @@
-{*
+﻿{*
 TestLink Open Source Project - http://testlink.sourceforge.net/
 @filesource DataTables.inc.tpl
 @param DataTablesSelector
@@ -83,8 +83,16 @@ Sorting icons now are UTF-8 character based rather than using external images an
 
 *}
 
-<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/v/bs/jszip-2.5.0/dt-1.12.1/af-2.4.0/b-2.2.3/b-colvis-2.2.3/b-html5-2.2.3/b-print-2.2.3/cr-1.5.6/fc-4.1.0/fh-3.2.4/kt-2.7.0/r-2.3.0/rg-1.2.0/rr-1.2.8/sc-2.0.7/sl-1.4.0/datatables.min.css"/>
-<script type="text/javascript" src="https://cdn.datatables.net/v/bs/jszip-2.5.0/dt-1.12.1/af-2.4.0/b-2.2.3/b-colvis-2.2.3/b-html5-2.2.3/b-print-2.2.3/cr-1.5.6/fc-4.1.0/fh-3.2.4/kt-2.7.0/r-2.3.0/rg-1.2.0/rr-1.2.8/sc-2.0.7/sl-1.4.0/datatables.min.js"></script>
+{*
+ @2026 Phase 4 (adminlte4): the <link>/<script> below point at the VENDORED
+ DataTables 1.13.11 (BS5 styling package) in third_party/datatables/1.13.11/
+ (tools/dt-vendor.ps1, pinned in docs/adminlte4-pinned-versions.md) instead of
+ the CDN BS3 build. This keeps the adminlte4 theme offline-safe and avoids the
+ BS3/BS5 wrapper-class clash; the dashio/default trees still use the CDN build.
+*}
+
+<link rel="stylesheet" type="text/css" href="{$basehref}third_party/datatables/1.13.11/datatables.min.css"/>
+<script type="text/javascript" src="{$basehref}third_party/datatables/1.13.11/datatables.min.js"></script>
 
 <script type="text/javascript" 
   src="{$basehref}third_party/DataTables.mjhasbach/dataTables.conditionalPaging.js"></script>

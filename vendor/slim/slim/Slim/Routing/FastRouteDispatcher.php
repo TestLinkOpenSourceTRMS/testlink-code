@@ -15,9 +15,14 @@ use FastRoute\Dispatcher\GroupCountBased;
 class FastRouteDispatcher extends GroupCountBased
 {
     /**
-     * @var string[][]
+     * @var string|null
      */
-    private $allowedMethods = [];
+    private ?string $allowedMethodsUri = null;
+
+    /**
+     * @var string[]
+     */
+    private array $allowedMethods = [];
 
     /**
      * @param string $httpMethod
@@ -86,24 +91,26 @@ class FastRouteDispatcher extends GroupCountBased
      */
     public function getAllowedMethods(string $uri): array
     {
-        if (isset($this->allowedMethods[$uri])) {
-            return $this->allowedMethods[$uri];
+        if ($this->allowedMethodsUri === $uri) {
+            return $this->allowedMethods;
         }
 
-        $this->allowedMethods[$uri] = [];
+        $allowedMethods = [];
         foreach ($this->staticRouteMap as $method => $uriMap) {
             if (isset($uriMap[$uri])) {
-                $this->allowedMethods[$uri][] = $method;
+                $allowedMethods[$method] = true;
             }
         }
 
         foreach ($this->variableRouteData as $method => $routeData) {
             $result = $this->dispatchVariableRoute($routeData, $uri);
             if ($result[0] === self::FOUND) {
-                $this->allowedMethods[$uri][] = $method;
+                $allowedMethods[$method] = true;
             }
         }
 
-        return $this->allowedMethods[$uri];
+        $this->allowedMethodsUri = $uri;
+
+        return $this->allowedMethods = array_keys($allowedMethods);
     }
 }

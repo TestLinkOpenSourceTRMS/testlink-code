@@ -22,30 +22,22 @@ use Psr\Http\Message\ResponseInterface;
  * Gitlab.
  *
  * @author Niels Keurentjes <niels.keurentjes@omines.com>
+ *
+ * @phpstan-import-type ResourceOwner from GitlabResourceOwner
  */
 class Gitlab extends AbstractProvider
 {
     use BearerAuthorizationTrait;
 
-    const PATH_API_USER = '/api/v4/user';
-    const PATH_AUTHORIZE = '/oauth/authorize';
-    const PATH_TOKEN = '/oauth/token';
-    const DEFAULT_SCOPE = 'api';
-    const SCOPE_SEPARATOR = ' ';
+    public const string DEFAULT_DOMAIN = 'https://gitlab.com';
+    public const string DEFAULT_SCOPE = 'api';
+    public const string SCOPE_SEPARATOR = ' ';
 
-    /** @var string */
-    public $domain = 'https://gitlab.com';
+    private const string PATH_API_USER = '/api/v4/user';
+    private const string PATH_AUTHORIZE = '/oauth/authorize';
+    private const string PATH_TOKEN = '/oauth/token';
 
-    /**
-     * Gitlab constructor.
-     */
-    public function __construct(array $options, array $collaborators = [])
-    {
-        if (isset($options['domain'])) {
-            $this->domain = $options['domain'];
-        }
-        parent::__construct($options, $collaborators);
-    }
+    public string $domain = self::DEFAULT_DOMAIN;
 
     /**
      * Get authorization url to begin OAuth flow.
@@ -57,6 +49,8 @@ class Gitlab extends AbstractProvider
 
     /**
      * Get access token url to retrieve token.
+     *
+     * @param mixed[] $params
      */
     public function getBaseAccessTokenUrl(array $params): string
     {
@@ -76,6 +70,8 @@ class Gitlab extends AbstractProvider
      * Current scopes are 'api', 'read_user', 'openid'.
      *
      * This returns an array with 'api' scope as default.
+     *
+     * @return string[]
      */
     protected function getDefaultScopes(): array
     {
@@ -94,19 +90,24 @@ class Gitlab extends AbstractProvider
      * Check a provider response for errors.
      *
      * @param ResponseInterface $response Parsed response data
+     * @param array{error?: string, message?: string}|scalar $data
      * @throws IdentityProviderException
      */
-    protected function checkResponse(ResponseInterface $response, $data)
+    protected function checkResponse(ResponseInterface $response, mixed $data): void
     {
-        if ($response->getStatusCode() >= 400) {
-            throw GitlabIdentityProviderException::clientException($response, $data);
+        if (!is_array($data)) {
+            throw GitlabIdentityProviderException::fromResponse($response, 'Corrupted response');
+        } elseif ($response->getStatusCode() >= 400) {
+            throw GitlabIdentityProviderException::fromResponse($response, $data['message'] ?? $response->getReasonPhrase());
         } elseif (isset($data['error'])) {
-            throw GitlabIdentityProviderException::oauthException($response, $data);
+            throw GitlabIdentityProviderException::fromResponse($response, $data['error']);
         }
     }
 
     /**
      * Generate a user object from a successful user details request.
+     *
+     * @param ResourceOwner $response
      */
     protected function createResourceOwner(array $response, AccessToken $token): ResourceOwnerInterface
     {

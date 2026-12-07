@@ -69,58 +69,81 @@ class Smarty_Internal_Runtime_UpdateCache
         Smarty_Internal_Template $_template,
         $no_output_filter
     ) {
-        $php_pattern = '/(<%|%>|<\?php|<\?|\?>|<script\s+language\s*=\s*[\"\']?\s*php\s*[\"\']?\s*>)/';
+        // Only fixed strings: since PHP 7, <script language="php"> no longer opens PHP code, and a
+        // pattern for it could match a quote and backtrack until PCRE gives up.
+        $php_pattern = '/(<%|%>|<\?php|<\?|\?>)/';
         $content = ob_get_clean();
         $hash_array = $cached->hashes;
-        $hash_array[ $_template->compiled->nocache_hash ] = true;
-        $hash_array = array_keys($hash_array);
-        $nocache_hash = '(' . implode('|', $hash_array) . ')';
+        // Only fold in the top-level nocache hash when it is actually set. A template
+        // compiled through the inheritance/component path produces a top-level unifunc
+        // that never restores its nocache_hash, leaving it null here. Using that null as
+        // an array offset is deprecated (PHP 8.1+), and an empty hash would produce an
+        // empty alternative "(realhash|)" in the pattern below, letting attacker-controlled
+        // output forge a nocache marker whose raw content is copied verbatim into the cache
+        // file (skipping PHP-tag neutralization) and executed as PHP on the next include
+        // (CWE-94 code injection).
+        if ((string) $_template->compiled->nocache_hash !== '') {
+            $hash_array[ $_template->compiled->nocache_hash ] = true;
+        }
+        // Defensive: never allow an empty hash (hence an empty regex alternative).
+        $hash_array = array_filter(array_keys($hash_array), function ($hash) {
+            return (string) $hash !== '';
+        });
         $_template->cached->has_nocache_code = false;
-        // get text between non-cached items
-        $cache_split =
-            preg_split(
+        if ($hash_array === array()) {
+            // No known nocache hashes: there is no legitimate nocache content to extract,
+            // so treat the whole buffer as ordinary output (PHP tags are neutralized below).
+            $cache_split = array($content);
+            $cache_parts = array();
+        } else {
+            $nocache_hash = '(' . implode('|', $hash_array) . ')';
+            // get text between non-cached items
+            $cache_split =
+                preg_split(
+                    "!/\*%%SmartyNocache:{$nocache_hash}%%\*\/(.+?)/\*/%%SmartyNocache:{$nocache_hash}%%\*/!s",
+                    $content
+                );
+            // get non-cached items
+            $found = preg_match_all(
                 "!/\*%%SmartyNocache:{$nocache_hash}%%\*\/(.+?)/\*/%%SmartyNocache:{$nocache_hash}%%\*/!s",
-                $content
+                $content,
+                $cache_parts
             );
-        // get non-cached items
-        preg_match_all(
-            "!/\*%%SmartyNocache:{$nocache_hash}%%\*\/(.+?)/\*/%%SmartyNocache:{$nocache_hash}%%\*/!s",
-            $content,
-            $cache_parts
-        );
+            if ($cache_split === false || $found === false) {
+                throw new SmartyException(
+                    "Unable to write cache for '{$_template->template_resource}': PCRE error " . preg_last_error()
+                );
+            }
+        }
+        // Output filters only run on pages without nocache parts. Run them on the raw output, as
+        // the uncached path does, so a filter cannot turn escaped output back into a PHP tag.
+        if (!$no_output_filter && empty($cache_parts[ 0 ])
+            && (isset($_template->smarty->autoload_filters[ 'output' ])
+                || isset($_template->smarty->registered_filters[ 'output' ]))
+        ) {
+            $cache_split = array($_template->smarty->ext->_filterHandler->runFilter('output', $content, $_template));
+        }
         $content = '';
         // loop over items, stitch back together
         foreach ($cache_split as $curr_idx => $curr_split) {
-            if (preg_match($php_pattern, $curr_split)) {
-                // escape PHP tags in template content
-                $php_split = preg_split(
-                    $php_pattern,
-                    $curr_split
+            // escape PHP tags in template content: odd entries are the captured tags
+            $php_split = preg_split($php_pattern, $curr_split, -1, PREG_SPLIT_DELIM_CAPTURE);
+            if ($php_split === false) {
+                throw new SmartyException(
+                    "Unable to write cache for '{$_template->template_resource}': PCRE error " . preg_last_error()
                 );
-                preg_match_all(
-                    $php_pattern,
-                    $curr_split,
-                    $php_parts
-                );
-                foreach ($php_split as $idx_php => $curr_php) {
+            }
+            foreach ($php_split as $idx_php => $curr_php) {
+                if ($idx_php % 2 === 1) {
+                    $content .= '<?php echo ' . var_export($curr_php, true) . "; ?>\n";
+                } else {
                     $content .= $curr_php;
-                    if (isset($php_parts[ 0 ][ $idx_php ])) {
-                        $content .= "<?php echo '{$php_parts[ 1 ][ $idx_php ]}'; ?>\n";
-                    }
                 }
-            } else {
-                $content .= $curr_split;
             }
             if (isset($cache_parts[ 0 ][ $curr_idx ])) {
                 $_template->cached->has_nocache_code = true;
                 $content .= $cache_parts[ 2 ][ $curr_idx ];
             }
-        }
-        if (!$no_output_filter && !$_template->cached->has_nocache_code
-            && (isset($_template->smarty->autoload_filters[ 'output' ])
-                || isset($_template->smarty->registered_filters[ 'output' ]))
-        ) {
-            $content = $_template->smarty->ext->_filterHandler->runFilter('output', $content, $_template);
         }
         // write cache file content
         $this->writeCachedContent($_template, $content);

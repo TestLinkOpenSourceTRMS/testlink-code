@@ -62,6 +62,23 @@ class Github extends AbstractProvider
         return $this->domain . '/api/v3/user';
     }
 
+    protected function fetchResourceOwnerDetails(AccessToken $token)
+    {
+        $response = parent::fetchResourceOwnerDetails($token);
+
+        if (empty($response['email'])) {
+            $url = $this->getResourceOwnerDetailsUrl($token) . '/emails';
+
+            $request = $this->getAuthenticatedRequest(self::METHOD_GET, $url, $token);
+
+            $responseEmail = $this->getParsedResponse($request);
+
+            $response['email'] = isset($responseEmail[0]['email']) ? $responseEmail[0]['email'] : null;
+        }
+
+        return $response;
+    }
+
     /**
      * Get the default scopes used by this provider.
      *
@@ -72,7 +89,9 @@ class Github extends AbstractProvider
      */
     protected function getDefaultScopes()
     {
-        return [];
+        return [
+            'user:email',
+        ];
     }
 
     /**

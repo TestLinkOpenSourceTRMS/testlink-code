@@ -18,7 +18,7 @@ later if needed).
 {$whoami = $smarty.template}
 {include file="./labels/labels.$whoami"}
 
-<aside class="app-sidebar" data-bs-theme="dark">
+<aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
   <div class="sidebar-brand">
     <a class="brand-link" href="{$gui->userInfo}">
       <img class="brand-image opacity-75 shadow" src="{$gui->logo}" alt="TestLink">

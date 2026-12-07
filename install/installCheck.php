@@ -11,6 +11,8 @@
  * @author 		Martin Havlat
  * @copyright 	2009,2012 TestLink community 
  *
+ * @internal revisions
+ * @since 1.9.6
  **/
 require_once('..' . DIRECTORY_SEPARATOR . 'config.inc.php');
 require_once('..' . DIRECTORY_SEPARATOR . 'lib'. DIRECTORY_SEPARATOR . 'functions' . DIRECTORY_SEPARATOR . 'common.php');
@@ -61,7 +63,7 @@ reportCheckingPermissions($errors,$inst_type);
 ?>
   	
 	<div style="float:right;"><form action="installDbInput.php">
-		<input type="submit" id="submit" value="Continue" />
+		<input type="submit" id="continue" value="Continue" />
 	</form></div>
 	<div>
 	<p class="success">Your system is prepared for TestLink configuration (no fatal problem found).</p>

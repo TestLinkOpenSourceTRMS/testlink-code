@@ -22,21 +22,25 @@ function getDirSqlFiles($dirPath, $add_dirpath=0)
 $aFileSets=array(); 
 $my_dir_path = '';	
 
-foreach( $dirPath as $the_dir) {
-  if ( $add_dirpath ) {
+foreach( $dirPath as $the_dir)
+{
+  if ( $add_dirpath )
+  {
     $my_dir_path = $the_dir;
   }    		           
 
-  if ($handle = opendir($the_dir)) {
+  if ($handle = opendir($the_dir)) 
+  {
     clearstatcache();
-    while (false !== ($file = readdir($handle))) {
+    while (false !== ($file = readdir($handle))) 
+    {
       $is_folder=is_dir($the_dir . $file);
       
-      // needed because is_dir() cached result. 
-      // See PHP Manual
+      // needed because is_dir() cached result. See PHP Manual
       clearstatcache();
           
-      if ($file != "." && $file != ".." && !$is_folder) {
+      if ($file != "." && $file != ".." && !$is_folder)
+      {
         // use only if extension is sql
         $file=trim($file);
         $path_parts=pathinfo($file);
@@ -93,6 +97,7 @@ function getUserList(&$db,$db_type)
    switch($db_type)
    {
       case 'mysql':
+      case 'mysqli':
       $result = $db->exec_query('SELECT DISTINCT user AS user FROM user');
       break;
       
@@ -248,7 +253,6 @@ switch($db_type) {
     
     case 'mysql':
     case 'mysqli':
-    case 'mysqlnd':
     @$conn_res = $db->connect(NO_DSN, $db_server, $db_admin_name, $db_admin_pass, 'mysql'); 
     $try_create_user=1;
     break;
@@ -288,7 +292,6 @@ if ($try_create_user==1 && !is_null($user_list) && count($user_list) > 0)
 
         case 'mysql':
         case 'mysqli':
-        case 'mysqlnd':  
         default:
         // Starting with MySQL 8 the following sentence is WRONG !!
         // for MySQL making the user and assign right is the same operation
@@ -306,7 +309,6 @@ if ($try_create_user==1 && !is_null($user_list) && count($user_list) > 0)
       switch($db_type) {
         case 'mysql':
         case 'mysqli':
-        case 'mysqlnd':  
         $op = _mysql_assign_grants($db,$the_host,$db_name,$login,$passwd);
         break;
         
@@ -401,19 +403,17 @@ function check_pear_modules()
 function check_db_loaded_extension($db_type) {
   $dbType2PhpExtension = array('postgres' => 'pgsql');
 
-  $isPHPGTE7 = version_compare(phpversion(), "7.0.0", ">=");
-  $isPHPGTE82 = version_compare(phpversion(), "8.2.0", ">=");
+  $isPHPGTE7 = version_compare(phpversion(), "8.3.0", ">=");
 
   $ext2search = $db_type;  
-  if( $ext2search == 'mysql' &&  $isPHPGTE7) {
+  if( $ext2search == 'mysql' ) {
     $ext2search = 'mysqli';
   }
 
-  if( ($ext2search == 'mysql' || $ext2search == 'mysqli') &&  $isPHPGTE82) {
-    $ext2search = 'mysqlnd';
-  }
-
-
+  // PHP_OS constant
+  // keep in mind this constant will contain 
+  // the operating system PHP was built on
+  //
 	if(PHP_OS == 'WINNT' || $isPHPGTE7 ) {
 
     // First Time:
@@ -527,11 +527,9 @@ function _mysql_make_user($dbhandler,$db_host,$db_name,$login,$passwd) {
     }    
   } 
 
-  // To have compatibility with MySQL 5.x
-  // IDENTIFIED WITH mysql_native_password
   if ($isMySQL) {
     $stmt .= 
-      " IDENTIFIED WITH mysql_native_password BY '$passwd' ";    
+      " IDENTIFIED WITH caching_sha2_password BY '$passwd' ";    
   }
 
   if ($isMariaDB) {

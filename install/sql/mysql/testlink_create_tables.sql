@@ -799,7 +799,6 @@ CREATE TABLE /*prefix*/testcase_platforms (
 ) DEFAULT CHARSET=utf8;
 
 
-/* MySQL has a weird behavior when multiple timestamp fields are present */
 CREATE TABLE /*prefix*/baseline_l1l2_context (
   id int(10) unsigned NOT NULL AUTO_INCREMENT,
   testplan_id int(10) unsigned NOT NULL DEFAULT '0',
@@ -808,7 +807,7 @@ CREATE TABLE /*prefix*/baseline_l1l2_context (
   end_exec_ts timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   creation_ts timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
-  UNIQUE KEY /*prefix*/udx1_context (testplan_id,platform_id,creation_ts)
+  UNIQUE KEY udx1_context (testplan_id,platform_id,creation_ts)
 ) DEFAULT CHARSET=utf8;
 
 
@@ -821,20 +820,10 @@ CREATE TABLE /*prefix*/baseline_l1l2_details (
   qty int(10) unsigned NOT NULL DEFAULT '0',
   total_tc int(10) unsigned NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`),
-  UNIQUE KEY /*prefix*/udx1_details (context_id,top_tsuite_id,child_tsuite_id,status)
+  UNIQUE KEY udx1_details (context_id,top_tsuite_id,child_tsuite_id,status)
 ) DEFAULT CHARSET=utf8;
 
-CREATE TABLE /*prefix*/testcase_aliens (
-  id int(10) unsigned NOT NULL AUTO_INCREMENT,
-  testproject_id int(10) unsigned NOT NULL default '0',
-  testcase_id int(10) unsigned NOT NULL DEFAULT '0',
-  tcversion_id int(10) NOT NULL,
-  alien_id varchar(64) NOT NULL default '0',
-  relation_type int(10) NOT NULL DEFAULT '1',
-  PRIMARY KEY (id),
-  UNIQUE KEY /*prefix*/idx01_testcase_aliens (testproject_id,testcase_id,tcversion_id,alien_id),
-  KEY /*prefix*/idx02_testcase_aliens (tcversion_id)
-) DEFAULT CHARSET=utf8;
+
 
 # VIEWS
 #

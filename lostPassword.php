@@ -72,11 +72,13 @@ if(!$gui->external_password_mgmt && $userID)
 $smarty = new TLSmarty();
 $smarty->assign('gui',$gui);
 
-$tpl = str_replace('.php','.tpl',basename($_SERVER['SCRIPT_NAME']));
-if( $args->viewer == 'new' )
-{
-  $tpl = 'login/lostPassword-model-marcobiedermann.tpl';
-}  
+// The lost-password page ships the standalone marcobiedermann form, which is
+// the only skin carried into the active theme trees (dashio / adminlte4) by
+// the AdminLTE4 migration. The legacy default-viewer template 'lostPassword.tpl'
+// was dropped with the 1.9.x trees and its 'inc_head.tpl' include now lives
+// under include/, so it could not be ported as-is. Resolve every viewer to the
+// standalone form so the page always loads under the active theme.
+$tpl = 'login/lostPassword-model-marcobiedermann.tpl';
 
 $smarty->display($tpl);
 

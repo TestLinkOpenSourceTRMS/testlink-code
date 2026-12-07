@@ -39,7 +39,7 @@ foreach($answer as $item)
 	if( isset($item['name']) )
 	{
 		echo 'name:' . htmlentities($item['name']) . '<br>';	
-		echo 'name:' . htmlentities(utf8_decode($item['name'])) . '<br>';	
+		echo 'name:' . htmlentities(mb_convert_encoding($item['name'], 'ISO-8859-1', 'UTF-8')) . '<br>';	
 	}
 }
 ?>

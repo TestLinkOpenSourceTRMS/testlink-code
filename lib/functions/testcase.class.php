@@ -1125,8 +1125,11 @@ class testcase extends tlObjectWithAttachments {
         $gui->currentVersionPlatforms = 
           $this->getPlatforms($tc_id,$currentVersionID);
 
-        $gui->currentVersionAliens = 
-          $this->getAliens($tc_id,$currentVersionID);
+        // TAG INCOMPLETE IMPLEMENTATION - getAliens() call disabled below; null keeps downstream buildAlienBlob guards happy
+        // $gui->currentVersionAliens = 
+        //   $this->getAliens($tc_id,$currentVersionID);
+        $gui->currentVersionAliens = null;
+        
 
         $whoami = array('tcase_id' => $tc_id, 
                         'tcversion_id' => $currentVersionID);
@@ -1262,9 +1265,10 @@ class testcase extends tlObjectWithAttachments {
             $gui->otherVersionsPlatforms[] = 
               $this->getPlatforms($version['testcase_id'],$version['id']);
 
-            $gui->otherVersionsAliens[] = 
-              $this->getAliens($version['testcase_id'],
-                               $version['id']);
+            // TAG INCOMPLETE IMPLEMENTATION - getAliens() call disabled below (otherVersionsAliens stays null from init)
+            // $gui->otherVersionsAliens[] = 
+            //   $this->getAliens($version['testcase_id'],
+            //                    $version['id']);
 
           }
         } // Other versions exist

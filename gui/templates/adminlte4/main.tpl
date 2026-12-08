@@ -27,7 +27,7 @@ theme CSS, not here.
   <link rel="stylesheet" href="{$adminlteHomeURL}css/adminlte.min.css">
   <link rel="stylesheet" href="{$fontawesomeHomeURL}/css/all.min.css">
   {* shell layout (iframe sizing, header/content/footer, footer)*}
-  <link rel="stylesheet" href="{$basehref}gui/themes/adminlte4/css/frame.css">
+  <link rel="stylesheet" href="{$basehref}gui/themes/adminlte4/css/frame.css?v=1">
 </head>
 
 <body class="layout-fixed" style="margin:0;overflow:hidden;">

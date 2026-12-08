@@ -33,8 +33,8 @@ expected mid-migration - the leaf content is restyled per page in Phase 4.
     	{* AdminLTE 4 chrome CSS + adminlte4 frame.css (positions the two panes)*}
     	<link rel="stylesheet" href="{$adminlteHomeURL}css/adminlte.min.css">
     	<link rel="stylesheet" href="{$fontawesomeHomeURL}/css/all.min.css">
-    	<link rel="stylesheet" type="text/css" href="{$basehref}gui/themes/adminlte4/css/testlink.css">
-    	<link rel="stylesheet" type="text/css" href="{$basehref}gui/themes/adminlte4/css/frame.css">
+    	<link rel="stylesheet" type="text/css" href="{$basehref}gui/themes/adminlte4/css/testlink.css?v=1">
+    	<link rel="stylesheet" type="text/css" href="{$basehref}gui/themes/adminlte4/css/frame.css?v=1">
 
     	<script type="text/javascript"
                 src="{$basehref}{$smarty.const.TL_JQUERY}" language="javascript"></script>

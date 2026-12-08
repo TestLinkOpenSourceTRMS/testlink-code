@@ -35,8 +35,8 @@ Layout:
   <link rel="stylesheet" href="{$adminlteHomeURL}css/adminlte.min.css">
   <link rel="stylesheet" href="{$fontawesomeHomeURL}/css/all.min.css">
   {* AdminLTE chrome overrides (sidebar / top bar / workbench)*}
-  <link rel="stylesheet" href="{$basehref}gui/themes/adminlte4/css/testlink.css">
-  <link rel="stylesheet" type="text/css" href="{$basehref}gui/themes/adminlte4/css/frame.css">
+  <link rel="stylesheet" href="{$basehref}gui/themes/adminlte4/css/testlink.css?v=1">
+  <link rel="stylesheet" type="text/css" href="{$basehref}gui/themes/adminlte4/css/frame.css?v=1">
 </head>
 <body class="mainframe-body" style="margin:0;overflow:hidden;background:#f4f6f9;">
 

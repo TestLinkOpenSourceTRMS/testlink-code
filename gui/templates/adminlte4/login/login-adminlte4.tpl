@@ -32,7 +32,7 @@ login template.
   <link rel="stylesheet" href="{$adminlteHomeURL}css/adminlte.min.css">
   <link rel="stylesheet" href="{$fontawesomeHomeURL}/css/all.min.css">
   {* login page background sizing (see gui/themes/adminlte4/css/testlink.css)*}
-  <link rel="stylesheet" href="{$basehref}gui/themes/adminlte4/css/testlink.css">
+  <link rel="stylesheet" href="{$basehref}gui/themes/adminlte4/css/testlink.css?v=1">
 </head>
 
 {* login.php() normalizes the background into $gui->loginBgName (a bare file

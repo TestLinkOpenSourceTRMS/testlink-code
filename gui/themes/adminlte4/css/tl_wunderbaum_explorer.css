@@ -122,8 +122,17 @@ Node-type reference (wbTree.js iconMap)
    cannot be clipped. (A 0x0 border-triangle overflows the slot and the row
    clips it; gradient/SVG backgrounds do not render reliably in all target
    browsers, which is why this uses plain borders.) The lazy-load spinner
-   (wb-spin) below restores the FA glyph. */
-#tree_div .wb-node i.wb-expander {
+   (wb-spin) below restores the FA glyph.
+   IMPORTANT - anchor on the caret CLASSES, not on a bare i.wb-expander:
+   Wunderbaum puts ONE slot element per level in every row, using
+   `i.wb-expander` ONLY for the deepest level of a node that actually has
+   an expander and `i.wb-indent` for the remaining levels. Leaf (testcase)
+   rows therefore carry a bare `wb-expander wb-indent` slot (no caret
+   class) as a placeholder, and a bare selector would paint a triangle on
+   every leaf. Matching the caret classes keeps triangles on expanders
+   only; indentation is unchanged (i.wb-indent keeps the library width). */
+#tree_div .wb-node i.wb-expander.fa-caret-right,
+#tree_div .wb-node i.wb-expander.fa-caret-down {
   display: inline-block;
   font-size: 0;
   line-height: 0;
@@ -134,22 +143,25 @@ Node-type reference (wbTree.js iconMap)
      on every expander/icon, which with a non-zero width/height distorts the
      triangle into a clipped trapezoid. width/height:0 + content-box + padding:0
      collapse the content box so only the borders remain = a crisp triangle.
-     (#tree_div id-selector beats the library's 0-id selectors, so this wins.) */
+     (#tree_div id-selector beats the library's 0-id selectors, so this wins.)
+     BOTH caret classes need this reset (the collapsed arrow and the expanded
+     down-arrow) - a rule on only one of them leaves the other inflated. */
   box-sizing: content-box;
   padding: 0;
   width: 0;
   height: 0;
-  /* right-pointing solid triangle (collapsed) */
+  vertical-align: middle;
+}
+
+/* right-pointing solid triangle (collapsed) */
+#tree_div .wb-node i.wb-expander.fa-caret-right {
   border-top: 4px solid transparent;
   border-bottom: 4px solid transparent;
   border-left: 6px solid #808080;
-  vertical-align: middle;
 }
 
 /* down-pointing solid triangle (expanded) */
 #tree_div .wb-node i.wb-expander.fa-caret-down {
-  width: 0;
-  height: 0;
   border-top: 6px solid #808080;
   border-bottom: 0;
   border-left: 5px solid transparent;
@@ -157,7 +169,7 @@ Node-type reference (wbTree.js iconMap)
 }
 
 /* Darken on hover so the expander reads as interactive. */
-#tree_div:hover div.wb-row i.wb-expander {
+#tree_div:hover div.wb-row i.wb-expander.fa-caret-right {
   border-left-color: #404040;
 }
 #tree_div:hover div.wb-row i.wb-expander.fa-caret-down {

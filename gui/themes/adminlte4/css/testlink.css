@@ -1596,3 +1596,101 @@ div.workBack {
 .error, .info, .warning, div.user_feedback {
   font-size: 1rem;
 }
+
+/* ------------------------------------------------------------------ */
+/* Custom bar chart (mainPage "Monthly Test Case Growth")             */
+/* Ported from the dashio theme (gui/themes/dashio/css/style.css):    */
+/* mainPage.tpl kept the .custom-bar-chart markup but the theme CSS   */
+/* was never ported during the adminlte4 migration, so the card       */
+/* rendered unstyled and the layout broke. Colors use the BS5 palette.*/
+/* ------------------------------------------------------------------ */
+.custom-bar-chart {
+  height: 290px;
+  margin-top: 20px;
+  /* left gutter holds the y-axis labels; dashio used a negative margin that
+     Bootstrap 5's .card (overflow: hidden) clips away */
+  padding-left: 50px;
+  position: relative;
+  border-bottom: 1px solid #c9cdd7;
+  /* dashio used float + 6%/4% which sums to 168% for 12 bars (last months
+     overflowed). Flex with fixed 6% bars + space-evenly keeps the same bar
+     width and even gaps, and fits the card exactly. */
+  display: flex;
+  align-items: stretch;
+  justify-content: space-evenly;
+}
+
+.custom-bar-chart .bar {
+  height: 100%;
+  position: relative;
+  flex: 0 0 6%;
+  text-align: center;
+  z-index: 10;
+}
+
+.custom-bar-chart .bar .title {
+  position: absolute;
+  bottom: -30px;
+  width: 100%;
+  text-align: center;
+  font-size: 11px;
+}
+
+.custom-bar-chart .bar .value {
+  position: absolute;
+  bottom: 0;
+  background: #0d6efd;
+  color: #0d6efd;
+  width: 100%;
+  height: 0; /* JS animates to the inline % set by the template */
+  border-radius: 5px 5px 0 0;
+  transition: all .3s ease;
+}
+
+.custom-bar-chart .bar .value:hover {
+  background: #0b5ed7;
+  color: #fff;
+}
+
+/* Y axis: grid lines + labels (overlaid behind the bars) */
+.custom-bar-chart .y-axis {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  color: #6c757d;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  text-align: left;
+  width: 100%;
+  font-size: 11px;
+  /* flex rows stretch to the 290px box: dashio used fixed 58px rows, which
+     fit exactly 5 grid lines but overflowed the default 6-row axis (348px) */
+  display: flex;
+  flex-direction: column;
+}
+
+.custom-bar-chart .y-axis li {
+  border-top: 1px dashed #dbdce0;
+  flex: 1 1 0;
+  width: 100%;
+}
+
+.custom-bar-chart .y-axis li:last-child {
+  border-top: none;
+}
+
+.custom-bar-chart .y-axis li span {
+  display: block;
+  margin: -0.6em 0 0 0; /* sit centered on the dashed grid line */
+  padding: 0 8px;
+  width: 42px;
+  text-align: right;
+  box-sizing: border-box;
+}
+
+/* Room for the month labels that sit 30px below the axis */
+.card-body:has(.custom-bar-chart) {
+  padding-bottom: 45px;
+}

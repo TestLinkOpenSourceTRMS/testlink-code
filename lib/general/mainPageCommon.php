@@ -233,21 +233,25 @@ function createDashboard(&$dbH,&$guiO)
     
     $guiO->dashboard->yAxis .= '</ul>';
 
-    $guiO->dashboard->chart = '';    
+    $guiO->dashboard->chart = '';
+    // adminlte4 runs Bootstrap 5: tooltips read data-bs-title/data-bs-toggle;
+    // dashio still uses the Bootstrap 3 attribute names.
+    // config_get() reads the global $tlCfg ($tlCfg is not in scope in this function).
+    $isBS5 = (config_get('theme') == 'adminlte4');
+    $ttToggle = $isBS5 ? 'data-bs-toggle' : 'data-toggle';
+    $ttTitle  = $isBS5 ? 'data-bs-title'  : 'data-original-title';
     foreach ($chartValues as $yyyy_mm => $qty) {
-      $pieces = explode('_',$yyyy_mm); 
-      $guiO->dashboard->chart .= 
-         '<div class="bar">
-                <div class="title">' . $pieces[1] . 
-                ' </div>
-                <div class="value tooltips" 
-                     data-original-title="' . 
-                     $qty . '"' . 
-                     ' data-toggle="tooltip" 
-                       data-placement="top">' . (($qty/$maxY) * 100) .
-                '%</div></div>';  
+      $pieces = explode('_',$yyyy_mm);
+      $guiO->dashboard->chart .=
+         '<div class="bar">' .
+                '<div class="title">' . $pieces[1] . ' </div>' .
+                '<div class="value tooltips" ' .
+                     $ttTitle . '="' . $qty . '"' .
+                     ' ' . $ttToggle . '="tooltip" ' .
+                     'data-placement="top">' . (($qty/$maxY) * 100) .
+                '%</div></div>';
 
-    }    
+    }
   }
 
 }

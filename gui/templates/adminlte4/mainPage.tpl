@@ -73,5 +73,34 @@ Layout:
   <script type="text/javascript"
           src="{$basehref}{$smarty.const.TL_JQUERY}" language="javascript"></script>
   <script src="{$adminlteHomeURL}js/adminlte.min.js"></script>
+  <script src="{$basehref}third_party/bootstrap/5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+
+  {* Ported from the dashio theme (common-scripts.js): grow the bars from the
+      inline % set by mainPageCommon.php and init the BS5 tooltips. Without
+      this the bars keep height:0 from testlink.css and never appear. *}
+  <script type="text/javascript">
+    jQuery(function($) {
+      if ($(".custom-bar-chart").length) {
+        var growBars = function() {
+          $(".custom-bar-chart .bar .value").each(function() {
+            var $v = $(this);
+            var h = $v.text().trim();
+            if (h !== '' && !$v.data('tl-anim')) {
+              $v.data('tl-anim', true).text('');
+              $v.animate({ height: h }, 800);
+            }
+          });
+        };
+        window.setTimeout(growBars, 120);
+        /* BS5 tooltips for the bar values (ported from dashio) */
+        $(document).on('mouseenter', '.custom-bar-chart .bar .value', function() {
+          try { bootstrap.Tooltip.getOrCreateInstance(this, { placement: 'top' }).show(); } catch (e) {}
+        });
+        $(document).on('mouseleave', '.custom-bar-chart .bar .value', function() {
+          try { bootstrap.Tooltip.getOrCreateInstance(this).hide(); } catch (e) {}
+        });
+      }
+    });
+  </script>
 </body>
 </html>

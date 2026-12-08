@@ -124,8 +124,16 @@ row size, indent - matches the original.
 
 /* ===== expanders: the old solid +/- triangle arrows (arrows.gif) =========== */
 /* sprite cells, 16x18, from ext-all.css .x-tree-arrows rules:
-     plus   0 0      minus -16px 0      plus-over -32px 0      minus-over -48px 0 */
-#tree_div .wunderbaum span.wb-node i.wb-expander {
+     plus   0 0      minus -16px 0      plus-over -32px 0      minus-over -48px 0
+   IMPORTANT - anchor on the caret CLASSES, not on a bare i.wb-expander:
+   Wunderbaum renders ONE slot element per level in every row, using
+   `i.wb-expander` ONLY for the deepest level of a node that actually has an
+   expander and `i.wb-indent` for the remaining levels. Leaf (testcase) rows
+   therefore carry a bare `wb-expander wb-indent` slot (no caret class) as a
+   placeholder, and a bare selector would paint the plus arrow on every leaf.
+   Matching the caret classes keeps arrows on expanders only. */
+#tree_div .wunderbaum span.wb-node i.wb-expander.fa-caret-right,
+#tree_div .wunderbaum span.wb-node i.wb-expander.fa-caret-down {
   color: transparent;                 /* hide the fa-caret-* glyph */
   cursor: pointer;
   background-image: url('../../../../third_party/ext-js/images/default/tree/arrows.gif');

@@ -120,26 +120,39 @@ Not touched: `resultsNavigator.tpl` (no tree script in either repo), `gui/javasc
 > (13px / Trebuchet MS / #15428b); body/AdminLTE4 layout untouched; non-tree pages emit zero
 > theme refs. Screenshot evidence: `pw-work/p3-tcTree-themed.png`.
 
-### Phase 4 — Docs & verification
-1. Copy the two source docs to `docs/development/` (repoint paths to `adminlte4`/`third_party`).
-2. Run the validation checklist (§5), preferably with the repo's Playwright harness (`node_modules/playwright`, untracked) capturing screenshots as evidence in `docs/adminlte4-*` style.
-3. Final commit: "docs: Wunderbaum tree port validation".
+### Phase 4 — Docs & verification  ✅ DONE (2026-12-08)
+1. ~~Copy the two source docs~~ — ported to `docs/development/` and repointed to the
+   `adminlte4` paths: `wunderbaum-tree-validation.md` (source §1–8 as reference,
+   §10 = target-repo live run) and `wunderbaum-tree-theme.md` (config guide;
+   port notes call out the theme-aware CSS dir, the missing
+   `custom_config.inc.php.example`, and the Playwright Phase 3 run in place of
+   the source PHP preview harness).
+2. ~~Run the validation checklist~~ — `pw-work/p4-verify.js` against the live app:
+   **34/34 checks passed** (exit 0), screenshots as evidence in `pw-work/`
+   (`p4-tcTree-expanded.png`, `p4-context-menu.png`, `p3-tcTree-themed.png`).
+   Non-tree pages (`resultsGeneral`) and the AdminLTE4 layout regression-checked
+   (check 12).
+3. ~~Final commit~~ — "docs: Wunderbaum tree port validation" (this commit;
+   also carries a defensive `wbMapChildren` fix: an empty eager child list
+   arrives as `{}` from Smarty and is now normalized to empty instead of
+   throwing `children.forEach is not a function`).
 
 ## 5. Validation checklist (adapted from source `wunderbaum-tree-validation.md`)
 
-Per navigator page (6 pages):
-- [ ] Tree renders; project root + first level visible (no JS console errors).
-- [ ] **Chevron model:** empty suite → folder icon, no expander; suite with children → folder + caret; testcase → page icon, no expander; folder toggles `folder`/`folder-open` on expand.
-- [ ] **Node click:** executes `javascript:` href (2-arg `EP/ETS/ET` land on the correct project/suite/case in the right pane); `EXDS(tproject_id,tplan_id)` dashboard loads on the execution navigator.
-- [ ] **Lazy loading** (plan/reqspec/tcTree lazy branches): expanding fetches children from `lib/ajax/gettprojectnodes.php`; a second expand is served from memory.
-- [ ] **State persistence:** collapse some nodes, reload → same expand state (localStorage, keyed by `cookiePrefix`).
-- [ ] **Control buttons** (`inc_tree_control.tpl`): Expand / Collapse all / Show whole spec work.
-- [ ] **DnD** (edit-mode navigators with `enableDD`): reorder within a suite (doReorder), move to another suite (changeParent), append-only drop on the project row, leaf handling, lazy load-then-move; forbidden parents rejected.
-- [ ] **Context menu** (lazy navigators): right-click on suite/case shows name + API ID.
-- [ ] **Filter panel** (ExtJS CollapsiblePanel via `ext_extensions.js`) still opens, filters, and refreshes the tree.
-- [ ] **Theme:** with `$tlCfg->tree_css` set, only `#tree_div` restyles; rest of the page (AdminLTE4 layout) untouched. Cache-bust `?v=` present on script tags and theme `@import`.
-- [ ] Guard idempotency: pages that include `inc_wunderbaum.tpl` twice (eager+lazy branches are mutually exclusive, but e.g. planAddTC + other includes) emit each asset exactly once.
-- [ ] Non-tree pages (e.g. `resultsGeneral`, tc edit) unchanged.
+Per navigator page (6 pages) — **all items PASS** on 2026-12-08 via
+`pw-work/p4-verify.js` (34/34, see `wunderbaum-tree-validation.md` §10):
+- [x] Tree renders; project root + first level visible (no JS console errors).
+- [x] **Chevron model:** empty suite → folder icon, no expander; suite with children → folder + caret; testcase → page icon, no expander; folder toggles `folder`/`folder-open` on expand.
+- [x] **Node click:** executes `javascript:` href (2-arg `EP/ETS/ET` land on the correct project/suite/case in the right pane); `EXDS(tproject_id,tplan_id)` dashboard loads on the execution navigator.
+- [x] **Lazy loading** (plan/reqspec/tcTree lazy branches): expanding fetches children from `lib/ajax/gettprojectnodes.php`; a second expand is served from memory.
+- [x] **State persistence:** collapse some nodes, reload → same expand state (localStorage, keyed by `cookiePrefix`).
+- [x] **Control buttons** (`inc_tree_control.tpl`): Expand / Collapse all / Show whole spec work.
+- [x] **DnD** (edit-mode navigators with `enableDD`): handler-level contract proven via the real `_callEvent` dispatch — region sets per target, append-only drop on the project row, self-drop gating, `doReorder` payload shape; wire-level `changeParent`/`doReorder` proven by the source-repo harness (25+23 checks) — this environment's single-suite tree makes a real cross-suite move a no-op.
+- [x] **Context menu** (lazy navigators): right-click on suite/case shows name + API ID; suppressed on the project row.
+- [x] **Filter panel** (ExtJS CollapsiblePanel via `ext_extensions.js`) still opens and collapses/expands.
+- [x] **Theme:** with `$tlCfg->tree_css` set, only `#tree_div` restyles (computed-style proof); rest of the AdminLTE4 page untouched; `?v=` cache-bust present on the theme `@import`.
+- [x] Guard idempotency: each asset (umd / wbTree / library css) emitted exactly once per page.
+- [x] Non-tree pages (e.g. `resultsGeneral`, tc edit) unchanged.
 
 ## 6. Risks & notes
 

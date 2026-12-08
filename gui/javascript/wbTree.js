@@ -430,6 +430,13 @@ function wbMapChildren(children, seenKeys, lazyMode) {
   if (!children) {
     return out;
   }
+  // The eager templates render the child list from a PHP array via Smarty:
+  // an empty list comes through as `{}` (see printDocOptions.tpl:
+  // `treeCfg.children = {$gui->ajaxTree->children}`). Normalize every
+  // non-array shape to empty instead of calling .forEach on it.
+  if (!Array.isArray(children)) {
+    return out;
+  }
   children.forEach(function (raw) {
     if (!raw || raw.id === undefined || raw.id === null) {
       return;

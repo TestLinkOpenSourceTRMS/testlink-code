@@ -135,9 +135,11 @@ function initializeGui(&$dbHandler,&$argsObj)
                           tlLogger::DEBUG => lang_get("log_level_DEBUG"),
                           tlLogger::L18N => lang_get("log_level_L18N"));
   
-  $gui->allusers = tlUser::getAll($dbHandler);   // THIS IS AN OVERKILL because get ALL USER OBJECTS
-  $gui->testers = getUsersForHtmlOptions($dbHandler,null,null,true,$gui->allusers);
-  $gui->users = getUsersForHtmlOptions($dbHandler);
+  // Only display names are needed here. Building tlUser objects (each with its
+  // tlRole + tlRight objects) for thousands of users exhausts memory_limit,
+  // so read id/name columns directly.
+  $gui->testers = getUserNamesMap($dbHandler);
+  $gui->users = $gui->testers;
   $gui->users[0] = false;
 
   $gui->startDate=$argsObj->startDate;
@@ -273,4 +275,25 @@ function buildExtTable($gui,$show_icon,$charset)
     $table->toolbarShowAllColumnsButton = true;
   }
   return($table);
+}
+
+/**
+ * Lightweight replacement for getUsersForHtmlOptions(): map user id => display name
+ * (same format and inactive prefix as buildUserMap) without creating tlUser objects.
+ */
+function getUserNamesMap(&$dbHandler)
+{
+  $tables = tlObject::getDBTables('users');
+  $sql = " SELECT id,login,first,last,email,active FROM {$tables['users']} ORDER BY login ";
+  $rs = $dbHandler->get_recordset($sql);
+  $fmt = config_get('username_format');
+  $inactivePrefix = lang_get('tag_for_inactive_users');
+  $keys = array('%first%','%last%','%login%','%email%');
+  $map = array();
+  foreach((array)$rs as $row)
+  {
+    $name = trim(str_replace($keys,array($row['first'],$row['last'],$row['login'],$row['email']),$fmt));
+    $map[$row['id']] = ($row['active'] == 0) ? $inactivePrefix . ' ' . $name : $name;
+  }
+  return $map;
 }

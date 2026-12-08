@@ -1,0 +1,28 @@
+{
+  "name": "tl20-git",
+  "version": "1.0.0",
+  "description": "1. [Introduction](#1-introduction)\r  2. [Release notes / Critical Configuration Notes](2-release-notes--critical-configuration-notes)\r  3. [System Requirements](#3-system-requirements---server)\r  4. [Installation & SECURITY](#4-installation--security)\r  5. [Upgrade and Migration](#5-upgrade-and-migration)\r  6. [TestLink Team](#6-testlink-team)\r  7. [Bug Reports and Feedback](#7-bug-reports-and-feedback)\r  8. [Supporting our work](#8-supporting-our-work)\r  9. [Regarding forum usage](#9-regarding-forum-usage-wwwtestlinkorg) www.testlink.org\r 10. [Changes](#10-changes)\r 11. [Testlink & FreeTest](#11-testlink--freetest)\r 12. [Security](#12-security)\r 13. [JIRA DB interface changes](#13-jira-db-interface-changes)\r 14. [People/Companies supporting TestLink](#14-peoplecompanies-supporting-testlink)\r 15. [Use forum.testlink.org](#15-use-forumtestlinkorg)\r 16. [User cries: I WANT HELP !!!](#16-user-cries-i-want-help-)\r 17. [Use Mantis documentation](#17-use-mantis-documentation)\r 18. [Link to GITORIOUS COMMITS](#18-link-to-gitorious-commits)",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs",
+    "lib": "lib"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TestLinkOpenSourceTRMS/testlink-code.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/TestLinkOpenSourceTRMS/testlink-code/issues"
+  },
+  "homepage": "https://github.com/TestLinkOpenSourceTRMS/testlink-code#readme",
+  "dependencies": {
+    "wunderbaum": "^0.15.0"
+  }
+}

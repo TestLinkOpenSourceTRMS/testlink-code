@@ -7,11 +7,14 @@ config_db.inc.php
 upload_area/**
 
 # --- AdminLTE 4 migration tooling (Phase 0+) ---
-# Node-based screenshot/verification harness. Do not commit deps or lockfile;
-# `tools/*.js` (the method) and docs/ are committed, the runtime deps are not.
-node_modules/
-package.json
-package-lock.json
+# Node-based screenshot/verification harness. Only the Playwright runtime
+# packages and npm internal metadata stay out of git. Application runtime
+# deps under node_modules (e.g. wunderbaum) ARE committed, together with
+# package.json / package-lock.json.
+node_modules/.bin/
+node_modules/.package-lock.json
+node_modules/playwright/
+node_modules/playwright-core/
 pw-chromium/
 pw-install/
 pw-work/

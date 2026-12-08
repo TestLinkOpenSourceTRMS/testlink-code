@@ -57,7 +57,7 @@ Scope: show test specification tree for Test Plan related features
   treeCfg.children={$gui->ajaxTree->children};
   treeCfg.cookiePrefix = "{$gui->ajaxTree->cookiePrefix}";
   </script>
-  <script type="text/javascript" src='gui/javascript/execTree.js'></script>
+  {include file="inc_wunderbaum.tpl"}
 {else}
   <script type="text/javascript">
   treeCfg = { tree_div_id:'tree_div',root_name:"",root_id:0,root_href:"",
@@ -74,7 +74,7 @@ Scope: show test specification tree for Test Plan related features
   treeCfg.cookiePrefix = "{$gui->ajaxTree->cookiePrefix}";
   </script>
         
- <script type="text/javascript" src="gui/javascript/treebyloader.js"></script>
+  {include file="inc_wunderbaum.tpl"}
 {/if}
 
 <script type="text/javascript">

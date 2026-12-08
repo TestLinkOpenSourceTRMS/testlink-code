@@ -56,8 +56,7 @@ Scope: show test plan tree for execution
       treeCfg.cookiePrefix = "{$gui->ajaxTree->cookiePrefix}";
     </script>
     
-    <script type="text/javascript" src='gui/javascript/execTree.js'>
-    </script>
+    {include file="inc_wunderbaum.tpl"}
 
 <script type="text/javascript">
 function pre_submit()

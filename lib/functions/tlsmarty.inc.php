@@ -212,10 +212,19 @@ class TLSmarty extends Smarty {
     $this->assign('use_tree_css', 0);
     if(!is_null($tlCfg->tree_css) && $tlCfg->tree_css != '') {
       $this->assign('use_tree_css', 1);
-      $this->assign('tree_css',
-        // theme-aware dir, same pattern as the $css assign above: adminlte4 keeps its
-        // css in gui/themes/adminlte4/css/ while TL_THEME_CSS_DIR stays on the default theme
-        $basehref . ($this->theme === 'adminlte4' ? 'gui/themes/adminlte4/css/' : TL_THEME_CSS_DIR) . $tlCfg->tree_css);
+      // theme-aware dir, same pattern as the $css assign above: adminlte4 keeps its
+      // css in gui/themes/adminlte4/css/ while TL_THEME_CSS_DIR stays on the default theme
+      $treeCssDir = ($this->theme === 'adminlte4') ? 'gui/themes/adminlte4/css/' : TL_THEME_CSS_DIR;
+      $this->assign('tree_css', $basehref . $treeCssDir . $tlCfg->tree_css);
+      // cache-bust from a content hash of the css file: when the file changes, the
+      // ?v= changes too, so browsers re-fetch it. (A mtime cache-bust is second-
+      // resolution, so several edits in the same minute would not change the URL and
+      // the browser would keep serving its cached copy. Without any of this the URL
+      // never changes even when the css is edited - edits would silently not show up.)
+      // $treeCssDir is a URL, not a path, so build the fs path separately for md5_file.
+      $treeCssDirFs = TL_ABS_PATH . (($this->theme === 'adminlte4') ? 'gui/themes/adminlte4/css/' : 'gui/themes/default/css/');
+      $this->assign('tree_css_v',
+        file_exists($treeCssDirFs . $tlCfg->tree_css) ? substr(md5_file($treeCssDirFs . $tlCfg->tree_css), 0, 8) : '1');
     }
 
     $this->assign('locale', $my_locale);

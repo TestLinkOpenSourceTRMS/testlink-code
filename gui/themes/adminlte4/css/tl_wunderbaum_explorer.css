@@ -129,8 +129,16 @@ Node-type reference (wbTree.js iconMap)
   line-height: 0;
   color: transparent;
   background: none;
-  width: 6px;
-  height: 8px;
+  /* A clean CSS triangle needs a 0x0 CONTENT box (borders form the triangle).
+     The library (wunderbaum.css) forces padding:3px + box-sizing:border-box
+     on every expander/icon, which with a non-zero width/height distorts the
+     triangle into a clipped trapezoid. width/height:0 + content-box + padding:0
+     collapse the content box so only the borders remain = a crisp triangle.
+     (#tree_div id-selector beats the library's 0-id selectors, so this wins.) */
+  box-sizing: content-box;
+  padding: 0;
+  width: 0;
+  height: 0;
   /* right-pointing solid triangle (collapsed) */
   border-top: 4px solid transparent;
   border-bottom: 4px solid transparent;
@@ -140,8 +148,8 @@ Node-type reference (wbTree.js iconMap)
 
 /* down-pointing solid triangle (expanded) */
 #tree_div .wb-node i.wb-expander.fa-caret-down {
-  width: 10px;
-  height: 6px;
+  width: 0;
+  height: 0;
   border-top: 6px solid #808080;
   border-bottom: 0;
   border-left: 5px solid transparent;

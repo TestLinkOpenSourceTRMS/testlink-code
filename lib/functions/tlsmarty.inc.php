@@ -209,6 +209,15 @@ class TLSmarty extends Smarty {
         $basehref . TL_THEME_CSS_DIR . $tlCfg->custom_css);
     }
     
+    $this->assign('use_tree_css', 0);
+    if(!is_null($tlCfg->tree_css) && $tlCfg->tree_css != '') {
+      $this->assign('use_tree_css', 1);
+      $this->assign('tree_css',
+        // theme-aware dir, same pattern as the $css assign above: adminlte4 keeps its
+        // css in gui/themes/adminlte4/css/ while TL_THEME_CSS_DIR stays on the default theme
+        $basehref . ($this->theme === 'adminlte4' ? 'gui/themes/adminlte4/css/' : TL_THEME_CSS_DIR) . $tlCfg->tree_css);
+    }
+
     $this->assign('locale', $my_locale);
      
     //

@@ -103,11 +103,22 @@ Not touched: `resultsNavigator.tpl` (no tree script in either repo), `gui/javasc
 3. Smoke check that each navigator page emits exactly one `wunderbaum.umd.js` `<script>` and one `wbTree.js` (guard works — this was the swallowed-include bug).
 4. Commit: "tree: show expand chevron + icons, fix has_children GROUP BY; unique smarty guard keys".
 
-### Phase 3 — Tree theme option
+### Phase 3 — Tree theme option  ✅ DONE (2026-12-08)
 1. `config.inc.php` `$tlCfg->tree_css`, `tlsmarty.inc.php` `use_tree_css`/`tree_css` assigns.
 2. Copy the 3 theme CSS files to `gui/themes/adminlte4/css/`.
 3. Enable `$tlCfg->tree_css = 'tl_wunderbaum.css';` in local `custom_config.inc.php` (uncommitted) and verify; default stays `null`.
 4. Commit: "Add optional Wunderbaum tree theme ($tlCfg->tree_css)".
+
+> **Done 2026-12-08** (commit after this note). Deviation from the source pattern, verified
+> necessary: the target's adminlte4 theme keeps its css in `gui/themes/adminlte4/css/` while
+> `TL_THEME_CSS_DIR` stays on the **default** theme (TL_PRINT_CSS & co. still use it), so the
+> `tree_css` assign is theme-aware (`adminlte4` → `gui/themes/adminlte4/css/`, else
+> `TL_THEME_CSS_DIR`) — same pattern as the `$css` assign. A plain `TL_THEME_CSS_DIR` port
+> 404'd on `gui/themes/default/css/tl_wunderbaum.css`.
+> Verified with `pw-work/p3-theme.js`: all 6 navigator pages emit exactly one theme `@import`
+> with `?v=` cache-bust, after the library css; `#tree_div` computed style proves the overrides
+> (13px / Trebuchet MS / #15428b); body/AdminLTE4 layout untouched; non-tree pages emit zero
+> theme refs. Screenshot evidence: `pw-work/p3-tcTree-themed.png`.
 
 ### Phase 4 — Docs & verification
 1. Copy the two source docs to `docs/development/` (repoint paths to `adminlte4`/`third_party`).

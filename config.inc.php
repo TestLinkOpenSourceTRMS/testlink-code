@@ -155,7 +155,13 @@ $tlCfg->custom_css = null;
 // name of your tree css file, place it in the same folder as the standard TL css.
 // Restyles ONLY the Wunderbaum tree navigators (the left-hand tree panels),
 // by overriding the library's --wb-* CSS custom properties on #tree_div.
-// See gui/themes/adminlte4/css/tl_wunderbaum.css for the documented variables.
+// Ready-made styles (in gui/themes/adminlte4/css/):
+//   'tl_wunderbaum.css'          generic restyle sample
+//   'tl_wunderbaum_extjs.css'    classic ExtJS 3.4 look (original gif sprites)
+//   'tl_wunderbaum_windows.css'  Windows look (colored FA glyphs)
+//   'tl_wunderbaum_explorer.css' Windows Explorer look (flat yellow folders,
+//                                document leaf icons, gray triangle expanders)
+// See those files for the documented variables. Or point it at your own file.
 // null or '' => do not use
 $tlCfg->tree_css = null;
 

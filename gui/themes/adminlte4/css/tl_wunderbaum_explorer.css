@@ -1,0 +1,154 @@
+/*
+TestLink Open Source Project - http://testlink.sourceforge.net/
+@filesource tl_wunderbaum_explorer.css
+
+----------------------------------------------------------------------------
+Wunderbaum tree theme: "explorer" (Windows Explorer / classic file-manager)
+----------------------------------------------------------------------------
+Named, ready-made style for the left-hand tree navigators (test project,
+test plan, build, requirement spec trees). It reproduces the classic
+Windows Explorer look - the one operators most often ask for:
+
+  * flat, solid yellow folders (same color open and closed)
+  * a "document" leaf icon: white page with a blue top stripe and faint
+    text lines (the old Windows "page with folded corner" feel, without
+    any sprite image)
+  * small gray solid-triangle expanders (classic +/- arrows)
+  * 24px rows, 13px Tahoma/Segoe UI text, black on white
+  * light-blue selection bar with a blue focus border
+
+It does nothing until you point $tlCfg->tree_css at it
+(see custom_config.inc.php):
+
+    $tlCfg->tree_css = 'tl_wunderbaum_explorer.css';
+
+How it works
+------------
+* @imported by inc_wunderbaum.tpl AFTER the library css, so these rules win.
+* Scoped to #tree_div, so only the trees are affected, never the rest of the
+  UI. No external images: every icon is re-styled Font Awesome 4.5 glyph
+  (wbTree.js already puts fa-folder / fa-folder-open / fa-file-o on the
+  nodes) or a pure-CSS triangle on the expanders, so the theme is fully
+  self-contained and portable.
+* IMPORTANT - selector form: #tree_div IS the .wunderbaum element itself
+  (Wunderbaum is initialized ON #tree_div), so there is NO .wunderbaum
+  descendant inside it. Anchor icon rules on `#tree_div .wb-node ...`, not
+  on `#tree_div .wunderbaum .wb-node ...` - the latter matches nothing and
+  every rule silently does nothing.
+
+Node-type reference (wbTree.js iconMap)
+---------------------------------------
+  * suite / project, closed   -> fa fa-folder
+  * suite / project, expanded -> fa fa-folder-open
+  * test case / leaf          -> fa fa-file-o
+  * expander, collapsed       -> fa fa-caret-right
+  * expander, expanded        -> fa fa-caret-down
+----------------------------------------------------------------------------
+*/
+
+#tree_div {
+  /* ----- Typography ---------------------------------------------------- */
+  --wb-font-stack: Tahoma, 'Segoe UI', Verdana, sans-serif;
+  font-size: 13px;
+
+  /* ----- Row / cell geometry (Explorer-tall rows) ---------------------- */
+  --wb-row-outer-height: 24px;
+  --wb-row-inner-height: 24px;
+  --wb-row-padding-y: 2px;
+  --wb-col-padding-x: 4px;
+  --wb-icon-outer-height: 22px;
+  --wb-icon-outer-width: 22px;
+  --wb-icon-height: 16px;
+  --wb-icon-width: 16px;
+  --wb-icon-padding-y: 3px;
+  --wb-icon-padding-x: 3px;
+
+  /* ----- Base colors --------------------------------------------------- */
+  --wb-node-text-color:  #000000;   /* black row text           */
+  --wb-background-color: #ffffff;   /* white tree background    */
+  --wb-border-color:     #c0c0c0;   /* gray outer frame         */
+  --wb-hover-color:      #f2f7fd;   /* very pale blue hover     */
+  --wb-focus-border-color: #3399bb;
+  --wb-bg-highlight-color: #3399bb;
+
+  /* ----- Selection bar (classic pale blue) ----------------------------- */
+  --wb-active-color:              #cfe4f7;
+  --wb-active-hover-color:        #b8d9f5;
+  --wb-active-border-color:       #7db4e0;
+  --wb-active-hover-border-color: #3399bb;
+}
+
+/* Explorer trees sit in a 1px gray frame, not the library's 2px blue. */
+#tree_div {
+  border-width: 1px;
+  border-radius: 0;
+}
+
+/* ===== Folders: flat solid yellow (open and closed) ==================== */
+/* fa-folder (closed/empty) and fa-folder-open (expanded) are both filled
+   FA glyphs; a two-stop vertical gradient + a 1px darker outline read as
+   the flat classic folder, no sprite needed. */
+#tree_div .wb-node i.wb-icon.fa-folder,
+#tree_div .wb-node i.wb-icon.fa-folder-open {
+  background-image: linear-gradient(180deg, #ffd966 0%, #f2b32c 100%);
+  -webkit-background-clip: text;
+          background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 1px #c8901a;
+}
+
+/* ===== Leaves: "document" icon (blue header band + faint text lines) ===== */
+/* fa-file-o is an outlined page glyph; keep it as the page outline (gray)
+   and paint a blue header band plus two faint text lines BEHIND the glyph,
+   so the page reads as a document with text. Layer 1 (first = on top):
+   transparent gaps around the lines; layer 2: the blue band. */
+#tree_div .wb-node i.wb-icon.fa-file-o {
+  color: #6a6a6a;
+  background-image:
+    linear-gradient(180deg,
+      transparent 0 40%, #c9c9c9 40% 47%, transparent 47% 60%,
+      #c9c9c9 60% 67%, transparent 67%),
+    linear-gradient(180deg,
+      #2f6fb4 0 20%, transparent 20%);
+  background-size: 10px 14px, 14px 14px;
+  background-position: center, center;
+  background-repeat: no-repeat;
+}
+
+/* ===== Expanders: small gray solid triangles (classic +/- arrows) ======= */
+/* The FA caret glyphs are replaced by pure-CSS triangles so they look like
+   the Windows tree's solid arrows, in a soft gray that darkens on hover. */
+#tree_div .wb-node i.wb-expander {
+  width: 0;
+  height: 0;
+  color: transparent;
+  font-size: 0;
+  line-height: 0;
+  background: none;
+  border: 0;
+  border-top:  4px solid transparent;
+  border-bottom: 4px solid transparent;
+  border-left:  6px solid #808080;   /* right-pointing solid triangle */
+  vertical-align: middle;
+}
+
+#tree_div .wb-node i.wb-expander.fa-caret-down {
+  border-top:    6px solid #808080;  /* down-pointing solid triangle */
+  border-bottom: 0;
+  border-left:   0;
+  border-right:  6px solid transparent;
+}
+
+#tree_div:hover div.wb-row i.wb-expander.fa-caret-right {
+  border-left-color: #404040;
+}
+#tree_div:hover div.wb-row i.wb-expander.fa-caret-down {
+  border-top-color: #404040;
+}
+
+/* Selected row text stays crisp black (classic Explorer selection bar). */
+#tree_div div.wb-row.wb-selected .wb-text {
+  color: #000000;
+}
+
+/* ----- END ------------------------------------------------------------- */

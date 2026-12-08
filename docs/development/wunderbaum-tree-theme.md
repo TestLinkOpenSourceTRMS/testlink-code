@@ -45,13 +45,14 @@ In this repo the app is **theme-aware**: with the `adminlte4` theme the
 filename is resolved against `gui/themes/adminlte4/css/` (see "How it works"
 below), not the default theme's `TL_THEME_CSS_DIR`.
 
-### The three ready-made themes (in `gui/themes/adminlte4/css/`)
+### The four ready-made themes (in `gui/themes/adminlte4/css/`)
 
 | Theme file | Look |
 |---|---|
 | `tl_wunderbaum.css` | Generic restyle sample (Trebuchet MS, 13px, 20px rows, blue palette, `#15428b` highlight). Fully commented: a starting point for your own custom theme. |
 | `tl_wunderbaum_extjs.css` | Classic ExtJS 3.4.0 TreePanel look: original `folder.gif` / `folder-open.gif` / `leaf.gif` / `loading.gif` sprites (relative to `third_party/ext-js/images/default/tree/`, which exists in this repo), solid arrow expanders, 11px arial, 18px rows, `#c3daf9` selection bar with `#3399bb` border. |
 | `tl_wunderbaum_windows.css` | Windows-classic look; also the reference for the correct icon-targeting selector form (see the gotcha below). |
+| `tl_wunderbaum_explorer.css` | **Windows Explorer** look (no sprites): flat solid yellow folders (open and closed, gradient + outline on the FA folder glyphs), a "document" leaf icon (blue header band + faint text lines behind the FA page glyph), small gray solid-triangle expanders (pure CSS), 13px Tahoma, 24px rows, white background, `#cfe4f7` selection bar. Self-contained: it only re-styles the FA glyphs `wbTree.js` already assigns, so it is fully portable. |
 
 All files are self-documenting — every variable they override is commented in
 place.
@@ -64,6 +65,9 @@ place.
    ```php
    // classic ExtJS look (original TestLink tree sprites)
    $tlCfg->tree_css = 'tl_wunderbaum_extjs.css';
+
+   // Windows Explorer look (flat yellow folders, document leaves, gray triangles)
+   $tlCfg->tree_css = 'tl_wunderbaum_explorer.css';
 
    // ...or the generic sample theme / your own file:
    // $tlCfg->tree_css = 'tl_wunderbaum.css';
@@ -83,6 +87,8 @@ place.
 - Classic ExtJS theme: folder icons on projects/suites (open folder when
   expanded), document icon on test cases, triangle arrow expanders, 11px arial,
   18px rows, light-blue selection bar.
+- Explorer theme: flat yellow folders, a ruled "document" icon on test cases,
+  gray solid-triangle expanders, 24px rows, `#cfe4f7` selection bar.
 - Sample theme: Trebuchet MS 13px, 20px rows, darker blue selection
   (`#15428b` highlight) — this is the one enabled in this checkout's local
   `custom_config.inc.php`.

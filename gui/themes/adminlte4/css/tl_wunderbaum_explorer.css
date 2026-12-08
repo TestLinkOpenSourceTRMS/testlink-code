@@ -10,9 +10,9 @@ test plan, build, requirement spec trees). It reproduces the classic
 Windows Explorer look - the one operators most often ask for:
 
   * flat, solid yellow folders (same color open and closed)
-  * a "document" leaf icon: white page with a blue top stripe and faint
-    text lines (the old Windows "page with folded corner" feel, without
-    any sprite image)
+  * a "document" leaf icon: page outline with two faint text lines inside
+    (the old Windows "page" feel, without any sprite image; no colored
+    header band - it sticks out above the page outline)
   * small gray solid-triangle expanders (classic +/- arrows)
   * 24px rows, 13px Tahoma/Segoe UI text, black on white
   * light-blue selection bar with a blue focus border
@@ -95,21 +95,22 @@ Node-type reference (wbTree.js iconMap)
   -webkit-text-stroke: 0.5px #c8901a;
 }
 
-/* ===== Leaves: "document" icon (blue header band + faint text lines) ===== */
+/* ===== Leaves: "document" icon (page outline + faint text lines) ===== */
 /* fa-file-o is an outlined page glyph; keep it as the page outline (gray)
-   and paint a blue header band plus two faint text lines BEHIND the glyph,
-   so the page reads as a document with text. Layer 1 (first = on top):
-   transparent gaps around the lines; layer 2: the blue band. */
+   and paint two faint text lines INSIDE the page so it reads as a document.
+   The lines are a 5px-wide background layer (the page interior is ~6px
+   wide at the 13px glyph size) shifted 1px left of center - wider lines
+   poke out of the page's right edge. No header band: a colored band
+   behind the top edge sticks out above the page outline and reads as a
+   stray line on top of the icon. */
 #tree_div .wb-node i.wb-icon.fa-file-o {
   color: #6a6a6a;
   background-image:
     linear-gradient(180deg,
       transparent 0 40%, #c9c9c9 40% 47%, transparent 47% 60%,
-      #c9c9c9 60% 67%, transparent 67%),
-    linear-gradient(180deg,
-      #2f6fb4 0 20%, transparent 20%);
-  background-size: 10px 14px, 14px 14px;
-  background-position: center, center;
+      #c9c9c9 60% 67%, transparent 67%);
+  background-size: 5px 14px;
+  background-position: calc(50% - 1px) center;
   background-repeat: no-repeat;
 }
 

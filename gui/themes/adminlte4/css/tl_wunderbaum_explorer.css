@@ -189,6 +189,19 @@ Node-type reference (wbTree.js iconMap)
   color: #808080;
 }
 
+/* Leaf placeholder slot: shrink to the triangle width. Wunderbaum marks the
+   expander slot of a row WITHOUT an expander (leaf rows) with BOTH classes -
+   `wb-expander wb-indent` - and the bare `wb-indent` width (22px here) then
+   pushes the leaf's document icon one full level to the right. A leaf row
+   never shows a triangle (caret-class rules only), so the placeholder only
+   needs to cover the collapsed triangle itself (6px left border) + the
+   slot's 3px padding on each side = 12px. The icon shifts 10px left; sibling
+   leaf rows stay aligned (all slots are the same width). Real expanders
+   keep the full 22px slot (they match only ONE of the two classes). */
+#tree_div .wb-node i.wb-expander.wb-indent {
+  width: 12px;
+}
+
 /* Selected row text stays crisp black (classic Explorer selection bar). */
 #tree_div div.wb-row.wb-selected .wb-text {
   color: #000000;

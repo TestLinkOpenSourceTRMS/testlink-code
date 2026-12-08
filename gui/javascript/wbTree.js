@@ -425,6 +425,39 @@ function wbIsHtml(text) {
   return typeof text === 'string' && text.indexOf('<') !== -1;
 }
 
+/* =====================================================================
+ *  Optional icon overrides (window.TL_TREE_ICONS)
+ * ===================================================================== */
+// Configurable folder/leaf icons: inc_wunderbaum.tpl may define the
+// global `window.TL_TREE_ICONS` (JSON of $tlCfg->tree_icons, validated
+// server-side in tlsmarty.inc.php) BEFORE this script loads. Keys:
+//   folder      closed container icon
+//   folder_open open container icon
+//   folder_lazy unloaded lazy container (defaults to `folder`)
+//   leaf        testcase icon (and the `doc` fallback)
+// Values are Font Awesome 4.5 class strings (e.g. 'fa fa-sitemap').
+// This side is defense in depth: accept CSS class tokens only, ignore
+// anything else, so a bad value can never inject markup or break the
+// tree. With no config the resolved values are exactly the FA icons
+// that were hardcoded before.
+var WB_ICONS = (function () {
+  var re = /^[A-Za-z0-9_-]+( [A-Za-z0-9_-]+)*$/; // e.g. 'fa fa-folder'
+  function clean(v) {
+    return (typeof v === 'string' && re.test(v)) ? v : null;
+  }
+  var cfg = window.TL_TREE_ICONS;
+  if (!cfg || typeof cfg !== 'object') {
+    cfg = {};
+  }
+  var folder = clean(cfg.folder);
+  return {
+    folder: folder || 'fa fa-folder',
+    folderOpen: clean(cfg.folder_open) || 'fa fa-folder-open',
+    folderLazy: clean(cfg.folder_lazy) || folder || 'fa fa-folder',
+    leaf: clean(cfg.leaf) || 'fa fa-file-o'
+  };
+})();
+
 function wbMapChildren(children, seenKeys, lazyMode) {
   var out = [];
   if (!children) {
@@ -487,14 +520,15 @@ function wbMapChildren(children, seenKeys, lazyMode) {
       filled = (raw.leaf === true) ? false : null; // unknown (eager, no flag)
     }
     // A filled suite/project leaves `icon` unset so Wunderbaum auto-picks the
-    // icon and the folder toggles folder <-> folder-open on expand (as the old
-    // ExtJS folders did). Everything else gets an explicit icon so it never
-    // falls through to the library's 'doc' (page) default: testcase -> page,
-    // empty suite -> folder.
+    // icon from WB_ICONS (iconMap below) and the folder toggles
+    // folder <-> folder-open on expand (as the old ExtJS folders did).
+    // Everything else gets an explicit icon so it never falls through to the
+    // library's 'doc' (page) default: testcase -> leaf icon, empty suite ->
+    // folder icon. Both come from WB_ICONS (config override, FA defaults).
     if (isTc) {
-      node.icon = 'fa fa-file-o';
+      node.icon = WB_ICONS.leaf;
     } else if (filled !== true) {
-      node.icon = 'fa fa-folder';
+      node.icon = WB_ICONS.folder;
     }
 
     if (raw.children && raw.children.length) {
@@ -563,28 +597,31 @@ function wlTreeInit() {
     // set per-node in wbMapChildren; filled suites + the project root leave
     // `icon` unset on purpose so the auto fallback below toggles
     // folder <-> folder-open as they expand (like the old ExtJS folders).
+    // The folder/doc entries come from WB_ICONS: optional operator overrides
+    // ($tlCfg->tree_icons -> window.TL_TREE_ICONS); with no config the
+    // resolved values are exactly the FA defaults hardcoded here before.
     iconMap: mar10.Wunderbaum.iconMaps.bootstrap ?
       Object.assign({}, mar10.Wunderbaum.iconMaps.bootstrap, {
         expanderCollapsed: 'fa fa-caret-right',
         expanderExpanded: 'fa fa-caret-down',
         expanderLazy: 'fa fa-caret-right',
         loading: 'fa fa-spinner fa-spin',
-        folder: 'fa fa-folder',
-        folderOpen: 'fa fa-folder-open',
+        folder: WB_ICONS.folder,
+        folderOpen: WB_ICONS.folderOpen,
         // an unloaded lazy suite is not yet expanded: show a closed folder
-        folderLazy: 'fa fa-folder',
+        folderLazy: WB_ICONS.folderLazy,
         // anything that has no icon and no children (defensive; our leaf
         // testcases set their own) -> a page
-        doc: 'fa fa-file-o'
+        doc: WB_ICONS.leaf
       }) : {
         expanderCollapsed: 'fa fa-caret-right',
         expanderExpanded: 'fa fa-caret-down',
         expanderLazy: 'fa fa-caret-right',
         loading: 'fa fa-spinner fa-spin',
-        folder: 'fa fa-folder',
-        folderOpen: 'fa fa-folder-open',
-        folderLazy: 'fa fa-folder',
-        doc: 'fa fa-file-o'
+        folder: WB_ICONS.folder,
+        folderOpen: WB_ICONS.folderOpen,
+        folderLazy: WB_ICONS.folderLazy,
+        doc: WB_ICONS.leaf
       },
     checkbox: false,
     dnd: enableDD ? {

@@ -86,15 +86,13 @@ Node-type reference (wbTree.js iconMap)
 
 /* ===== Folders: flat solid yellow (open and closed) ==================== */
 /* fa-folder (closed/empty) and fa-folder-open (expanded) are both filled
-   FA glyphs; a two-stop vertical gradient + a 1px darker outline read as
-   the flat classic folder, no sprite needed. */
+   FA glyphs; a single flat yellow with a 1px darker outline reads as the
+   classic Explorer folder, no sprite needed. */
 #tree_div .wb-node i.wb-icon.fa-folder,
+#tree_div .wb-node i.wb-icon.fa-folder-o,
 #tree_div .wb-node i.wb-icon.fa-folder-open {
-  background-image: linear-gradient(180deg, #ffd966 0%, #f2b32c 100%);
-  -webkit-background-clip: text;
-          background-clip: text;
-  color: transparent;
-  -webkit-text-stroke: 1px #c8901a;
+  color: #f5c242;
+  -webkit-text-stroke: 0.5px #c8901a;
 }
 
 /* ===== Leaves: "document" icon (blue header band + faint text lines) ===== */
@@ -116,34 +114,58 @@ Node-type reference (wbTree.js iconMap)
 }
 
 /* ===== Expanders: small gray solid triangles (classic +/- arrows) ======= */
-/* The FA caret glyphs are replaced by pure-CSS triangles so they look like
-   the Windows tree's solid arrows, in a soft gray that darkens on hover. */
+/* The FA caret glyph is hidden (color: transparent, font-size: 0) and a
+   border-triangle replaces it. A border-triangle renders centered on the
+   element's box, so the element is SIZED to the triangle itself (6x8 /
+   10x6) and centered in the 16px content slot with inline-block +
+   vertical-align: middle - the whole triangle sits inside the row, so it
+   cannot be clipped. (A 0x0 border-triangle overflows the slot and the row
+   clips it; gradient/SVG backgrounds do not render reliably in all target
+   browsers, which is why this uses plain borders.) The lazy-load spinner
+   (wb-spin) below restores the FA glyph. */
 #tree_div .wb-node i.wb-expander {
-  width: 0;
-  height: 0;
-  color: transparent;
+  display: inline-block;
   font-size: 0;
   line-height: 0;
+  color: transparent;
   background: none;
-  border: 0;
-  border-top:  4px solid transparent;
+  width: 6px;
+  height: 8px;
+  /* right-pointing solid triangle (collapsed) */
+  border-top: 4px solid transparent;
   border-bottom: 4px solid transparent;
-  border-left:  6px solid #808080;   /* right-pointing solid triangle */
+  border-left: 6px solid #808080;
   vertical-align: middle;
 }
 
+/* down-pointing solid triangle (expanded) */
 #tree_div .wb-node i.wb-expander.fa-caret-down {
-  border-top:    6px solid #808080;  /* down-pointing solid triangle */
+  width: 10px;
+  height: 6px;
+  border-top: 6px solid #808080;
   border-bottom: 0;
-  border-left:   0;
-  border-right:  6px solid transparent;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
 }
 
-#tree_div:hover div.wb-row i.wb-expander.fa-caret-right {
+/* Darken on hover so the expander reads as interactive. */
+#tree_div:hover div.wb-row i.wb-expander {
   border-left-color: #404040;
 }
 #tree_div:hover div.wb-row i.wb-expander.fa-caret-down {
   border-top-color: #404040;
+  border-left-color: transparent;
+  border-right-color: transparent;
+}
+
+/* Lazy-load spinner: restore the FA spinner glyph. */
+#tree_div .wb-node i.wb-expander.wb-spin {
+  border: 0;
+  width: auto;
+  height: auto;
+  font-size: 12px;
+  line-height: var(--wb-icon-outer-height, 22px);
+  color: #808080;
 }
 
 /* Selected row text stays crisp black (classic Explorer selection bar). */

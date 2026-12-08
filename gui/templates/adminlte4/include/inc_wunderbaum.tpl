@@ -26,7 +26,7 @@ Purpose: load the Wunderbaum tree library and the TestLink wrapper
      file inside @import so a browser that already cached an older tree_css
      value (or a different theme) re-fetches it: bump the stamp whenever you
      change $tlCfg->tree_css in custom_config.inc.php. *} {if $use_tree_css}
-  <style media="all" type="text/css">@import "{$tree_css}?v={$tree_css_v|default:1}";</style>
+  <style media="all" type="text/css">@import "{$tree_css}?v={$tree_css_v|default:2}";</style>
   {/if}
   {* Center the FA glyphs inside the fixed-width wb-icon/wb-expander slots
      (the font renders at line-height 1, which would top-align the glyph). *}

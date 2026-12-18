@@ -48,3 +48,170 @@
   --tl-table-head-text: #fff;
   --tl-checkbox-border: #6c757d;  /* dark enough to see on white */
 }
+
+/* ==========================================================================
+   PHASE 3 - pilot foundation (opt-in only: every rule starts with html.tl-ui)
+   Pilot pages: plan/tc_exec_assignment_flat.tpl and plan/planTCNavigator.tpl.
+   Fixes the five items of section 3.3 of the plan:
+     1 one font   2 single-selects look like .form-select   3 equal control height
+     4 (scrollbar: page specific, see tc_exec_assignment_flat.tpl)   5 one focus ring
+   The page-specific layout of the pilot (toolbar, table, tree pane) stays in
+   testlink.css (scoped by .tl-assign-exec / .tl-nav-pane) so that turning the
+   layer off gives exactly the previous look.
+   ========================================================================== */
+
+/* 1. one font stack (legacy: Trebuchet MS on body and headings, 9pt on controls) */
+html.tl-ui body {
+  font-family: var(--tl-font);
+  font-size: var(--tl-fs-base);
+}
+/* 4. no phantom scrollbar: legacy "body {height:100%}" plus a top margin of the first child
+      (collapsing through the body) made the page 8px taller than its frame.
+      flow-root keeps that margin inside the body; min-height instead of height. */
+html.tl-ui body {
+  display: flow-root;
+  height: auto;
+  min-height: 100%;
+}
+html.tl-ui :is(h1, h2, h3, h4, h5, h6, legend, label, input, select, textarea, button) {
+  font-family: var(--tl-font);
+}
+
+/* 3. buttons: same height as inputs; give Bootstrap colours back to <input> buttons
+      (legacy "background: url(navbar.gif)" resets background-color to transparent) */
+html.tl-ui :is(.btn, input[type=button], input[type=submit], input[type=reset]):not([class*="x-btn"]) {
+  box-sizing: border-box;
+  height: var(--tl-control-h);   /* exactly the input height, so a toolbar row aligns */
+  margin: 0;
+  padding: 0 .75rem;
+  font-size: var(--tl-fs-sm);
+  line-height: calc(var(--tl-control-h) - 2px);
+  border-radius: var(--tl-radius);
+  background-image: none;
+}
+html.tl-ui .btn.btn-sm {
+  height: var(--tl-control-h-compact);
+  line-height: calc(var(--tl-control-h-compact) - 2px);
+  padding: 0 .5rem;
+}
+html.tl-ui .btn {
+  background-color: var(--bs-btn-bg);
+  border: var(--bs-btn-border-width) solid var(--bs-btn-border-color);
+  color: var(--bs-btn-color);
+}
+html.tl-ui .btn:hover {
+  background-color: var(--bs-btn-hover-bg);
+  border-color: var(--bs-btn-hover-border-color);
+  color: var(--bs-btn-hover-color);
+}
+html.tl-ui .btn:active {
+  background-color: var(--bs-btn-active-bg);
+  border-color: var(--bs-btn-active-border-color);
+  color: var(--bs-btn-active-color);
+}
+/* legacy buttons without .btn: neutral (outline-secondary) look */
+html.tl-ui :is(input[type=button], input[type=submit], input[type=reset], button):not(.btn):not([class*="x-btn"]) {
+  background-color: #fff;
+  color: var(--bs-secondary-color);
+  border: 1px solid var(--bs-secondary);
+}
+html.tl-ui :is(input[type=button], input[type=submit], input[type=reset], button):not(.btn):not([class*="x-btn"]):hover {
+  background-color: var(--bs-secondary);
+  color: #fff;
+}
+
+/* 5. one focus style for every button (keyboard focus only; no ghost box on click) */
+html.tl-ui :is(.btn, input[type=button], input[type=submit], input[type=reset], button):focus {
+  outline: 0;
+  box-shadow: none;
+}
+html.tl-ui :is(.btn, input[type=button], input[type=submit], input[type=reset], button):focus-visible {
+  outline: 0;
+  box-shadow: 0 0 0 .2rem rgba(var(--bs-primary-rgb), .25);
+}
+
+/* 2 + 3. text inputs, selects, textareas: Bootstrap look, one height, no legacy gradient.
+      chosen internals (.chosen-container *) are left alone. */
+html.tl-ui :is(input[type=text], input[type=password], input[type=number], input[type=search], input[type=date], select, textarea):not(.form-control):not(.form-select):not(.chosen-container *) {
+  box-sizing: border-box;
+  margin: 0;
+  padding: .25rem .5rem;
+  font-size: var(--tl-fs-sm);
+  line-height: 1.4;
+  color: var(--bs-body-color);
+  background-color: #fff;
+  background-image: none;
+  border: 1px solid var(--tl-border);
+  border-radius: var(--tl-radius);
+}
+html.tl-ui :is(input[type=text], input[type=password], input[type=number], input[type=search], input[type=date], select):not([multiple]):not(.chosen-container *) {
+  height: var(--tl-control-h);
+}
+/* single-select: same arrow as .form-select */
+html.tl-ui select:not([multiple]):not([size]):not(.form-select):not(.chosen-container *) {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 1.75rem;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right .6rem center;
+  background-size: 12px 10px;
+}
+html.tl-ui :is(input[type=text], input[type=password], input[type=number], input[type=search], input[type=date], select, textarea):not(.form-control):not(.form-select):not(.chosen-container *):focus {
+  background-color: #fff;
+  border-color: #86b7fe;
+  outline: 0;
+  box-shadow: 0 0 0 .2rem rgba(var(--bs-primary-rgb), .25);
+}
+html.tl-ui :is(input[type=text], input[type=password], input[type=number], input[type=search], input[type=date], select, textarea):not(.form-control):not(.form-select):not(.chosen-container *):disabled {
+  background-color: var(--bs-secondary-bg);
+  color: var(--bs-secondary-color);
+}
+
+/* dense side panes (plan / execution trees) use the compact control height,
+   so the filter panels do not push the tree out of the frame */
+html.tl-ui .tl-nav-pane {
+  --tl-control-h: var(--tl-control-h-compact);
+}
+
+/* checkbox / radio: border dark enough to see on white */
+html.tl-ui .form-check-input {
+  border-color: var(--tl-checkbox-border);
+}
+
+/* chosen: same border, radius, height and focus ring as the inputs above */
+html.tl-ui .chosen-container-multi .chosen-choices,
+html.tl-ui .chosen-container-single .chosen-single {
+  min-height: var(--tl-control-h);
+  box-sizing: border-box;
+  background-image: none;
+  background-color: #fff;
+  border: 1px solid var(--tl-border);
+  border-radius: var(--tl-radius);
+  box-shadow: none;
+}
+html.tl-ui .chosen-container-multi .chosen-choices {
+  padding: 1px 4px;
+}
+html.tl-ui .chosen-container-multi .chosen-choices li.search-field {
+  margin: 0;
+  padding: 0;
+}
+html.tl-ui .chosen-container-multi .chosen-choices li.search-field input[type=text] {
+  height: calc(var(--tl-control-h) - 4px);
+  margin: 0;
+  padding: 0 .25rem;
+  line-height: calc(var(--tl-control-h) - 4px);
+}
+html.tl-ui .chosen-container-multi .chosen-choices li.search-choice {
+  margin: 2px 5px 2px 0;
+}
+html.tl-ui .chosen-container-single .chosen-single {
+  line-height: calc(var(--tl-control-h) - 2px);
+  height: var(--tl-control-h);
+}
+html.tl-ui .chosen-container-active .chosen-choices,
+html.tl-ui .chosen-container-active.chosen-with-drop .chosen-single {
+  border-color: #86b7fe;
+  box-shadow: 0 0 0 .2rem rgba(var(--bs-primary-rgb), .25);
+}

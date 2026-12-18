@@ -181,6 +181,14 @@ $tlCfg->instance_id = 'TLM';
 
 $tlCfg->gui->ux = 'tl-classic';
 
+/**
+ * adminlte4 theme: consistent UI layer (css/tl-ui.css).
+ * true  = pages that opted in (include inc_head.tpl with uiv2="yes") use the layer.
+ * false = global kill switch: tl-ui.css is never linked, every page renders as before.
+ * Override in custom_config.inc.php. See docs/UI_STYLE_GUIDE.md
+ */
+$tlCfg->gui->tl_ui_enabled = true;
+
 
 /*
 Images present in filesystem

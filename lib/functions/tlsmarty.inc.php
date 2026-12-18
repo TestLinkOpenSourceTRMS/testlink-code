@@ -202,6 +202,8 @@ class TLSmarty extends Smarty {
     
     $this->assign('basehref', $basehref);
     $this->assign('css', $basehref . ($this->theme === 'adminlte4' ? 'gui/themes/adminlte4/css/' . TL_CSS_MAIN . '?v=3' : TL_TESTLINK_CSS)); // 4.0a: theme-aware main css (dashio flow still str_replaces default->dashio in its inc_head.tpl); ?v=1 cache-busts the adminlte4 css (same pattern as inc_wunderbaum.tpl)
+    // UI consistency layer (tl-ui.css): global kill switch, see $tlCfg->gui->tl_ui_enabled in config.inc.php
+    $this->assign('tlUiEnabled', !isset($tlCfg->gui->tl_ui_enabled) || $tlCfg->gui->tl_ui_enabled);
     $this->assign('use_custom_css', 0);
     if(!is_null($tlCfg->custom_css) && $tlCfg->custom_css != '') {
       $this->assign('use_custom_css', 1);

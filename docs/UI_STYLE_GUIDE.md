@@ -17,7 +17,7 @@ developer can see what is happening instead of copying blindly.
 | Consistent layer | `gui/themes/adminlte4/css/tl-ui.css` | the tokens below, and (from Phase 3) rules under `html.tl-ui` |
 
 A page that has not opted in (`<html class="tl-ui">` absent) renders exactly as before.
-In Phase 2 `tl-ui.css` holds tokens only and no page links it.
+Since Phase 3 `tl-ui.css` also holds rules, all of them under `html.tl-ui`.
 
 ## 2. Design tokens (`:root` in `tl-ui.css`)
 
@@ -99,3 +99,30 @@ Capture it with `node tools/ui-matrix.js --label <phase> --only styleguide`
 
 Until a phase says otherwise, the page shows the **current** look of each component. Its
 purpose in Phase 2 is the "before" picture; later phases make it converge on this guide.
+
+## 7. How a page opts in (Phase 3)
+
+1. In the page template, include the head with the extra attribute:
+   `{include file="inc_head.tpl" openHead="yes" uiv2="yes"}`.
+   `inc_head.tpl` then links `css/tl-ui.css?v=N` and adds the class `tl-ui` to `<html>`
+   (before the body is drawn, so there is no flash).
+2. Check the page with `node tools/ui-pilot-probe.js` (pilot pages) or `node tools/ui-matrix.js`,
+   compare with `node tools/ui-compare.js baseline <run>`.
+3. To roll back one page: remove `uiv2="yes"`. To roll back everything: set
+   `$tlCfg->gui->tl_ui_enabled = false;` in `custom_config.inc.php` (default `true` in
+   `config.inc.php`); `tl-ui.css` is then never linked and no page gets the class.
+4. When you change `tl-ui.css`, bump `?v=N` in `inc_head.tpl`.
+
+Pilot pages: the Assign Test Case Execution pair (`plan/tc_exec_assignment_flat.tpl` and
+`plan/planTCNavigator.tpl`). The navigator is shared by the other plan features, so their
+tree pane is opted in too. Standalone shells (`mainPage`, `frmInner`, `workbench`, `navBar`,
+`login`) get the same two lines when their phase opts them in.
+
+What the layer does today (pilot foundation): one font stack, buttons and inputs of one
+height (`--tl-control-h`; the dense tree pane uses the compact height), Bootstrap look for
+legacy selects and inputs, chosen like an input, one keyboard focus ring, and no phantom page
+scrollbar (`body` sized by `min-height` instead of `height:100%`).
+
+The style guide page links `tl-ui.css` and has the class, so from Phase 3 it shows the result
+of the layer, not only the old look.
+

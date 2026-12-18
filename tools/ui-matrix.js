@@ -67,6 +67,8 @@ const PAGES = [
   { name: 'metricsDash',    area: 'F5', scope: 'project', url: 'lib/results/metricsDashboard.php' },
   { name: 'planView',       area: 'F1', scope: 'project', url: 'lib/plan/planView.php' },
   { name: 'fullTextSearch', area: 'F3', scope: 'project', url: 'lib/search/searchMgmt.php' },
+  // --- the static style guide (Phase 2): one screenshot covers every component ---
+  { name: 'styleguide',     area: 'F0', scope: 'project', url: 'docs/ui-style-guide.html' },
   // --- plan scoped ---
   { name: 'buildView',        area: 'F1', scope: 'plan', url: 'lib/plan/buildView.php' },
   { name: 'planMilestones',   area: 'F1', scope: 'plan', url: 'lib/plan/planMilestonesView.php' },

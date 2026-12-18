@@ -1,0 +1,101 @@
+# TestLink UI style guide (AdminLTE 4 theme)
+
+Scope: `gui/templates/adminlte4` only. The `dashio` theme is not touched.
+Living reference: open `docs/ui-style-guide.html` (see "How to view" below). It shows every
+component in every state. It is also the cheapest regression test: each phase of
+`docs/PLAN_adminlte4_ui_consistency.md` re-captures it and compares.
+
+Knowledge is power: this page explains *why* each rule exists, so a new test designer or
+developer can see what is happening instead of copying blindly.
+
+## 1. How the layers fit
+
+| Layer | File | Role |
+|---|---|---|
+| Framework | `third_party/adminlte/4.10.4/dist/css/adminlte.min.css` (Bootstrap 5.3.9 inside) | base look, `.btn`, `.form-control`, `.table`, variables `--bs-*` |
+| Legacy app CSS | `gui/themes/adminlte4/css/testlink.css` | old TestLink rules (hand-maintained, do not regenerate). Still styles every page |
+| Consistent layer | `gui/themes/adminlte4/css/tl-ui.css` | the tokens below, and (from Phase 3) rules under `html.tl-ui` |
+
+A page that has not opted in (`<html class="tl-ui">` absent) renders exactly as before.
+In Phase 2 `tl-ui.css` holds tokens only and no page links it.
+
+## 2. Design tokens (`:root` in `tl-ui.css`)
+
+| Token | Value | Used for |
+|---|---|---|
+| `--tl-font` | `var(--bs-font-sans-serif)` | the one font stack, everywhere |
+| `--tl-fs-base` | `.875rem` (14 px) | body text, labels |
+| `--tl-fs-sm` | `.8125rem` (13 px) | buttons, table cells, panel headers, hints |
+| `--tl-h1-size` / `-h2-` / `-h3-` | `1.25rem` / `1.0625rem` / `.9375rem`, weight `--tl-fw-heading` (600) | page title, section, block |
+| `--tl-radius` / `--tl-radius-lg` | `.25rem` / `.5rem` | controls / cards |
+| `--tl-control-h` | `2rem` (32 px) | default height of button, input, select |
+| `--tl-control-h-compact` | `1.625rem` (26 px) | compact rows and toolbars |
+| `--tl-space-1..4` | `.25 / .5 / 1 / 1.5 rem` | the only spacing steps |
+| `--tl-gap`, `--tl-card-pad` | `.5rem`, `1rem` | toolbar gap, card padding |
+| `--tl-surface-page` / `--tl-surface-card` | `#f4f6f9` / `#fff` | backgrounds |
+| `--tl-border` | `var(--bs-border-color)` | every border |
+| `--tl-panel-head` | `var(--bs-tertiary-bg)` | panel and fieldset header |
+| `--tl-table-head` / `-text` | `var(--bs-primary)` / `#fff` | table header row |
+| `--tl-checkbox-border` | `#6c757d` | checkbox and radio border (visible on white) |
+
+Result colours (passed, failed, blocked, not run) are semantic and are **not** tokens
+here: they keep their current values.
+
+## 3. Component rules
+
+| Component | Rule | Why |
+|---|---|---|
+| Primary action | `btn btn-primary`, **one per toolbar** | the eye finds the main action |
+| Neutral action (expand, cancel, back) | `btn btn-outline-secondary` | secondary, no competition |
+| Destructive action (remove, delete) | `btn btn-outline-danger` | red means "careful" |
+| Icon-only action in a table row | 16 px icon, `vertical-align: middle`, hover highlight, `title` tooltip | icons without text need a tooltip |
+| Text input, select, textarea | Bootstrap look (`form-control`, `form-select`), height `--tl-control-h` | controls in one row must align |
+| Multi-select (`chosen`) | same border, radius, focus ring as inputs; placeholder visible | looks like the other inputs |
+| Checkbox with text | real `<label for>` | clicking the text toggles it; screen readers read it |
+| Card | white, `--tl-border`, radius `--tl-radius-lg`, padding `--tl-card-pad` (replaces `workBack`) | one container look |
+| Panel with header | header on `--tl-panel-head`, weight 600, white body | replaces the ExtJS `x-panel` look |
+| Table | header `--tl-table-head`, rows `align-middle`, compact padding, sticky header on long lists | readable lists |
+| Messages | one look for info / success / warning / error | consistent feedback |
+
+Note: `{#BUTTON_CLASS#}` expands to `btn btn-primary btn-xs`. `btn-xs` does not exist in
+Bootstrap 5, so it does nothing today; the layer will give it meaning.
+
+## 4. Do and don't (for everyone writing CSS or templates)
+
+1. **Do** put new styles in `tl-ui.css` under `html.tl-ui`. **Don't** add rules to the
+   old part of `testlink.css`.
+2. **Don't** add inline `style=`, `<font>`, `bgcolor`, `align=`.
+3. **Do** use only the button classes of section 3; take colours and sizes from tokens.
+4. **Don't** use `!important`. The only exception is beating an inline style that cannot be
+   removed yet, with a comment saying so.
+5. **Don't** restyle third-party widgets (list in section 5). Check them on the style guide.
+6. When `testlink.css` or `tl-ui.css` changes, bump its `?v=N` so browsers do not keep the
+   old file (`lib/functions/tlsmarty.inc.php` for `testlink.css`).
+
+## 5. Third-party widgets: exclusion zones
+
+These bring their own look. The layer must not change them; each phase re-checks them on
+the style guide page.
+
+| Widget | Selectors |
+|---|---|
+| ExtJS | `.x-*` |
+| TinyMCE | `.mce-*` |
+| CKEditor | `.cke*` |
+| DataTables | `.dataTables_*` |
+| Wunderbaum | `.wunderbaum`, `.wb-*` |
+| chosen | `.chosen-*` internals |
+| jQuery UI | `.ui-*` |
+
+## 6. How to view the style guide
+
+`docs/ui-style-guide.html` uses relative links to the repo, so it works two ways:
+
+- through Apache: `http://localhost/tl20-git/docs/ui-style-guide.html`
+- opened as a file from the repo (`file:///.../tl20-git/docs/ui-style-guide.html`).
+
+Capture it with `node tools/ui-matrix.js --label <phase> --only styleguide`
+(the page is part of the matrix from Phase 2) and compare with `tools/ui-compare.js`.
+
+Until a phase says otherwise, the page shows the **current** look of each component. Its
+purpose in Phase 2 is the "before" picture; later phases make it converge on this guide.

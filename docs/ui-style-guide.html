@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en" class="tl-ui">
+<head>
+<meta charset="utf-8">
+<title>TestLink UI style guide (AdminLTE 4 theme)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--
+  Static style guide. Same stylesheet order as include/inc_head.tpl:
+  AdminLTE 4 -> Font Awesome -> testlink.css -> (tl-ui.css) -> chosen.
+  Relative links: works through Apache (http://localhost/tl20-git/docs/ui-style-guide.html)
+  and from the file system. Plan: docs/PLAN_adminlte4_ui_consistency.md (Phase 2).
+  Rules for this page: no JS except jQuery + chosen (needed to show a real chosen box).
+  Static-markup blocks for ExtJS / TinyMCE / CKEditor / DataTables / Wunderbaum only show
+  the markup shape; their own CSS is not loaded here.
+-->
+<link rel="stylesheet" href="../third_party/adminlte/4.10.4/dist/css/adminlte.min.css">
+<link rel="stylesheet" href="../gui/themes/dashio/lib/fontawesome-free-6.2.0-web/css/all.min.css">
+<link rel="stylesheet" href="../gui/themes/adminlte4/css/testlink.css">
+<link rel="stylesheet" href="../gui/themes/adminlte4/css/tl-ui.css">
+<link rel="stylesheet" href="../third_party/chosen/chosen.css">
+<style>
+  /* style-guide chrome only (not part of the app) */
+  body { background: #f4f6f9; padding: 1rem 1.5rem 3rem; }
+  .sg-wrap { max-width: 1100px; margin: 0 auto; }
+  .sg-sec { background: #fff; border: 1px solid var(--bs-border-color); border-radius: .5rem; padding: 1rem; margin: 0 0 1rem; }
+  .sg-sec > h2.sg-h { font-size: 1.0625rem; font-weight: 600; margin: 0 0 .75rem; padding-bottom: .4rem; border-bottom: 1px solid var(--bs-border-color); }
+  .sg-note { color: #6c757d; font-size: .8125rem; margin: .25rem 0 .75rem; }
+  .sg-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: 0 0 .6rem; }
+  .sg-label { font-size: .75rem; color: #6c757d; width: 110px; flex: 0 0 110px; }
+  .sg-swatch { display: inline-block; width: 64px; height: 32px; border: 1px solid #ccc; border-radius: .25rem; font-size: 10px; line-height: 32px; text-align: center; }
+  .sg-toc a { margin-right: .75rem; font-size: .8125rem; }
+  .sg-icon-cell { display: inline-block; width: 120px; font-size: .75rem; }
+  .sg-tree ul { list-style: none; padding-left: 1.1rem; margin: 0; }
+  .sg-tree li { padding: 1px 0; font-size: .8125rem; }
+</style>
+</head>
+<body>
+<div class="sg-wrap">
+
+<h1 id="top">TestLink UI style guide</h1>
+<p class="sg-note">Every component in every state, in the current AdminLTE 4 theme.
+Companion text: <code>docs/UI_STYLE_GUIDE.md</code>. Tokens: <code>css/tl-ui.css</code>.
+This page is re-captured by each phase of the consistency plan.</p>
+<p class="sg-toc">
+  <a href="#typo">Typography</a><a href="#buttons">Buttons</a><a href="#forms">Form controls</a>
+  <a href="#chosen">chosen</a><a href="#containers">Containers</a><a href="#tables">Tables</a>
+  <a href="#messages">Messages</a><a href="#results">Result badges</a><a href="#icons">Icons</a>
+  <a href="#tree">Tree</a><a href="#widgets">Widgets</a><a href="#tokens">Tokens</a>
+</p>
+
+<!-- ===================== Typography ===================== -->
+<section class="sg-sec" id="typo">
+  <h2 class="sg-h">1. Typography</h2>
+  <h1 class="title">h1.title - page title</h1>
+  <h2>h2 - section title</h2>
+  <h3>h3 - suite / block title</h3>
+  <h3 class="testlink">h3.testlink - legacy block title</h3>
+  <p>Body paragraph. The quick brown fox jumps over the lazy dog 0123456789.
+  A <a href="#typo">normal link</a>, <a href="#typo" class="link-secondary">secondary link</a>,
+  <strong>strong</strong>, <em>emphasis</em>, <small>small</small>, <code>inline code</code>.</p>
+  <p class="sg-note">Hint / help text (13 px, muted).</p>
+  <label>A form label</label> <span class="text-muted">muted text</span>
+</section>
+
+<!-- ===================== Buttons ===================== -->
+<section class="sg-sec" id="buttons">
+  <h2 class="sg-h">2. Buttons</h2>
+  <p class="sg-note">Rule: one primary per toolbar; neutral = outline-secondary; destructive = outline-danger.</p>
+
+  <div class="sg-row"><span class="sg-label">Bootstrap variants</span>
+    <button type="button" class="btn btn-primary">Primary</button>
+    <button type="button" class="btn btn-outline-secondary">Neutral</button>
+    <button type="button" class="btn btn-outline-danger">Destructive</button>
+    <button type="button" class="btn btn-secondary">Secondary</button>
+    <button type="button" class="btn btn-success">Success</button>
+    <button type="button" class="btn btn-warning">Warning</button>
+    <button type="button" class="btn btn-danger">Danger</button>
+    <button type="button" class="btn btn-link">Link</button>
+  </div>
+  <div class="sg-row"><span class="sg-label">Sizes</span>
+    <button type="button" class="btn btn-primary btn-sm">Small</button>
+    <button type="button" class="btn btn-primary">Default</button>
+    <button type="button" class="btn btn-primary btn-lg">Large</button>
+    <button type="button" class="btn btn-primary btn-xs">btn-xs (BUTTON_CLASS, not a Bootstrap 5 class)</button>
+  </div>
+  <div class="sg-row"><span class="sg-label">Disabled</span>
+    <button type="button" class="btn btn-primary" disabled>Primary</button>
+    <button type="button" class="btn btn-outline-secondary" disabled>Neutral</button>
+    <button type="button" class="btn btn-outline-danger" disabled>Destructive</button>
+    <input type="button" value="Legacy input button" disabled>
+  </div>
+  <div class="sg-row"><span class="sg-label">With icon</span>
+    <button type="button" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save</button>
+    <button type="button" class="btn btn-outline-secondary"><i class="fa-solid fa-angles-down"></i> Expand</button>
+    <button type="button" class="btn btn-outline-danger"><i class="fa-solid fa-trash"></i> Remove</button>
+    <button type="button" class="btn btn-outline-secondary btn-sm" title="Icon only"><i class="fa-solid fa-gear"></i></button>
+  </div>
+  <div class="sg-row"><span class="sg-label">Group</span>
+    <div class="btn-group" role="group">
+      <button type="button" class="btn btn-outline-secondary">Left</button>
+      <button type="button" class="btn btn-outline-secondary">Middle</button>
+      <button type="button" class="btn btn-outline-secondary">Right</button>
+    </div>
+  </div>
+
+  <p class="sg-note" style="margin-top:1rem">LEGACY buttons found in the templates today (no <code>.btn</code> class). Phase 5 normalises these.</p>
+  <div class="sg-row"><span class="sg-label">input[type=button]</span>
+    <input type="button" value="input button">
+    <input type="submit" value="input submit">
+    <input type="reset" value="input reset">
+    <button>plain &lt;button&gt;</button>
+    <button type="button" class="btn btn-primary btn-xs">BUTTON_CLASS</button>
+  </div>
+  <div class="sg-row"><span class="sg-label">Same row, mixed</span>
+    <button type="button" class="btn btn-primary">btn</button>
+    <input type="button" value="input">
+    <select><option>select</option></select>
+    <input type="text" value="text input">
+    <select class="form-select" style="width:auto"><option>form-select</option></select>
+    <input type="text" class="form-control" style="width:auto" value="form-control">
+  </div>
+</section>
+
+<!-- ===================== Form controls ===================== -->
+<section class="sg-sec" id="forms">
+  <h2 class="sg-h">3. Form controls</h2>
+  <div class="row g-3">
+    <div class="col-md-6">
+      <p class="sg-note">Bootstrap classes</p>
+      <label for="sg-fc1" class="form-label">form-control</label>
+      <input id="sg-fc1" type="text" class="form-control mb-2" value="Text value">
+      <input type="text" class="form-control mb-2" placeholder="Placeholder">
+      <input type="text" class="form-control mb-2" value="Disabled" disabled>
+      <input type="text" class="form-control mb-2" value="Readonly" readonly>
+      <input type="text" class="form-control is-invalid mb-2" value="Invalid">
+      <select class="form-select mb-2"><option>form-select</option><option>Option 2</option></select>
+      <textarea class="form-control mb-2" rows="3">Textarea</textarea>
+    </div>
+    <div class="col-md-6">
+      <p class="sg-note">Legacy (no Bootstrap class)</p>
+      <input type="text" value="input[type=text]"><br>
+      <input type="text" placeholder="placeholder"><br>
+      <input type="password" value="secret"><br>
+      <input type="number" value="12"><br>
+      <input type="date"><br>
+      <select><option>select</option><option>Option 2</option></select><br>
+      <select multiple size="3"><option>multi 1</option><option>multi 2</option><option>multi 3</option></select><br>
+      <textarea rows="3" cols="30">textarea</textarea><br>
+      <input type="file">
+    </div>
+  </div>
+  <div class="row g-3 mt-1">
+    <div class="col-md-6">
+      <p class="sg-note">Checkbox and radio (with real labels)</p>
+      <div class="form-check"><input class="form-check-input" type="checkbox" id="sg-c1" checked><label class="form-check-label" for="sg-c1">Checked</label></div>
+      <div class="form-check"><input class="form-check-input" type="checkbox" id="sg-c2"><label class="form-check-label" for="sg-c2">Unchecked</label></div>
+      <div class="form-check"><input class="form-check-input" type="checkbox" id="sg-c3" disabled><label class="form-check-label" for="sg-c3">Disabled</label></div>
+      <div class="form-check"><input class="form-check-input" type="radio" name="sg-r" id="sg-r1" checked><label class="form-check-label" for="sg-r1">Radio A</label></div>
+      <div class="form-check"><input class="form-check-input" type="radio" name="sg-r" id="sg-r2"><label class="form-check-label" for="sg-r2">Radio B</label></div>
+      <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="sg-s1"><label class="form-check-label" for="sg-s1">Switch</label></div>
+    </div>
+    <div class="col-md-6">
+      <p class="sg-note">Legacy checkbox / radio (bare)</p>
+      <input type="checkbox" checked> bare checkbox, text outside a label<br>
+      <input type="radio" name="sg-lr" checked> bare radio<br>
+      <input type="radio" name="sg-lr"> bare radio
+    </div>
+  </div>
+  <p class="sg-note mt-3">Fieldset and input group</p>
+  <fieldset class="border rounded p-2 mb-2"><legend class="float-none w-auto px-2 fs-6">fieldset + legend</legend>
+    <div class="input-group" style="max-width:420px">
+      <span class="input-group-text">@</span><input type="text" class="form-control" placeholder="input-group">
+      <button type="button" class="btn btn-outline-secondary">Go</button>
+    </div>
+  </fieldset>
+</section>
+
+<!-- ===================== chosen ===================== -->
+<section class="sg-sec" id="chosen">
+  <h2 class="sg-h">4. Multi-select (chosen)</h2>
+  <p class="sg-note">Real chosen widget. Should match inputs: border, radius, focus ring, visible placeholder.</p>
+  <div class="row g-3">
+    <div class="col-md-6">
+      <label>chosen multiple, empty</label>
+      <select id="sg-ch1" multiple data-placeholder="Assign to..." style="width:100%">
+        <option>admin</option><option>alice</option><option>bob</option><option>carol</option>
+      </select>
+    </div>
+    <div class="col-md-6">
+      <label>chosen multiple, with selection</label>
+      <select id="sg-ch2" multiple data-placeholder="Assign to..." style="width:100%">
+        <option selected>admin</option><option selected>alice</option><option>bob</option><option>carol</option>
+      </select>
+    </div>
+    <div class="col-md-6">
+      <label>chosen single</label>
+      <select id="sg-ch3" data-placeholder="Pick one" style="width:100%">
+        <option></option><option>One</option><option>Two</option><option>Three</option>
+      </select>
+    </div>
+    <div class="col-md-6">
+      <label>chosen disabled</label>
+      <select id="sg-ch4" multiple disabled data-placeholder="Disabled" style="width:100%">
+        <option>admin</option><option>alice</option>
+      </select>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== Containers ===================== -->
+<section class="sg-sec" id="containers">
+  <h2 class="sg-h">5. Containers</h2>
+  <div class="row g-3">
+    <div class="col-md-6">
+      <p class="sg-note">Card (target: replaces workBack)</p>
+      <div class="card"><div class="card-header">Card header</div>
+        <div class="card-body">Card body text.<br><button type="button" class="btn btn-primary mt-2">Action</button></div></div>
+    </div>
+    <div class="col-md-6">
+      <p class="sg-note">Legacy <code>div.workBack</code></p>
+      <div class="workBack">workBack content (legacy container, 149 uses in 133 templates).</div>
+    </div>
+    <div class="col-md-6">
+      <p class="sg-note">Legacy panel header (ExtJS look, markup only)</p>
+      <div class="x-panel"><div class="x-panel-header"><span class="x-panel-header-text">x-panel header</span></div>
+        <div class="x-panel-body">x-panel body</div></div>
+    </div>
+    <div class="col-md-6">
+      <p class="sg-note">Alert as container, list group</p>
+      <ul class="list-group"><li class="list-group-item">List item 1</li><li class="list-group-item active">Active item</li><li class="list-group-item">List item 3</li></ul>
+    </div>
+  </div>
+  <p class="sg-note mt-3">Tabs</p>
+  <ul class="nav nav-tabs" role="tablist">
+    <li class="nav-item"><a class="nav-link active" href="#containers">Active tab</a></li>
+    <li class="nav-item"><a class="nav-link" href="#containers">Second</a></li>
+    <li class="nav-item"><a class="nav-link disabled" href="#containers" aria-disabled="true">Disabled</a></li>
+  </ul>
+  <div class="border border-top-0 p-2">Tab content</div>
+  <p class="sg-note mt-3">Other: breadcrumb, badges, pagination</p>
+  <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="#top">Home</a></li><li class="breadcrumb-item active">Page</li></ol></nav>
+  <span class="badge text-bg-primary">primary</span> <span class="badge text-bg-secondary">secondary</span>
+  <span class="badge text-bg-success">success</span> <span class="badge text-bg-danger">danger</span>
+  <span class="badge text-bg-warning">warning</span> <span class="badge text-bg-info">info</span>
+</section>
+
+<!-- ===================== Tables ===================== -->
+<section class="sg-sec" id="tables">
+  <h2 class="sg-h">6. Tables</h2>
+  <p class="sg-note">Reference table (Assign page): <code>table table-sm table-hover align-middle tableruler</code></p>
+  <table class="table table-sm table-hover align-middle tableruler">
+    <thead><tr class="tl-assign-head"><th>Test case</th><th>Version</th><th>Assigned to</th><th style="width:90px">Actions</th></tr></thead>
+    <tbody>
+      <tr><td>TC-1 Login works</td><td>1</td><td>admin</td><td><i class="fa-solid fa-pen" title="Edit"></i> <i class="fa-solid fa-trash" title="Delete"></i></td></tr>
+      <tr><td>TC-2 Logout works</td><td>2</td><td>alice</td><td><i class="fa-solid fa-pen" title="Edit"></i> <i class="fa-solid fa-trash" title="Delete"></i></td></tr>
+      <tr><td>TC-3 Password reset</td><td>1</td><td>-</td><td><i class="fa-solid fa-pen" title="Edit"></i> <i class="fa-solid fa-trash" title="Delete"></i></td></tr>
+    </tbody>
+  </table>
+  <p class="sg-note">Striped / bordered Bootstrap tables</p>
+  <table class="table table-striped table-bordered table-sm">
+    <thead><tr><th>#</th><th>Name</th><th>Status</th></tr></thead>
+    <tbody><tr><td>1</td><td>Alpha</td><td>Open</td></tr><tr><td>2</td><td>Beta</td><td>Closed</td></tr></tbody>
+  </table>
+  <p class="sg-note">Legacy <code>table.simple</code> / <code>smallGrey</code> / <code>tableruler</code></p>
+  <table class="simple" style="width:100%">
+    <tr><th>Header A</th><th>Header B</th><th>Header C</th></tr>
+    <tr><td>cell</td><td>cell</td><td>cell</td></tr><tr><td>cell</td><td>cell</td><td>cell</td></tr>
+  </table>
+  <br>
+  <table class="smallGrey" style="width:100%">
+    <tr><th>smallGrey A</th><th>smallGrey B</th></tr><tr><td>cell</td><td>cell</td></tr>
+  </table>
+  <p class="sg-note mt-3">Sticky header on a long list (scroll inside the box)</p>
+  <div style="max-height:150px; overflow:auto; border:1px solid var(--bs-border-color)">
+    <table class="table table-sm mb-0"><thead style="position:sticky; top:0; background:#fff"><tr><th>#</th><th>Item</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>row</td></tr><tr><td>2</td><td>row</td></tr><tr><td>3</td><td>row</td></tr><tr><td>4</td><td>row</td></tr>
+        <tr><td>5</td><td>row</td></tr><tr><td>6</td><td>row</td></tr><tr><td>7</td><td>row</td></tr><tr><td>8</td><td>row</td></tr>
+      </tbody></table>
+  </div>
+  <p class="sg-note mt-3">DataTables chrome (markup shape only, exclusion zone)</p>
+  <div class="dataTables_wrapper">
+    <div class="dataTables_length">Show <select><option>10</option></select> entries</div>
+    <div class="dataTables_filter">Search: <input type="search"></div>
+    <table class="table table-sm"><thead><tr><th class="sorting">Name</th><th class="sorting_asc">Value</th></tr></thead>
+      <tbody><tr><td>row</td><td>1</td></tr></tbody></table>
+    <div class="dataTables_info">Showing 1 to 1 of 1 entries</div>
+  </div>
+</section>
+
+<!-- ===================== Messages ===================== -->
+<section class="sg-sec" id="messages">
+  <h2 class="sg-h">7. Messages and feedback</h2>
+  <div class="alert alert-info" role="alert">Info message.</div>
+  <div class="alert alert-success" role="alert">Success message.</div>
+  <div class="alert alert-warning" role="alert">Warning message.</div>
+  <div class="alert alert-danger" role="alert">Error message.</div>
+  <p class="sg-note">Legacy feedback classes</p>
+  <div class="user_feedback">user_feedback: legacy message block</div>
+  <p class="sg-note mt-2">Toast</p>
+  <div class="toast show" role="alert" style="position:static"><div class="toast-header"><strong class="me-auto">Toast</strong><small>now</small></div><div class="toast-body">A transient message.</div></div>
+</section>
+
+<!-- ===================== Result badges ===================== -->
+<section class="sg-sec" id="results">
+  <h2 class="sg-h">8. Result colours (semantic, kept as they are)</h2>
+  <div class="sg-row">
+    <span class="passed" style="padding:.2rem .6rem">passed</span>
+    <span class="failed" style="padding:.2rem .6rem">failed</span>
+    <span class="blocked" style="padding:.2rem .6rem">blocked</span>
+    <span class="not_run" style="padding:.2rem .6rem">not run</span>
+  </div>
+  <p class="sg-note">Classes <code>passed / failed / blocked / not_run</code> from <code>testlink.css</code>; their colours are not tokens and must not change.</p>
+</section>
+
+<!-- ===================== Icons ===================== -->
+<section class="sg-sec" id="icons">
+  <h2 class="sg-h">9. Icons</h2>
+  <p class="sg-note">Row icons: 16 px, vertically centred, title tooltip. Font Awesome 6.2 free.</p>
+  <span class="sg-icon-cell"><i class="fa-solid fa-pen"></i> pen</span>
+  <span class="sg-icon-cell"><i class="fa-solid fa-trash"></i> trash</span>
+  <span class="sg-icon-cell"><i class="fa-solid fa-plus"></i> plus</span>
+  <span class="sg-icon-cell"><i class="fa-solid fa-magnifying-glass"></i> search</span>
+  <span class="sg-icon-cell"><i class="fa-solid fa-gear"></i> gear</span>
+  <span class="sg-icon-cell"><i class="fa-solid fa-circle-info"></i> info</span>
+  <span class="sg-icon-cell"><i class="fa-solid fa-triangle-exclamation"></i> warning</span>
+  <span class="sg-icon-cell"><i class="fa-regular fa-folder"></i> folder</span>
+  <span class="sg-icon-cell"><i class="fa-solid fa-bars"></i> bars</span>
+  <span class="sg-icon-cell"><i class="fa-solid fa-check"></i> check</span>
+</section>
+
+<!-- ===================== Tree ===================== -->
+<section class="sg-sec" id="tree">
+  <h2 class="sg-h">10. Tree (markup shape)</h2>
+  <div class="sg-tree">
+    <ul>
+      <li><i class="fa-regular fa-folder-open"></i> Test project
+        <ul>
+          <li><i class="fa-regular fa-folder"></i> Suite A
+            <ul><li><i class="fa-regular fa-file"></i> TC-1 Login works</li><li><i class="fa-regular fa-file"></i> TC-2 Logout works</li></ul></li>
+          <li><i class="fa-regular fa-folder"></i> Suite B</li>
+        </ul></li>
+    </ul>
+  </div>
+  <p class="sg-note">The real navigators use Wunderbaum / ExtJS trees (exclusion zones). Phase 10 handles the wrappers only.</p>
+</section>
+
+<!-- ===================== Third-party widgets ===================== -->
+<section class="sg-sec" id="widgets">
+  <h2 class="sg-h">11. Third-party widgets (exclusion zones)</h2>
+  <p class="sg-note">The consistency layer must not restyle these. Markup shape only; the real widget CSS/JS is not loaded on this page, except chosen above.</p>
+  <table class="table table-sm table-bordered">
+    <thead><tr><th>Widget</th><th>Selectors</th><th>Where used</th></tr></thead>
+    <tbody>
+      <tr><td>ExtJS</td><td><code>.x-*</code></td><td>navigator panels, old message boxes</td></tr>
+      <tr><td>TinyMCE</td><td><code>.mce-*</code></td><td>rich text editors</td></tr>
+      <tr><td>CKEditor</td><td><code>.cke*</code></td><td>rich text editors</td></tr>
+      <tr><td>DataTables</td><td><code>.dataTables_*</code></td><td>overview tables</td></tr>
+      <tr><td>Wunderbaum</td><td><code>.wunderbaum</code>, <code>.wb-*</code></td><td>trees</td></tr>
+      <tr><td>chosen</td><td><code>.chosen-*</code></td><td>multi-selects (shown above)</td></tr>
+      <tr><td>jQuery UI</td><td><code>.ui-*</code></td><td>dialogs, datepickers</td></tr>
+    </tbody>
+  </table>
+  <div class="sg-row"><span class="sg-label">TinyMCE shape</span>
+    <div class="mce-tinymce" style="border:1px solid #ccc; padding:.25rem .5rem; font-size:.75rem">.mce-tinymce toolbar + iframe</div></div>
+  <div class="sg-row"><span class="sg-label">CKEditor shape</span>
+    <div class="cke" style="border:1px solid #ccc; padding:.25rem .5rem; font-size:.75rem">.cke editor</div></div>
+  <div class="sg-row"><span class="sg-label">jQuery UI shape</span>
+    <div class="ui-widget" style="border:1px solid #ccc; padding:.25rem .5rem; font-size:.75rem">.ui-widget dialog</div></div>
+</section>
+
+<!-- ===================== Tokens ===================== -->
+<section class="sg-sec" id="tokens">
+  <h2 class="sg-h">12. Design tokens (live values from tl-ui.css)</h2>
+  <div class="sg-row">
+    <span class="sg-swatch" style="background:var(--tl-surface-page)">page</span>
+    <span class="sg-swatch" style="background:var(--tl-surface-card)">card</span>
+    <span class="sg-swatch" style="background:var(--tl-panel-head)">panel-head</span>
+    <span class="sg-swatch" style="background:var(--tl-table-head); color:#fff">table-head</span>
+    <span class="sg-swatch" style="background:var(--tl-checkbox-border); color:#fff">checkbox</span>
+  </div>
+  <table class="table table-sm table-bordered" id="sg-token-table"><thead><tr><th>Token</th><th>Resolved value</th></tr></thead><tbody></tbody></table>
+  <div class="sg-row"><span class="sg-label">Control height</span>
+    <div style="height:var(--tl-control-h); width:140px; border:1px solid #6c757d; font-size:.75rem; padding:.3rem">--tl-control-h</div>
+    <div style="height:var(--tl-control-h-compact); width:140px; border:1px solid #6c757d; font-size:.75rem; padding:.2rem .3rem">compact</div>
+  </div>
+  <div class="sg-row"><span class="sg-label">Radius</span>
+    <div style="width:80px; height:40px; border:1px solid #6c757d; border-radius:var(--tl-radius)"></div>
+    <div style="width:80px; height:40px; border:1px solid #6c757d; border-radius:var(--tl-radius-lg)"></div>
+  </div>
+</section>
+
+</div>
+
+<script src="../third_party/jquery/jquery-3.4.1.min.js"></script>
+<script src="../third_party/chosen/chosen.jquery.js"></script>
+<script>
+(function () {
+  try {
+    jQuery('#sg-ch1, #sg-ch2, #sg-ch3, #sg-ch4').chosen({ width: '100%', allow_single_deselect: true });
+  } catch (e) { console.warn('chosen init failed', e); }
+  // list the resolved token values so the screenshot records them
+  var names = ['--tl-font','--tl-fs-base','--tl-fs-sm','--tl-h1-size','--tl-h2-size','--tl-h3-size','--tl-fw-heading',
+    '--tl-radius','--tl-radius-lg','--tl-control-h','--tl-control-h-compact','--tl-space-1','--tl-space-2','--tl-space-3',
+    '--tl-space-4','--tl-surface-page','--tl-surface-card','--tl-border','--tl-panel-head','--tl-table-head',
+    '--tl-table-head-text','--tl-checkbox-border'];
+  var cs = getComputedStyle(document.documentElement), body = document.querySelector('#sg-token-table tbody');
+  names.forEach(function (n) {
+    var tr = document.createElement('tr'), a = document.createElement('td'), b = document.createElement('td');
+    a.innerHTML = '<code>' + n + '</code>';
+    b.textContent = (cs.getPropertyValue(n) || '(not defined)').trim().slice(0, 80);
+    tr.appendChild(a); tr.appendChild(b); body.appendChild(tr);
+  });
+})();
+</script>
+</body>
+</html>

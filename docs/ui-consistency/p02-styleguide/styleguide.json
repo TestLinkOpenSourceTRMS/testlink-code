@@ -1,0 +1,25 @@
+{
+  "url": "file:///C:/var/environment/Apache24/htdocs/tl20-git/docs/ui-style-guide.html",
+  "viewports": {
+    "1440x900": {
+      "htmlClass": "tl-ui",
+      "tokens": "2rem",
+      "chosenBoxes": 4,
+      "faLoaded": true,
+      "hOverflow": false,
+      "bodyFont": "\"Trebuchet MS\"",
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    "1000x800": {
+      "htmlClass": "tl-ui",
+      "tokens": "2rem",
+      "chosenBoxes": 4,
+      "faLoaded": true,
+      "hOverflow": false,
+      "bodyFont": "\"Trebuchet MS\"",
+      "consoleErrors": [],
+      "failedRequests": []
+    }
+  }
+}

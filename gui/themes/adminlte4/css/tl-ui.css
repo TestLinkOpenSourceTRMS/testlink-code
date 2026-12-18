@@ -1,0 +1,50 @@
+/* ==========================================================================
+   tl-ui.css - TestLink AdminLTE 4 "consistent UI" layer
+   Plan:  docs/PLAN_adminlte4_ui_consistency.md   Guide: docs/UI_STYLE_GUIDE.md
+
+   RULES
+   - Every rule added from Phase 3 on must start with  html.tl-ui  (opt-in).
+   - No !important (except to beat an inline style that cannot be removed yet;
+     say so in a comment).
+   - Colours, sizes and radii come from the tokens below, never hard-coded.
+   - Do not touch third-party widgets (ExtJS .x-*, TinyMCE .mce-*, CKEditor .cke*,
+     DataTables .dataTables_*, Wunderbaum, chosen internals, jQuery UI).
+
+   PHASE 2 STATE: tokens only. Nothing links this file yet, so it changes no page.
+   ========================================================================== */
+
+:root {
+  /* typography */
+  --tl-font: var(--bs-font-sans-serif);
+  --tl-fs-base: .875rem;    /* 14 px: body text, labels */
+  --tl-fs-sm: .8125rem;     /* 13 px: buttons, table cells, panel headers, hints */
+  --tl-h1-size: 1.25rem;    /* page title, weight 600 */
+  --tl-h2-size: 1.0625rem;  /* section title, weight 600 */
+  --tl-h3-size: .9375rem;   /* suite / block title, weight 600 */
+  --tl-fw-heading: 600;
+
+  /* shape */
+  --tl-radius: .25rem;      /* controls */
+  --tl-radius-lg: .5rem;    /* cards */
+
+  /* control height: buttons, inputs and selects in the same row must match */
+  --tl-control-h: 2rem;             /* 32 px default */
+  --tl-control-h-compact: 1.625rem; /* 26 px compact */
+
+  /* spacing scale: .25 / .5 / 1 / 1.5 rem */
+  --tl-space-1: .25rem;
+  --tl-space-2: .5rem;      /* toolbar gap */
+  --tl-space-3: 1rem;       /* card padding */
+  --tl-space-4: 1.5rem;
+  --tl-gap: var(--tl-space-2);
+  --tl-card-pad: var(--tl-space-3);
+
+  /* surfaces and borders */
+  --tl-surface-page: #f4f6f9;
+  --tl-surface-card: #fff;
+  --tl-border: var(--bs-border-color);
+  --tl-panel-head: var(--bs-tertiary-bg);
+  --tl-table-head: var(--bs-primary);
+  --tl-table-head-text: #fff;
+  --tl-checkbox-border: #6c757d;  /* dark enough to see on white */
+}

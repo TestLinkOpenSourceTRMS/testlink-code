@@ -1,3 +1,15 @@
+// OBSOLETE - DO NOT RUN.
+// gui/themes/adminlte4/css/testlink.css is now hand-maintained; running this
+// generator would overwrite it and erase every manual edit made since Phase 4.
+// Kept only as a record of how the file was first produced.
+// To run it deliberately (e.g. to diff against a fresh build), set
+// TL_ALLOW_CSS_REGEN=1 AND edit the output path so it does not target the live file.
+if (process.env.TL_ALLOW_CSS_REGEN !== '1') {
+  console.error('build-adminlte4-css.js is obsolete: testlink.css is hand-maintained now. Refusing to run.');
+  console.error('See docs/ui-consistency/README.md.');
+  process.exit(1);
+}
+//
 // Build gui/themes/adminlte4/css/testlink.css for Phase 4.
 //
 // Composition (single file, the adminlte4 theme's testlink.css):

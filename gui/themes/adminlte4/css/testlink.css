@@ -1,4 +1,12 @@
 /* ==========================================================================
+   MAINTENANCE NOTE - READ FIRST
+   This file was generated ONCE by tools/build-adminlte4-css.js and is now
+   HAND-MAINTAINED. Do NOT regenerate it: the generator is obsolete and would
+   erase every later manual edit. Edit this file directly (append new rules at
+   the end, in a clearly commented block). See docs/ui-consistency/README.md.
+   ========================================================================== */
+
+/* ==========================================================================
    TestLink - AdminLTE 4 theme CSS  (testlink.css, Phase 4)
 
    Single stylesheet that is the adminlte4 theme's testlink.css. Loaded by

@@ -51,15 +51,25 @@ This page is re-captured by each phase of the consistency plan.</p>
 <!-- ===================== Typography ===================== -->
 <section class="sg-sec" id="typo">
   <h2 class="sg-h">1. Typography</h2>
-  <h1 class="title">h1.title - page title</h1>
-  <h2>h2 - section title</h2>
-  <h3>h3 - suite / block title</h3>
-  <h3 class="testlink">h3.testlink - legacy block title</h3>
-  <p>Body paragraph. The quick brown fox jumps over the lazy dog 0123456789.
-  A <a href="#typo">normal link</a>, <a href="#typo" class="link-secondary">secondary link</a>,
-  <strong>strong</strong>, <em>emphasis</em>, <small>small</small>, <code>inline code</code>.</p>
+  <p class="sg-note">One font stack (<code>--tl-font</code>); sizes from tokens: h1 20 px, h2 17 px, h3 15 px, body 14 px, small / buttons / table cells 13 px. Weight 600 for headings, 500 for labels.</p>
+  <h1 class="title">h1.title - page title (20 px, 600, primary underline)</h1>
+  <h2>h2 - section title (17 px, 600)</h2>
+  <h3>h3 - block / suite title (15 px, 600)</h3>
+  <h3 class="testlink">h3.testlink - legacy block title, same look as h3</h3>
+  <h4>h4 - minor heading (14 px, 600)</h4>
+  <h5>h5 - minor heading</h5>
+  <h6>h6 - minor heading</h6>
+  <p>Body paragraph (14 px). The quick brown fox jumps over the lazy dog 0123456789.
+  A <a href="#typo">normal link</a>, <a href="#typo" class="link-secondary">secondary link (classed, untouched)</a>,
+  <strong>strong</strong>, <em>emphasis</em>, <small>small (13 px)</small>, <code>inline code</code>, <kbd>Ctrl</kbd>+<kbd>S</kbd>.</p>
   <p class="sg-note">Hint / help text (13 px, muted).</p>
-  <label>A form label</label> <span class="text-muted">muted text</span>
+  <pre>preformatted text (13 px, monospace)
+  line 2   indented</pre>
+  <div class="sg-row"><label for="sg-ty1">A form label (500)</label> <input id="sg-ty1" type="text" value="field">
+    <span class="form-check"><input class="form-check-input" type="checkbox" id="sg-ty2"><label class="form-check-label" for="sg-ty2">check label (regular)</label></span>
+    <span class="text-muted">muted text</span></div>
+  <ul><li>List item one</li><li>List item two with a <a href="#typo">link</a></li></ul>
+  <ol><li>Ordered item</li><li>Ordered item</li></ol>
 </section>
 
 <!-- ===================== Buttons ===================== -->

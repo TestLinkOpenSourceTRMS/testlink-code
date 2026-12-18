@@ -123,6 +123,16 @@ height (`--tl-control-h`; the dense tree pane uses the compact height), Bootstra
 legacy selects and inputs, chosen like an input, one keyboard focus ring, and no phantom page
 scrollbar (`body` sized by `min-height` instead of `height:100%`).
 
+Typography (Phase 4): headings h1 to h6 use the heading tokens (weight 600; h1 has the primary
+underline), unclassed links use the Bootstrap link colours (classed links such as buttons, nav
+and tabs are untouched), `small` is 13 px, `code`, `kbd`, `samp` and `pre` use the monospace
+stack (legacy `pre` was Arial), labels have weight 500 except checkbox and radio texts.
+Nothing inside `html.tl-ui` refers to Trebuchet MS or Arial any more.
+
+Preview a page under the layer without editing its template:
+`node tools/ui-matrix.js --label x --force-tl-ui --only planView` (adds `--ui-css <path>` to
+test another version of the stylesheet).
+
 The style guide page links `tl-ui.css` and has the class, so from Phase 3 it shows the result
 of the layer, not only the old look.
 

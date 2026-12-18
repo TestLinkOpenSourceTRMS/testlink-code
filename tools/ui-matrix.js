@@ -18,6 +18,10 @@
 //   --viewports WxH,WxH   default 1440x900,1000x800
 //   --base <url>          default http://localhost/tl20-git/
 //   --user / --pass       default admin / admin
+//   --ui-css <path>       with --force-tl-ui: stylesheet to inject, relative to the base URL
+//                         (default gui/themes/adminlte4/css/tl-ui.css); lets you compare two versions
+//   --force-tl-ui         preview: inject tl-ui.css and the html.tl-ui class into EVERY page and frame
+//                         (shows how a page would look when opted in, without touching its template)
 //
 // Output: <out>/<label>/<WxH>/<page>.png, matrix.json, summary.md
 // Exit code: 0 when the run finished (flags are reported, not fatal); 1 on login failure.
@@ -44,6 +48,7 @@ const VIEWPORTS = (args.viewports || '1440x900,1000x800').split(',').map(s => {
 });
 const ONLY = args.only ? String(args.only).split(',') : null;
 const WAIT_RENDER = 2000;
+const FORCE_UI = !!args['force-tl-ui'];
 
 // ---- page list -------------------------------------------------------------
 // scope: 'project' | 'plan' (plan pages are skipped when no test plan exists)
@@ -240,9 +245,21 @@ function summaryMd(run) {
         document.documentElement.appendChild(s);
       });
     });
+    if (FORCE_UI) {
+      await ctx.addInitScript((href) => {
+        const apply = () => {
+          const de = document.documentElement;
+          if (de.classList.contains('tl-ui')) return;
+          de.classList.add('tl-ui');
+          const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href;
+          (document.head || de).appendChild(l);
+        };
+        if (document.head) apply(); else document.addEventListener('DOMContentLoaded', apply);
+      }, BASE + (args['ui-css'] || 'gui/themes/adminlte4/css/tl-ui.css') + '?force=' + Date.now());
+    }
     return ctx;
   };
-  const run = { label: LABEL, base: BASE, capturedAt: new Date().toISOString(), browser: browser.version(),
+  const run = { label: LABEL, forceTlUi: FORCE_UI, base: BASE, capturedAt: new Date().toISOString(), browser: browser.version(),
                 viewports: VIEWPORTS.map(v => v.key), tproject_id: null, tplan_id: null, pages: [] };
 
   // --- login page (not authenticated) ---

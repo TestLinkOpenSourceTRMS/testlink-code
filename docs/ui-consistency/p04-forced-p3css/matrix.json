@@ -1,0 +1,418 @@
+{
+  "label": "p04-forced-p3css",
+  "forceTlUi": true,
+  "base": "http://localhost/tl20-git/",
+  "capturedAt": "2026-12-18T22:41:40.828Z",
+  "browser": "159.0.8154.6",
+  "viewports": [
+    "1000x800"
+  ],
+  "tproject_id": "1",
+  "tplan_id": "2",
+  "pages": [
+    {
+      "name": "home",
+      "area": "F3",
+      "url": "http://localhost/tl20-git/index.php?lang=en",
+      "viewport": "1000x800",
+      "probe": false,
+      "nondeterministic": true,
+      "status": 200,
+      "finalUrl": "http://localhost/tl20-git/index.php?lang=en",
+      "consoleErrors": [],
+      "failedRequests": [],
+      "notFound": [],
+      "uncaught": [],
+      "phpError": false,
+      "loginWall": false,
+      "frames": [
+        {
+          "path": "/tl20-git/index.php",
+          "hOverflow": false,
+          "scrollW": 1000,
+          "clientW": 1000,
+          "scrollH": 800,
+          "clientH": 800,
+          "htmlClass": "tl-ui",
+          "bodyFont": "Source Sans 3",
+          "bodyFontSize": "14px",
+          "inlineStyles": 4,
+          "buttons": 0,
+          "legacySkinButtons": 0,
+          "unclassedButtons": 0,
+          "overlaps": []
+        },
+        {
+          "path": "lib/general/navBar.php",
+          "hOverflow": false,
+          "scrollW": 1000,
+          "clientW": 1000,
+          "scrollH": 50,
+          "clientH": 50,
+          "htmlClass": "tl-ui",
+          "bodyFont": "Source Sans 3",
+          "bodyFontSize": "14px",
+          "inlineStyles": 6,
+          "buttons": 1,
+          "legacySkinButtons": 0,
+          "unclassedButtons": 0,
+          "overlaps": []
+        },
+        {
+          "path": "lib/general/mainPage.php",
+          "hOverflow": false,
+          "scrollW": 1000,
+          "clientW": 1000,
+          "scrollH": 702,
+          "clientH": 702,
+          "htmlClass": "tl-ui",
+          "bodyFont": "Source Sans 3",
+          "bodyFontSize": "14px",
+          "inlineStyles": 17,
+          "buttons": 0,
+          "legacySkinButtons": 0,
+          "unclassedButtons": 0,
+          "overlaps": []
+        }
+      ],
+      "screenshot": "docs/ui-consistency/p04-forced-p3css/1000x800/home.png",
+      "error": null,
+      "hOverflowFrames": [],
+      "overlapCount": 0,
+      "legacySkinButtons": 0,
+      "unclassedButtons": 0,
+      "inlineStyles": 27,
+      "unresolved": false
+    },
+    {
+      "name": "testSpec_feat",
+      "area": "F8",
+      "url": "http://localhost/tl20-git/lib/general/frmWorkArea.php?feature=editTc&tproject_id=1&tplan_id=2",
+      "viewport": "1000x800",
+      "probe": false,
+      "nondeterministic": false,
+      "status": 200,
+      "finalUrl": "http://localhost/tl20-git/lib/general/frmWorkArea.php?feature=editTc&tproject_id=1&tplan_id=2",
+      "consoleErrors": [
+        "Permissions policy violation: unload is not allowed in this document.",
+        "Permissions policy violation: unload is not allowed in this document."
+      ],
+      "failedRequests": [],
+      "notFound": [],
+      "uncaught": [],
+      "phpError": false,
+      "loginWall": false,
+      "frames": [
+        {
+          "path": "lib/general/frmWorkArea.php",
+          "hOverflow": false,
+          "scrollW": 1000,
+          "clientW": 1000,
+          "scrollH": 800,
+          "clientH": 800,
+          "htmlClass": "tl-ui",
+          "bodyFont": "Source Sans 3",
+          "bodyFontSize": "8.75px",
+          "inlineStyles": 1,
+          "buttons": 0,
+          "legacySkinButtons": 0,
+          "unclassedButtons": 0,
+          "overlaps": []
+        },
+        {
+          "path": "lib/testcases/listTestCases.php",
+          "hOverflow": true,
+          "scrollW": 309,
+          "clientW": 289,
+          "scrollH": 677,
+          "clientH": 150,
+          "htmlClass": "tl-ui  ext-strict",
+          "bodyFont": "Source Sans 3",
+          "bodyFontSize": "14px",
+          "inlineStyles": 54,
+          "buttons": 4,
+          "legacySkinButtons": 0,
+          "unclassedButtons": 0,
+          "overlaps": [
+            {
+              "a": "input.chosen-search-input",
+              "b": "input.chosen-search-input.default \"Select Some Options\"",
+              "area": 3878
+            },
+            {
+              "a": "input.chosen-search-input",
+              "b": "input#doResetTree.btn.btn-primary \"Reset Filters\"",
+              "area": 1474
+            }
+          ]
+        },
+        {
+          "path": "lib/testcases/archiveData.php",
+          "hOverflow": false,
+          "scrollW": 710,
+          "clientW": 710,
+          "scrollH": 171,
+          "clientH": 150,
+          "htmlClass": "tl-ui  ext-strict",
+          "bodyFont": "Source Sans 3",
+          "bodyFontSize": "8.75px",
+          "inlineStyles": 14,
+          "buttons": 0,
+          "legacySkinButtons": 0,
+          "unclassedButtons": 0,
+          "overlaps": []
+        }
+      ],
+      "screenshot": "docs/ui-consistency/p04-forced-p3css/1000x800/testSpec_feat.png",
+      "error": null,
+      "hOverflowFrames": [
+        "lib/testcases/listTestCases.php"
+      ],
+      "overlapCount": 2,
+      "legacySkinButtons": 0,
+      "unclassedButtons": 0,
+      "inlineStyles": 69,
+      "unresolved": false
+    },
+    {
+      "name": "planAddTC_feat",
+      "area": "F1",
+      "url": "http://localhost/tl20-git/lib/general/frmWorkArea.php?feature=planAddTC&tproject_id=1&tplan_id=2",
+      "viewport": "1000x800",
+      "probe": false,
+      "nondeterministic": false,
+      "status": 200,
+      "finalUrl": "http://localhost/tl20-git/lib/general/frmWorkArea.php?feature=planAddTC&tproject_id=1&tplan_id=2",
+      "consoleErrors": [
+        "Permissions policy violation: unload is not allowed in this document.",
+        "Permissions policy violation: unload is not allowed in this document."
+      ],
+      "failedRequests": [],
+      "notFound": [],
+      "uncaught": [],
+      "phpError": false,
+      "loginWall": false,
+      "frames": [
+        {
+          "path": "lib/general/frmWorkArea.php",
+          "hOverflow": false,
+          "scrollW": 1000,
+          "clientW": 1000,
+          "scrollH": 800,
+          "clientH": 800,
+          "htmlClass": "tl-ui",
+          "bodyFont": "Source Sans 3",
+          "bodyFontSize": "8.75px",
+          "inlineStyles": 1,
+          "buttons": 0,
+          "legacySkinButtons": 0,
+          "unclassedButtons": 0,
+          "overlaps": []
+        },
+        {
+          "path": "lib/plan/planAddTCNavigator.php",
+          "hOverflow": true,
+          "scrollW": 312,
+          "clientW": 289,
+          "scrollH": 731,
+          "clientH": 150,
+          "htmlClass": "tl-ui  ext-strict",
+          "bodyFont": "Source Sans 3",
+          "bodyFontSize": "14px",
+          "inlineStyles": 61,
+          "buttons": 6,
+          "legacySkinButtons": 0,
+          "unclassedButtons": 3,
+          "overlaps": [
+            {
+              "a": "input.chosen-search-input",
+              "b": "input#cbsetting_refresh_tree_on_action \"on\"",
+              "area": 80
+            },
+            {
+              "a": "input.chosen-search-input",
+              "b": "input.chosen-search-input.default \"Select Some Options\"",
+              "area": 3878
+            },
+            {
+              "a": "input.chosen-search-input",
+              "b": "input#doResetTree.btn.btn-primary \"Reset Filters\"",
+              "area": 1474
+            }
+          ]
+        },
+        {
+          "path": "lib/results/printDocOptions.php",
+          "hOverflow": false,
+          "scrollW": 710,
+          "clientW": 710,
+          "scrollH": 150,
+          "clientH": 150,
+          "htmlClass": "tl-ui  ext-strict",
+          "bodyFont": "Source Sans 3",
+          "bodyFontSize": "14px",
+          "inlineStyles": 36,
+          "buttons": 0,
+          "legacySkinButtons": 0,
+          "unclassedButtons": 0,
+          "overlaps": []
+        }
+      ],
+      "screenshot": "docs/ui-consistency/p04-forced-p3css/1000x800/planAddTC_feat.png",
+      "error": null,
+      "hOverflowFrames": [
+        "lib/plan/planAddTCNavigator.php"
+      ],
+      "overlapCount": 3,
+      "legacySkinButtons": 0,
+      "unclassedButtons": 3,
+      "inlineStyles": 98,
+      "unresolved": false
+    },
+    {
+      "name": "executeTest_feat",
+      "area": "F7",
+      "url": "http://localhost/tl20-git/lib/general/frmWorkArea.php?feature=executeTest&tproject_id=1&tplan_id=2",
+      "viewport": "1000x800",
+      "probe": false,
+      "nondeterministic": false,
+      "status": 200,
+      "finalUrl": "http://localhost/tl20-git/lib/general/frmWorkArea.php?feature=executeTest&tproject_id=1&tplan_id=2",
+      "consoleErrors": [
+        "Permissions policy violation: unload is not allowed in this document."
+      ],
+      "failedRequests": [
+        {
+          "url": "http://localhost/tl20-git/lib/execute/execDashboard.php?tproject_id=1&tproject_id=1&tplan_id=2",
+          "status": "FAILED:net::ERR_ABORTED"
+        }
+      ],
+      "notFound": [],
+      "uncaught": [],
+      "phpError": false,
+      "loginWall": false,
+      "frames": [
+        {
+          "path": "lib/general/frmWorkArea.php",
+          "hOverflow": false,
+          "scrollW": 1000,
+          "clientW": 1000,
+          "scrollH": 800,
+          "clientH": 800,
+          "htmlClass": "tl-ui",
+          "bodyFont": "Source Sans 3",
+          "bodyFontSize": "8.75px",
+          "inlineStyles": 1,
+          "buttons": 0,
+          "legacySkinButtons": 0,
+          "unclassedButtons": 0,
+          "overlaps": []
+        },
+        {
+          "path": "lib/execute/execNavigator.php",
+          "hOverflow": true,
+          "scrollW": 300,
+          "clientW": 289,
+          "scrollH": 951,
+          "clientH": 150,
+          "htmlClass": "tl-ui  ext-strict",
+          "bodyFont": "Source Sans 3",
+          "bodyFontSize": "14px",
+          "inlineStyles": 71,
+          "buttons": 5,
+          "legacySkinButtons": 0,
+          "unclassedButtons": 0,
+          "overlaps": [
+            {
+              "a": "input.chosen-search-input",
+              "b": "input#cbsetting_refresh_tree_on_action \"on\"",
+              "area": 80
+            },
+            {
+              "a": "input.chosen-search-input",
+              "b": "input.chosen-search-input.default \"Select Some Options\"",
+              "area": 3878
+            },
+            {
+              "a": "input.chosen-search-input",
+              "b": "input#filter_assigned_user_include_unassigned \"1\"",
+              "area": 84
+            }
+          ]
+        },
+        {
+          "path": "lib/execute/execDashboard.php",
+          "hOverflow": false,
+          "scrollW": 710,
+          "clientW": 710,
+          "scrollH": 160,
+          "clientH": 150,
+          "htmlClass": "",
+          "bodyFont": "Trebuchet MS",
+          "bodyFontSize": "13px",
+          "inlineStyles": 3,
+          "buttons": 0,
+          "legacySkinButtons": 0,
+          "unclassedButtons": 0,
+          "overlaps": []
+        }
+      ],
+      "screenshot": "docs/ui-consistency/p04-forced-p3css/1000x800/executeTest_feat.png",
+      "error": null,
+      "hOverflowFrames": [
+        "lib/execute/execNavigator.php"
+      ],
+      "overlapCount": 3,
+      "legacySkinButtons": 0,
+      "unclassedButtons": 0,
+      "inlineStyles": 75,
+      "unresolved": false
+    },
+    {
+      "name": "buildEdit_create",
+      "area": "F1",
+      "url": "http://localhost/tl20-git/lib/plan/buildEdit.php?do_action=create&tproject_id=1&tplan_id=2",
+      "viewport": "1000x800",
+      "probe": true,
+      "nondeterministic": false,
+      "status": 200,
+      "finalUrl": "http://localhost/tl20-git/lib/plan/buildEdit.php?do_action=create&tproject_id=1&tplan_id=2",
+      "consoleErrors": [
+        "Permissions policy violation: unload is not allowed in this document."
+      ],
+      "failedRequests": [],
+      "notFound": [],
+      "uncaught": [],
+      "phpError": false,
+      "loginWall": false,
+      "frames": [
+        {
+          "path": "lib/plan/buildEdit.php",
+          "hOverflow": true,
+          "scrollW": 1016,
+          "clientW": 1000,
+          "scrollH": 800,
+          "clientH": 800,
+          "htmlClass": "tl-ui  ext-strict",
+          "bodyFont": "Source Sans 3",
+          "bodyFontSize": "14px",
+          "inlineStyles": 54,
+          "buttons": 2,
+          "legacySkinButtons": 0,
+          "unclassedButtons": 0,
+          "overlaps": []
+        }
+      ],
+      "screenshot": "docs/ui-consistency/p04-forced-p3css/1000x800/buildEdit_create.png",
+      "error": null,
+      "hOverflowFrames": [
+        "lib/plan/buildEdit.php"
+      ],
+      "overlapCount": 0,
+      "legacySkinButtons": 0,
+      "unclassedButtons": 0,
+      "inlineStyles": 54,
+      "unresolved": false
+    }
+  ]
+}

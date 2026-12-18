@@ -22,6 +22,9 @@
   --tl-h2-size: 1.0625rem;  /* section title, weight 600 */
   --tl-h3-size: .9375rem;   /* suite / block title, weight 600 */
   --tl-fw-heading: 600;
+  --tl-fw-label: 500;       /* form labels */
+  --tl-lh-base: 1.5;
+  --tl-font-mono: var(--bs-font-monospace);
 
   /* shape */
   --tl-radius: .25rem;      /* controls */
@@ -214,4 +217,79 @@ html.tl-ui .chosen-container-active .chosen-choices,
 html.tl-ui .chosen-container-active.chosen-with-drop .chosen-single {
   border-color: #86b7fe;
   box-shadow: 0 0 0 .2rem rgba(var(--bs-primary-rgb), .25);
+}
+
+/* ==========================================================================
+   PHASE 4 - typography (opt-in only)
+   One font stack and the sizes of the tokens; headings, links, small, code, pre, labels.
+   Nothing in html.tl-ui refers to Trebuchet MS or Arial any more.
+   Third-party widgets keep their own type (.x-*, .mce-*, .cke*, .dataTables_*, .wb-*,
+   .chosen-*, .ui-*): headings and links inside them are not matched below because
+   those widgets do not use plain h1-h6 / unclassed links for their chrome.
+   ========================================================================== */
+
+html.tl-ui body {
+  line-height: var(--tl-lh-base);
+  color: var(--bs-body-color);
+}
+
+/* headings: page title, section, block, minor */
+html.tl-ui :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--tl-font);
+  font-weight: var(--tl-fw-heading);
+  line-height: 1.25;
+  color: var(--bs-body-color);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  text-align: left;
+}
+html.tl-ui h1,
+html.tl-ui h1.title {
+  font-size: var(--tl-h1-size);
+  margin: 0 0 .6rem;
+  padding: 0 0 .35rem;
+  border-bottom: 2px solid var(--bs-primary);
+}
+html.tl-ui h2 {
+  font-size: var(--tl-h2-size);
+  margin: 0 0 var(--tl-space-2);
+}
+html.tl-ui h3,
+html.tl-ui h3.testlink {
+  font-size: var(--tl-h3-size);
+  margin: 0 0 var(--tl-space-2);
+}
+html.tl-ui :is(h4, h5, h6) {
+  font-size: var(--tl-fs-base);
+  margin: 0 0 var(--tl-space-1);
+}
+
+/* links in running text and lists (classed links: buttons, nav, tabs are left alone) */
+html.tl-ui a:not([class]) {
+  color: var(--bs-link-color);
+}
+html.tl-ui a:not([class]):hover {
+  color: var(--bs-link-hover-color);
+}
+
+/* small text, code, preformatted text */
+html.tl-ui small,
+html.tl-ui .small {
+  font-size: var(--tl-fs-sm);
+}
+html.tl-ui :is(code, kbd, samp, pre) {
+  font-family: var(--tl-font-mono);
+}
+html.tl-ui code {
+  font-size: .875em;
+}
+html.tl-ui pre {
+  font-size: var(--tl-fs-sm);
+  line-height: 1.4;
+}
+
+/* form labels: one weight (checkbox / radio texts stay regular) */
+html.tl-ui label:not(.form-check-label):not(.btn):not(.btn-check) {
+  font-weight: var(--tl-fw-label);
 }

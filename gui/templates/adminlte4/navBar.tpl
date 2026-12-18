@@ -38,16 +38,27 @@ parent.tl4Shell.toggleSidebar().
   <link rel="stylesheet" href="{$adminlteHomeURL}css/adminlte.min.css">
   <link rel="stylesheet" href="{$fontawesomeHomeURL}/css/all.min.css">
   <style>
-    html, body { margin: 0; padding: 0; height: 100%; }
+    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
     body { background: #343a40; }
-    .app-header.navbar { min-height: 50px; box-shadow: none; }
-    .app-header.navbar .container-fluid { padding: 0 0.5rem; min-height: 50px; }
+    /* The titlebar iframe is exactly 50px tall (frame.css .shell-header; keep in sync).
+       Fix the navbar to that height and drop the Bootstrap padding (16px) and the
+       AdminLTE border (1px): together with a 50px inner row they made the
+       document 67px tall and the iframe scrolled. */
+    .app-header.navbar { height: 50px; min-height: 0; padding: 0; border-bottom: 0; box-shadow: none; }
+    .app-header.navbar .container-fluid { height: 100%; min-height: 0; padding: 0 0.5rem 10px; flex-wrap: nowrap; }
     .app-header .brand-text { font-size: 1.15rem; }
-    .app-header .form-select { min-width: 150px; max-width: 220px; }
+    /* The switcher forms were inline (text-baseline aligned), which pushed the
+       selects below the bar's centre line. Make them flex rows, centred. */
+    .app-header .navbar-nav > .nav-item { display: flex; align-items: center; }
+    .app-header .nav-item form { display: flex; align-items: center; margin: 0; }
+    .app-header .form-select { min-width: 150px; max-width: 220px; vertical-align: middle; }
     .app-header .nav-link { padding: 0.35rem 0.55rem; }
     .app-header .switcher-label {
-      color: rgba(255,255,255,0.65); font-size: 0.78rem; white-space: nowrap;
+      /* the bar uses bg-body (white); this theme-aware colour stays readable on it */
+      color: var(--bs-secondary-color); font-size: 0.78rem; white-space: nowrap;
     }
+    /* same problem for the user name link (was text-white on the white bar) */
+    .app-header .nav-link.text-white { color: var(--bs-secondary-color) !important; }
   </style>
 </head>
 

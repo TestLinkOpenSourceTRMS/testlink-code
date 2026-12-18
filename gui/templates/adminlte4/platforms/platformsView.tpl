@@ -12,6 +12,10 @@ Purpose: smarty template - View all platforms
 
 {include file="inc_head.tpl" jsValidate="yes" openHead="yes"}
 {include file="inc_del_onclick.tpl"}
+{$tlAjax = (!isset($smarty.const.TL_AJAX_TOGGLES) || $smarty.const.TL_AJAX_TOGGLES)}
+{if $tlAjax}
+  {include file="inc_tl_toggle.tpl"}
+{/if}
 {include file="bootstrap.inc.tpl"}
 
 
@@ -103,33 +107,54 @@ var del_action=fRoot+'{$managerURL}'+'&doAction=do_delete&id=';
     	  <td data-qa-column="notes">{if $gui->editorType == 'none'}{$oplat.notes|nl2br}{else}{$oplat.notes|strip_tags|strip|truncate:#PLATFORM_NOTES_TRUNCATE_LEN#}{/if}</td>
         <td class="clickable_icon" data-qa-column="enable_on_design"
             data-qa-enable_on_design="{$oplat.enable_on_design}">
-            {if $oplat.enable_on_design==1} 
+            {if $tlAjax}
+                {if $oplat.enable_on_design==1}{$tglV=1}{else}{$tglV=0}{/if}
+                <i class="fas {if $tglV}fa-toggle-on{else}fa-toggle-off{/if}" title="{if $tglV}{$labels.active_click_to_change}{else}{$labels.active_click_to_change}{/if}"
+                   data-tl-toggle data-entity="platform" data-attr="design" data-id="{$oplat.id}" data-value="{$tglV}" data-sync-cell-attr="data-qa-enable_on_design"
+                   data-title-on="{$labels.active_click_to_change|escape}" data-title-off="{$labels.active_click_to_change|escape}"></i>
+{else}
+{if $oplat.enable_on_design==1} 
               <i class="fas fa-toggle-on" title="{$labels.active_click_to_change}"
                  onclick="doAction.value='disableDesign';platform_id.value={$oplat.id};$('#platformsView').submit();"></i>                            
             {else}
               <i class="fas fa-toggle-off" title="{$labels.active_click_to_change}"
                  onclick="doAction.value='enableDesign';platform_id.value={$oplat.id};$('#platformsView').submit();"></i>                            
             {/if}
+{/if}
         </td>
         <td class="clickable_icon" data-qa-column="enable_on_execution" data-qa-enable_on_execution="{$oplat.enable_on_execution}">
-            {if $oplat.enable_on_execution==1} 
+            {if $tlAjax}
+                {if $oplat.enable_on_execution==1}{$tglV=1}{else}{$tglV=0}{/if}
+                <i class="fas {if $tglV}fa-toggle-on{else}fa-toggle-off{/if}" title="{if $tglV}{$labels.active_click_to_change}{else}{$labels.active_click_to_change}{/if}"
+                   data-tl-toggle data-entity="platform" data-attr="exec" data-id="{$oplat.id}" data-value="{$tglV}" data-sync-cell-attr="data-qa-enable_on_execution"
+                   data-title-on="{$labels.active_click_to_change|escape}" data-title-off="{$labels.active_click_to_change|escape}"></i>
+{else}
+{if $oplat.enable_on_execution==1} 
               <i class="fas fa-toggle-on" title="{$labels.active_click_to_change}"
                  onclick="doAction.value='disableExec';platform_id.value={$oplat.id};$('#platformsView').submit();"></i>                            
             {else}
               <i class="fas fa-toggle-off" title="{$labels.active_click_to_change}"
                  onclick="doAction.value='enableExec';platform_id.value={$oplat.id};$('#platformsView').submit();"></i>                            
             {/if}
+{/if}
         </td>
 
 
         <td class="clickable_icon">
-            {if $oplat.is_open==1} 
+            {if $tlAjax}
+                {if $oplat.is_open==1}{$tglV=1}{else}{$tglV=0}{/if}
+                <i class="fas {if $tglV}fa-toggle-on{else}fa-toggle-off{/if}" title="{if $tglV}{$labels.active_click_to_change}{else}{$labels.inactive_click_to_change}{/if}"
+                   data-tl-toggle data-entity="platform" data-attr="open" data-id="{$oplat.id}" data-value="{$tglV}"
+                   data-title-on="{$labels.active_click_to_change|escape}" data-title-off="{$labels.inactive_click_to_change|escape}"></i>
+{else}
+{if $oplat.is_open==1} 
               <i class="fas fa-toggle-on" title="{$labels.active_click_to_change}"
                  onclick="doAction.value='closeForExec';platform_id.value={$oplat.id};$('#platformsView').submit();"></i>                            
             {else}
               <i class="fas fa-toggle-off" title="{$labels.inactive_click_to_change}"   
                  onclick="doAction.value='openForExec';platform_id.value={$oplat.id};$('#platformsView').submit();"></i>       
             {/if}
+{/if}
         </td>
 
     	  {if $gui->canManage != ""}

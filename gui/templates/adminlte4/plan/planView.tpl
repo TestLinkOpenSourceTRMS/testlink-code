@@ -26,6 +26,10 @@ some smarty and javascript variables are created on the inc_*.tpl files.
 
 {include file="inc_head.tpl" openHead="yes" enableTableSorting="yes"}
 {include file="inc_del_onclick.tpl"}
+{$tlAjax = (!isset($smarty.const.TL_AJAX_TOGGLES) || $smarty.const.TL_AJAX_TOGGLES)}
+{if $tlAjax}
+  {include file="inc_tl_toggle.tpl"}
+{/if}
 {include file="inc_jsCheckboxes.tpl"}
 
 <script type="text/javascript">
@@ -55,6 +59,33 @@ var del_action=fRoot+'{$gui->actions->deleteAction}';
     return true;
   }
 </script>
+{if $tlAjax}
+{literal}
+<script type="text/javascript">
+  /* bulk activate / inactivate: one AJAX call for all the checked test plans (no submit) */
+  function tlBulkToggle(btn, value) {
+    if (!validateActiveInactiveBulk()) {
+      return false;
+    }
+    var ids = [];
+    var boxes = document.getElementById('testPlanView').querySelectorAll('input[type=checkbox][name^="tplan2use"]');
+    for (var i = 0; i < boxes.length; i++) {
+      if (boxes[i].checked) {
+        ids.push(boxes[i].value);
+      }
+    }
+    var opts = new Object();
+    opts.entity = 'testplan';
+    opts.attr = 'active';
+    opts.value = value;
+    opts.ids = ids;
+    opts.from = btn;
+    TLToggle.bulk(opts);
+    return false;
+  }
+</script>
+{/literal}
+{/if}
 {* ------------------------------------------------------------------------------------------------ *}
 
 
@@ -85,9 +116,9 @@ var del_action=fRoot+'{$gui->actions->deleteAction}';
               count($gui->tplans) > $tlCfg->gui->planView->itemQtyForTopButton}
                 <div class="page-content">
                   <input class="{#BUTTON_CLASS#}" type="submit" name="create_testplan_top" onClick="do_action.value='create'" value="{$labels.btn_testplan_create}" />
-                  <input class="{#BUTTON_CLASS#}" type="submit" name="set_active_top" onClick="do_action.value='setActiveBulk'; return validateActiveInactiveBulk();" 
+                  <input class="{#BUTTON_CLASS#}" type="submit" name="set_active_top" onClick="{if $tlAjax}return tlBulkToggle(this,1);{else}do_action.value='setActiveBulk'; return validateActiveInactiveBulk();{/if}" 
                         value="{$labels.activate_testplans}" />
-                  <input class="{#BUTTON_CLASS#}" type="submit" name="set_inactive_top" onClick="do_action.value='setInactiveBulk'; return validateActiveInactiveBulk();" 
+                  <input class="{#BUTTON_CLASS#}" type="submit" name="set_inactive_top" onClick="{if $tlAjax}return tlBulkToggle(this,0);{else}do_action.value='setInactiveBulk'; return validateActiveInactiveBulk();{/if}" 
                         value="{$labels.inactivate_testplans}" />
                 </div>
           {/if}
@@ -137,13 +168,20 @@ var del_action=fRoot+'{$gui->actions->deleteAction}';
                     </td>
                   {/if} 
                   <td class="clickable_icon">
-                    {if $testplan.active}
+                    {if $tlAjax}
+                      {if $testplan.active}{$tglV=1}{else}{$tglV=0}{/if}
+                      <i class="fas {if $tglV}fa-toggle-on{else}fa-toggle-off{/if}" title="{if $tglV}{$labels.active_click_to_change}{else}{$labels.inactive_click_to_change}{/if}"
+                         data-tl-toggle data-entity="testplan" data-attr="active" data-id="{$testplan.id}" data-value="{$tglV}"
+                         data-title-on="{$labels.active_click_to_change|escape}" data-title-off="{$labels.inactive_click_to_change|escape}"></i>
+{else}
+{if $testplan.active}
                       <i class="fas fa-toggle-on" title="{$labels.active_click_to_change}"
                         onclick="itemID.value={$testplan.id};do_action.value='setInactive';$('#testPlanView').submit();"></i>       
                     {else}
                       <i class="fas fa-toggle-off" title="{$labels.inactive_click_to_change}"   
                         onclick="do_action.value='setActive';itemID.value={$testplan.id};$('#testPlanView').submit();"></i>       
                     {/if}
+{/if}
                   </td>
                   <td class="clickable_icon">
                     {if $testplan.is_public}
@@ -187,9 +225,9 @@ var del_action=fRoot+'{$gui->actions->deleteAction}';
           {if $gui->createEnabled}
                 <div class="page-content">
                   <input class="{#BUTTON_CLASS#}" type="submit" name="create_testplan_bottom" onClick="do_action.value='create'" value="{$labels.btn_testplan_create}" />
-                  <input class="{#BUTTON_CLASS#}" type="submit" name="set_active_bottom" onClick="do_action.value='setActiveBulk'; return validateActiveInactiveBulk();" 
+                  <input class="{#BUTTON_CLASS#}" type="submit" name="set_active_bottom" onClick="{if $tlAjax}return tlBulkToggle(this,1);{else}do_action.value='setActiveBulk'; return validateActiveInactiveBulk();{/if}" 
                         value="{$labels.activate_testplans}" />
-                  <input class="{#BUTTON_CLASS#}" type="submit" name="set_inactive_bottom" onClick="do_action.value='setInactiveBulk'; return validateActiveInactiveBulk();" 
+                  <input class="{#BUTTON_CLASS#}" type="submit" name="set_inactive_bottom" onClick="{if $tlAjax}return tlBulkToggle(this,0);{else}do_action.value='setInactiveBulk'; return validateActiveInactiveBulk();{/if}" 
                         value="{$labels.inactivate_testplans}" />
                 </div>
           {/if}

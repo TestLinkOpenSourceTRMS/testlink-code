@@ -36,6 +36,10 @@ CRITICAL
 
 {include file="inc_head.tpl" openHead="yes" enableTableSorting="yes"}
 {include file="inc_del_onclick.tpl"}
+{$tlAjax = (!isset($smarty.const.TL_AJAX_TOGGLES) || $smarty.const.TL_AJAX_TOGGLES)}
+{if $tlAjax}
+  {include file="inc_tl_toggle.tpl" navbarUpdateMain=1}
+{/if}
 
 <script type="text/javascript">
 /* All this stuff is needed for logic contained in inc_del_onclick.tpl */
@@ -124,22 +128,36 @@ var del_action=fRoot+'{$deleteAction}';
                 {$testproject.ctstatusImg} &nbsp; {$testproject.ctname|escape} 
               </td>
               <td class="clickable_icon">
-                {if $testproject.opt->requirementsEnabled}
+                {if $tlAjax}
+                {if $testproject.opt->requirementsEnabled}{$tglV=1}{else}{$tglV=0}{/if}
+                <i class="fas {if $tglV}fa-toggle-on{else}fa-toggle-off{/if}" title="{if $tglV}{$labels.active_click_to_change}{else}{$labels.inactive_click_to_change}{/if}"
+                   data-tl-toggle data-entity="testproject" data-attr="requirements" data-id="{$testproject.id}" data-value="{$tglV}"
+                   data-title-on="{$labels.active_click_to_change|escape}" data-title-off="{$labels.inactive_click_to_change|escape}"></i>
+{else}
+{if $testproject.opt->requirementsEnabled}
                   <i class="fas fa-toggle-on" title="{$labels.active_click_to_change}"
                      onclick = "doAction.value='disableRequirements';itemID.value={$testproject.id};$('#testProjectView').submit();"></i>       
                 {else}
                   <i class="fas fa-toggle-off" title="{$labels.inactive_click_to_change}"   
                      onclick = "doAction.value='enableRequirements';itemID.value={$testproject.id};$('#testProjectView').submit();"></i>       
                 {/if}
+{/if}
               </td>
               <td class="clickable_icon">
-                {if $testproject.active}
+                {if $tlAjax}
+                {if $testproject.active}{$tglV=1}{else}{$tglV=0}{/if}
+                <i class="fas {if $tglV}fa-toggle-on{else}fa-toggle-off{/if}" title="{if $tglV}{$labels.active_click_to_change}{else}{$labels.inactive_click_to_change}{/if}"
+                   data-tl-toggle data-entity="testproject" data-attr="active" data-id="{$testproject.id}" data-value="{$tglV}"
+                   data-title-on="{$labels.active_click_to_change|escape}" data-title-off="{$labels.inactive_click_to_change|escape}"></i>
+{else}
+{if $testproject.active}
                   <i class="fas fa-toggle-on" title="{$labels.active_click_to_change}"
                      onclick="doAction.value='setInactive';itemID.value={$testproject.id};$('#testProjectView').submit();"></i>       
                 {else}
                   <i class="fas fa-toggle-off" title="{$labels.inactive_click_to_change}"   
                      onclick="doAction.value='setActive';itemID.value={$testproject.id};$('#testProjectView').submit();"></i>       
                 {/if}
+{/if}
               </td>
               <td class="clickable_icon">
                 {if $testproject.is_public}

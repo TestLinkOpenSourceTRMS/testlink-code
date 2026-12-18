@@ -30,6 +30,10 @@ Purpose: smarty template - Show existing builds
 
 {include file="inc_head.tpl" openHead="yes" jsValidate="yes"}
 {include file="inc_del_onclick.tpl"}
+{$tlAjax = (!isset($smarty.const.TL_AJAX_TOGGLES) || $smarty.const.TL_AJAX_TOGGLES)}
+{if $tlAjax}
+  {include file="inc_tl_toggle.tpl"}
+{/if}
 
 <script type="text/javascript">
 /* All this stuff is needed for logic contained in inc_del_onclick.tpl */
@@ -106,23 +110,37 @@ var del_action=fRoot+'{$deleteAction}';
   				<td>{if $build.release_date != ''}{localize_date d=$build.release_date}{/if}</td>
 
           <td class="clickable_icon">
-            {if $build.active==1} 
+            {if $tlAjax}
+                {if $build.active==1}{$tglV=1}{else}{$tglV=0}{/if}
+                <i class="fas {if $tglV}fa-toggle-on{else}fa-toggle-off{/if}" title="{if $tglV}{$labels.active_click_to_change}{else}{$labels.inactive_click_to_change}{/if}"
+                   data-tl-toggle data-entity="build" data-attr="active" data-id="{$build.id}" data-value="{$tglV}"
+                   data-title-on="{$labels.active_click_to_change|escape}" data-title-off="{$labels.inactive_click_to_change|escape}"></i>
+{else}
+{if $build.active==1} 
                 <i class="fas fa-toggle-on" title="{$labels.active_click_to_change}"
                      onclick="do_action.value='setInactive';build_id.value={$build.id};;$('#buildView').submit();"></i>       
               {else}
                 <i class="fas fa-toggle-off" title="{$labels.inactive_click_to_change}"   
                      onclick="do_action.value='setActive';build_id.value={$build.id};$('#buildView').submit();"></i>       
               {/if}
+{/if}
           </td>
 
           <td class="clickable_icon">
-            {if $build.is_open==1} 
+            {if $tlAjax}
+                {if $build.is_open==1}{$tglV=1}{else}{$tglV=0}{/if}
+                <i class="fas {if $tglV}fa-lock-open{else}fa-lock{/if}" title="{if $tglV}{$labels.click_to_set_closed}{else}{$labels.click_to_set_open}{/if}"
+                   data-tl-toggle data-entity="build" data-attr="open" data-id="{$build.id}" data-value="{$tglV}" data-icon-on="fa-lock-open" data-icon-off="fa-lock"
+                   data-title-on="{$labels.click_to_set_closed|escape}" data-title-off="{$labels.click_to_set_open|escape}"></i>
+{else}
+{if $build.is_open==1} 
                 <i class="fas fa-lock-open" title="{$labels.click_to_set_closed}"
                      onclick="do_action.value='close';build_id.value={$build.id};;$('#buildView').submit();"></i>       
             {else}
                 <i class="fas fa-lock" title="{$labels.click_to_set_open}"
                      onclick="do_action.value='open';build_id.value={$build.id};;$('#buildView').submit();"></i>       
             {/if}
+{/if}
           </td>
 
   				<td class="clickable_icon">

@@ -2186,6 +2186,23 @@ if( !defined('TL_DATATABLES_DIR') )
     better use $_SESSION['basehref'] in the scripts. */
 define('TL_BASE_HREF', get_home_url(array('force_https' => $tlCfg->force_https)));
 
+/**
+ * AJAX activate / deactivate toggles (template adminlte4).
+ * The icons of test projects, test plans, builds and platforms change the state
+ * with a background request (lib/ajax/setItemState.php), no form submit.
+ * Overwrite in custom_config.inc.php.
+ *
+ * show_toast         true : short message after a successful change
+ *                    false: the icon changes silently
+ * toast_timeout_ms   how long the message stays on screen
+ *
+ * To go back to the old behaviour (form submit) put in custom_config.inc.php:
+ * define('TL_AJAX_TOGGLES', false);
+ */
+$tlCfg->gui->ajax_toggles = new stdClass();
+$tlCfg->gui->ajax_toggles->show_toast = TRUE;
+$tlCfg->gui->ajax_toggles->toast_timeout_ms = 2500;
+
 clearstatcache();
 if ( file_exists( TL_ABS_PATH . 'custom_config.inc.php' ) )
 {

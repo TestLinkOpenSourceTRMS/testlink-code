@@ -4194,4 +4194,29 @@ $TLS_testproject_prefix_hint = '16 characters are allowed, but we advice to use 
 $TLS_show_calendar = "Show calendar";
 
 $TLS_no_users_selected = "No users selected - nothing done"; 
+// ----- AJAX activate / deactivate toggles (adminlte4), see lib/ajax/setItemState.php
+$TLS_ajax_tgl_tproject_active_1 = "Test project '%s' activated.";
+$TLS_ajax_tgl_tproject_active_0 = "Test project '%s' deactivated.";
+$TLS_ajax_tgl_tproject_requirements_1 = "Requirements enabled for test project '%s'.";
+$TLS_ajax_tgl_tproject_requirements_0 = "Requirements disabled for test project '%s'.";
+$TLS_ajax_tgl_tplan_active_1 = "Test plan '%s' activated.";
+$TLS_ajax_tgl_tplan_active_0 = "Test plan '%s' deactivated.";
+$TLS_ajax_tgl_build_active_1 = "Build '%s' activated.";
+$TLS_ajax_tgl_build_active_0 = "Build '%s' deactivated.";
+$TLS_ajax_tgl_build_open_1 = "Build '%s' opened.";
+$TLS_ajax_tgl_build_open_0 = "Build '%s' closed.";
+$TLS_ajax_tgl_platform_design_1 = "Platform '%s' enabled on design.";
+$TLS_ajax_tgl_platform_design_0 = "Platform '%s' disabled on design.";
+$TLS_ajax_tgl_platform_exec_1 = "Platform '%s' enabled on execution.";
+$TLS_ajax_tgl_platform_exec_0 = "Platform '%s' disabled on execution.";
+$TLS_ajax_tgl_platform_open_1 = "Platform '%s' opened for execution.";
+$TLS_ajax_tgl_platform_open_0 = "Platform '%s' closed for execution.";
+$TLS_ajax_tgl_err_rights = "You do not have the right to do this. Nothing was changed.";
+$TLS_ajax_tgl_err_session = "Your session has expired. Please log in again.";
+$TLS_ajax_tgl_err_csrf = "This page is out of date. It will be reloaded. Nothing was changed.";
+$TLS_ajax_tgl_err_invalid = "Invalid request. Nothing was changed.";
+$TLS_ajax_tgl_err_notfound = "The item does not exist any more. Nothing was changed.";
+$TLS_ajax_tgl_err_error = "The operation failed. Nothing was changed.";
+$TLS_ajax_tgl_err_net = "The server cannot be reached. Nothing was changed.";
+
 // ----- END -----------------------------------------------------------------------

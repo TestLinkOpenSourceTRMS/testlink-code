@@ -16,6 +16,7 @@ Event Viewer
 
 {include file="inc_head.tpl" openHead="yes" jsValidate="yes"}
 {include file="inc_ext_js.tpl" bResetEXTCss=1}
+{include file="inc_tl_dialogs.tpl"}
 
 {foreach from=$gui->tableSet key=idx item=matrix name="initializer"}
   {$tableID=$matrix->tableID}
@@ -35,7 +36,7 @@ var progressBar = null;
 
 function showEventDetails(id)
 {
-	progressBar = Ext.Msg.wait(strPleaseWait);
+	progressBar = TLDialog.wait(strPleaseWait);
 	Ext.Ajax.request(
 				{
 					url : 'lib/events/eventinfo.php' ,

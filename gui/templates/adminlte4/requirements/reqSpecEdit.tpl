@@ -60,7 +60,7 @@ function validateForm(f)
 	// ---------------------------------------------------------
     if(f.prompt4log.value == 1)
 	{
-  		Ext.Msg.prompt(	log_box_title, log_box_text, 
+  		TLDialog.prompt(	log_box_title, log_box_text, 
   						function(btn, text)
   						{
     						if (btn == 'ok')
@@ -79,7 +79,7 @@ function validateForm(f)
 	} // if(f.prompt4log.value == 1)
     else if(f.prompt4revision.value == 1)
 	{
-  		Ext.Msg.prompt(	confirm_title, confirm_text, 
+  		TLDialog.prompt(	confirm_title, confirm_text, 
   						function(btn, text)
   						{
     						if (btn == 'ok')

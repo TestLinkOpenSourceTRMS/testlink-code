@@ -264,7 +264,7 @@ Ext.ux.TableToolbar = Ext.extend(Ext.Toolbar, {
  * @see BUGID 1192, 1598, 2482, 2675, 2978
  */
 Ext.ux.requireSessionAndSubmit = function(form) {
-	var username_label, password_label, login_label;
+	var username_label, password_label, login_label, bad_login_label;
 	Ext.Ajax.request({
 		url: 'login.php?action=ajaxcheck',
 		method: 'GET',
@@ -276,6 +276,7 @@ Ext.ux.requireSessionAndSubmit = function(form) {
 			password_label = obj['password_label'];
 			timeout_info = obj['timeout_info'];
 			login_label = obj['login_label'];
+			bad_login_label = obj['bad_user_passwd'];
 			if (obj["validSession"] == true) {
 				form.submit();
 			} else {
@@ -287,7 +288,51 @@ Ext.ux.requireSessionAndSubmit = function(form) {
 		}
 	});
 
+	/**
+	 * adminlte4: native Bootstrap modal (TLDialog.loginModal). The server reason is
+	 * shown inside the dialog, there is no second message box.
+	 * Falls back to the original Ext window when TLDialog is not loaded (other
+	 * templates) or when the flag TL_NATIVE_DIALOGS is false.
+	 */
 	function showLoginForm() {
+		if (window.TLDialog && window.TLDialog.loginModal && window.TL_NATIVE_DIALOGS !== false) {
+			TLDialog.loginModal({
+				title: timeout_info,
+				titleHtml: true, // timeout_info comes from the language file and contains <br>, as in the Ext window
+				userLabel: username_label,
+				passLabel: password_label,
+				okLabel: login_label,
+				errorFallback: bad_login_label,
+				doLogin: function(user, pwd, done) {
+					Ext.Ajax.request({
+						url: 'login.php?action=ajaxlogin',
+						method: 'POST',
+						params: { tl_login: user, tl_password: pwd },
+						success: function(response) {
+							var res;
+							try {
+								res = Ext.util.JSON.decode(response.responseText);
+							} catch (e) {
+								res = { success: false };
+							}
+							done(res);
+						},
+						failure: function() {
+							done({ success: false });
+						}
+					});
+				},
+				// login ok: submit the original form
+				onSuccess: function() { form.submit(); },
+				fallback: showExtLoginForm
+			});
+			return;
+		}
+		showExtLoginForm();
+	}
+
+	// Original Ext window (kept as fallback)
+	function showExtLoginForm() {
 		var loginForm = new Ext.form.FormPanel({
 			url: 'login.php?action=ajaxlogin',
 			defaultType: 'textfield',

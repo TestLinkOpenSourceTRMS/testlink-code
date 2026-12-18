@@ -2,6 +2,7 @@
 TestLink Open Source Project - http://testlink.sourceforge.net/
 @filesource reqSpecViewJS.inc.tpl
 *}
+{include file="inc_tl_dialogs.tpl"}
 <script type="text/javascript">
 /* All this stuff is needed for logic contained in inc_del_onclick.tpl */
 var del_action=fRoot+'{$req_module}reqSpecEdit.php?doAction=doDelete&req_spec_id=';
@@ -56,7 +57,7 @@ function ask4log(fid,tid)
 {
   var target = document.getElementById(tid);
   var my_form = document.getElementById(fid);
-  Ext.Msg.prompt(log_box_title, log_box_text, function(btn, text){
+  TLDialog.prompt(log_box_title, log_box_text, function(btn, text){
         if (btn == 'ok')
         {
             target.value=text;

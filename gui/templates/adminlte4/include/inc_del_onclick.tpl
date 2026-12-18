@@ -8,6 +8,13 @@ Testlink Open Source Project - http://testlink.sourceforge.net/
 {lang_get s='Yes' var="yes_b"}
 {lang_get s='No' var="no_b"}
 {$body_onload = "onload=\"init_yes_no_buttons('$yes_b','$no_b');\""}
+{include file="inc_tl_dialogs.tpl"}
+<script type="text/javascript">
+{if isset($smarty.const.TL_NATIVE_DIALOGS) && !$smarty.const.TL_NATIVE_DIALOGS}
+window.TL_NATIVE_DIALOGS = false;
+{/if}
+TLDialog.setLabels({ldelim}yes:'{$yes_b|escape:"javascript"}', no:'{$no_b|escape:"javascript"}', ok:'{$ok_b|escape:"javascript"}', cancel:'{$cancel_b|escape:"javascript"}', close:'{$close_b|escape:"javascript"}'{rdelim});
+</script>
 <script type="text/javascript">
 /*
   function: delete_confirmation
@@ -33,7 +40,7 @@ function delete_confirmation(o_id,o_name,title,msg,pFunction) {
   if (!pFunction) {
 		pFunction = defaultAction;
   }
-  Ext.Msg.confirm(safe_title, my_msg,
+  TLDialog.confirm(safe_title, my_msg,
 			            function(btn, text)
 			            { 
 					         pFunction(btn,text,o_id);
@@ -49,6 +56,8 @@ function delete_confirmation(o_id,o_name,title,msg,pFunction) {
 
 */
 function init_yes_no_buttons(yes_btn,no_btn) {
+  // keep Ext labels too: Ext boxes are still used elsewhere and by the TL_NATIVE_DIALOGS=false fallback
+  TLDialog.setLabels({ldelim}yes: yes_btn, no: no_btn{rdelim});
   Ext.MessageBox.buttonText.yes=yes_btn;
   Ext.MessageBox.buttonText.no=no_btn;
 }
@@ -82,14 +91,14 @@ function defaultAction(btn, text, o_id) {
 
 */
 function alert_message(title,msg) {
-  Ext.MessageBox.alert(escapeHTML(title), escapeHTML(msg));
+  TLDialog.alert(escapeHTML(title), escapeHTML(msg));
 }
 
 /**
  * Displays an alert message. title and message must be escaped.
  */
 function alert_message_html(title,msg){
-  Ext.MessageBox.alert(title, msg);
+  TLDialog.alert(title, msg);
 }
 
 

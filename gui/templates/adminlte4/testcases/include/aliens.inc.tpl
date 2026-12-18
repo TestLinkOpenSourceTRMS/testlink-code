@@ -18,6 +18,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
   {lang_get s='remove_alien_msgbox_msg'   var='remove_alien_msgbox_msg'}
   {lang_get s='remove_alien_msgbox_title' var='remove_alien_msgbox_title'}
 
+{include file="inc_tl_dialogs.tpl"}
   <script type="text/javascript">
     var alert_box_title = "{$alien_labels.warning|escape:'javascript'}";
     var remove_alien_msgbox_msg = '{$remove_alien_msgbox_msg|escape:'javascript'}';
@@ -33,7 +34,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
     {
       var my_msg = msg.replace('%i',alien);
       var safe_title = escapeHTML(title);
-      Ext.Msg.confirm(safe_title, my_msg,
+      TLDialog.confirm(safe_title, my_msg,
                       function(btn, text) { 
                         pFunction(btn,text,item_id, tcalien_link_id);
                       });

@@ -14,6 +14,7 @@ Purpose: smarty template - assign platforms to testplans
 
 {include file="inc_head.tpl" openHead='yes'}
 {include file="inc_ext_js.tpl"}
+{include file="inc_tl_dialogs.tpl"}
 <script language="JavaScript" src="gui/javascript/OptionTransfer.js" type="text/javascript"></script>
 <script language="JavaScript" src="gui/javascript/expandAndCollapseFunctions.js" type="text/javascript"></script>
 
@@ -68,7 +69,7 @@ Purpose: smarty template - assign platforms to testplans
 
       // Don't allow removal of platforms with linked TCs.
       if (num_with_linked_to_move > 0) {
-        Ext.Msg.alert("{/literal}{$labels.platform_unlink_warning_title}{literal}",
+        TLDialog.alert("{/literal}{$labels.platform_unlink_warning_title}{literal}",
                         "{/literal}{$labels.platform_unlink_warning_message}{literal}");
       }
       else {

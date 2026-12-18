@@ -14,6 +14,7 @@ Purpose: smarty template - Manage plugins
 {include file="inc_head.tpl" openHead="yes" jsValidate="yes" enableTableSorting="yes"}
 {include file="bootstrap.inc.tpl"}
 {include file="inc_ext_js.tpl"}
+{include file="inc_tl_dialogs.tpl"}
 
 {lang_get s='confirm_install_header' var="install_header"}
 {lang_get s='confirm_install_text' var="install_text"}
@@ -81,7 +82,7 @@ Purpose: smarty template - Manage plugins
 <script type="text/javascript">
   function uninstallPlugin(id)
   {
-    Ext.Msg.confirm("{$uninstall_header}", "{$uninstall_text}",
+    TLDialog.confirm("{$uninstall_header}", "{$uninstall_text}",
             function(btn, text)
             {
               if( btn == 'yes' )
@@ -96,7 +97,7 @@ Purpose: smarty template - Manage plugins
   }
   function installPlugin(name)
   {
-    Ext.Msg.confirm("{$install_header}", "{$install_text}",
+    TLDialog.confirm("{$install_header}", "{$install_text}",
             function(btn, text)
             {
               if (btn == 'yes')

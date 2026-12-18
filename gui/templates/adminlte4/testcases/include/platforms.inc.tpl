@@ -11,6 +11,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
 {lang_get s='remove_plat_msgbox_msg' var='remove_plat_msgbox_msg'}
 {lang_get s='remove_plat_msgbox_title' var='remove_plat_msgbox_title'}
 
+{include file="inc_tl_dialogs.tpl"}
 <script type="text/javascript">
 var alert_box_title = "{$plat_labels.warning|escape:'javascript'}";
 var remove_plat_msgbox_msg = '{$remove_plat_msgbox_msg|escape:'javascript'}';
@@ -24,7 +25,7 @@ function platform_remove_confirmation(item_id, tcplat_link_id, platform, title, 
 {
   var my_msg = msg.replace('%i',platform);
   var safe_title = escapeHTML(title);
-  Ext.Msg.confirm(safe_title, my_msg,
+  TLDialog.confirm(safe_title, my_msg,
                   function(btn, text) { 
                     pFunction(btn,text,item_id, tcplat_link_id);
                   });

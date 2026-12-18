@@ -11,6 +11,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
 {lang_get s='remove_kw_msgbox_msg' var='remove_kw_msgbox_msg'}
 {lang_get s='remove_kw_msgbox_title' var='remove_kw_msgbox_title'}
 
+{include file="inc_tl_dialogs.tpl"}
 <script type="text/javascript">
 var alert_box_title = "{$kw_labels.warning|escape:'javascript'}";
 var remove_kw_msgbox_msg = '{$remove_kw_msgbox_msg|escape:'javascript'}';
@@ -24,7 +25,7 @@ function keyword_remove_confirmation(item_id, tckw_link_id, keyword, title, msg,
 {
   var my_msg = msg.replace('%i',keyword);
   var safe_title = escapeHTML(title);
-  Ext.Msg.confirm(safe_title, my_msg,
+  TLDialog.confirm(safe_title, my_msg,
                   function(btn, text) { 
                     pFunction(btn,text,item_id, tckw_link_id);
                   });

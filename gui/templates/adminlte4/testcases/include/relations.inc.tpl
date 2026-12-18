@@ -16,6 +16,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
 {lang_get s='delete_rel_msgbox_msg' var='delete_rel_msgbox_msg'}
 {lang_get s='delete_rel_msgbox_title' var='delete_rel_msgbox_title'}
 
+{include file="inc_tl_dialogs.tpl"}
 <script type="text/javascript">
 var alert_box_title = "{$rel_labels.warning|escape:'javascript'}";
 var delete_rel_msgbox_msg = '{$delete_rel_msgbox_msg|escape:'javascript'}';
@@ -29,7 +30,7 @@ function relation_delete_confirmation(item_id, relation_id, tproject_id, title, 
 {
   var my_msg = msg.replace('%i',relation_id);
   var safe_title = escapeHTML(title);
-  Ext.Msg.confirm(safe_title, my_msg,
+  TLDialog.confirm(safe_title, my_msg,
                   function(btn, text) { 
                     pFunction(btn,text,item_id, relation_id,tproject_id);
                   });

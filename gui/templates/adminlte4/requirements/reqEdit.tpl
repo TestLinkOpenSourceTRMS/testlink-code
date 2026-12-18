@@ -114,7 +114,7 @@ function validateForm(f,cfg,check_expected_coverage)
   }
   if(f.prompt4log.value == 1)
   {
-    Ext.Msg.prompt(log_box_title, log_box_text, function(btn, text){
+    TLDialog.prompt(log_box_title, log_box_text, function(btn, text){
         if (btn == 'ok'){
             f.goaway.value=1;
             f.prompt4log.value=0;
@@ -128,7 +128,7 @@ function validateForm(f,cfg,check_expected_coverage)
     }
     else if(f.prompt4revision.value == 1)
     {
-      Ext.Msg.prompt(confirm_title, confirm_text, function(btn, text){
+      TLDialog.prompt(confirm_title, confirm_text, function(btn, text){
         if (btn == 'ok'){
             f.goaway.value=1;
             f.prompt4log.value=0;

@@ -35,7 +35,7 @@ function remove_testers(btn) {
  * 
  */
 function warn_remove_testers(msgbox_title, msgbox_content) {
-	Ext.Msg.confirm(msgbox_title, msgbox_content, function(btn) {
+	TLDialog.confirm(msgbox_title, msgbox_content, function(btn) {
 		remove_testers(btn);
 	});
 }					

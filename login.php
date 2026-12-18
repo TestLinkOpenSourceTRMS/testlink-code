@@ -440,6 +440,7 @@ function processAjaxCheck(&$dbHandler) {
                         'username_label' => lang_get('login_name'),
                         'password_label' => lang_get('password'),
                         'login_label' => lang_get('btn_login'),
+                        'bad_user_passwd' => lang_get('bad_user_passwd'),
                           'timeout_info' => lang_get('timeout_info')));
 
 }

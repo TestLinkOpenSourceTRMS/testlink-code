@@ -140,8 +140,8 @@ function delete_req_relation(btn, text, req_id, relation_id)
 function relation_delete_confirmation(requirement_id, relation_id, title, msg, pFunction) 
 {
   var my_msg = msg.replace('%i',relation_id);
-  var safe_title = title.escapeHTML();
-  Ext.Msg.confirm(safe_title, my_msg,
+  var safe_title = escapeHTML(title);
+  TLDialog.confirm(safe_title, my_msg,
                   function(btn, text) { 
                     pFunction(btn,text,requirement_id, relation_id);
                   });
@@ -156,7 +156,7 @@ function ask4log(fid_prefix,tid_prefix,idx)
 {
   var target = document.getElementById(tid_prefix+'_'+idx);
   var my_form = document.getElementById(fid_prefix+'_'+idx);
-  Ext.Msg.prompt(log_box_title, log_box_text, function(btn, text){
+  TLDialog.prompt(log_box_title, log_box_text, function(btn, text){
       if (btn == 'ok')
       {
           target.value=text;

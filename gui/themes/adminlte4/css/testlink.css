@@ -1273,6 +1273,20 @@ div.form-border {
   margin-left: 0;
 }
 
+/* Collapsed state (current mechanism). The class is set on <html> by the inline
+   script of aside.tpl (on load, before the first paint) and by
+   tl4Shell.toggleSidebar() in adminlte4-frame.js (on click, in every frame).
+   The .sidebar-collapse rules above are legacy and kept for one release. */
+html.tl4-sb-collapsed .app-sidebar {
+  width: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+html.tl4-sb-collapsed #main-content {
+  margin-left: 0;
+}
+
 /* Sidebar brand area */
 .sidebar-brand {
   padding: 1rem 1rem 0.5rem;

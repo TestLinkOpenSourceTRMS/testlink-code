@@ -19,6 +19,23 @@ that renders this aside) handles the click (adds .menu-open, slides the
 {$whoami = $smarty.template}
 {include file="./labels/labels.$whoami"}
 
+{* Apply the saved open/closed state of the sidebar BEFORE the first paint
+   (no flash). The hamburger in the top bar flips the same state through
+   parent.tl4Shell.toggleSidebar() (gui/javascript/adminlte4-frame.js). *}
+{literal}
+<script>
+  (function () {
+    try {
+      if (window.localStorage.getItem('tl4-sidebar-collapsed') === '1') {
+        document.documentElement.classList.add('tl4-sb-collapsed');
+      }
+    } catch (e) {
+      if (window.console) { console.warn('[tl4] cannot read the sidebar state', e); }
+    }
+  })();
+</script>
+{/literal}
+
 <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
   <div class="sidebar-brand">
     <a class="brand-link" href="{$gui->userInfo}">

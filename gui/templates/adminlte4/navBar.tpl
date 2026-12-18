@@ -53,6 +53,8 @@ parent.tl4Shell.toggleSidebar().
     .app-header .nav-item form { display: flex; align-items: center; margin: 0; }
     .app-header .form-select { min-width: 150px; max-width: 220px; vertical-align: middle; }
     .app-header .nav-link { padding: 0.35rem 0.55rem; }
+    /* the hamburger is a <button> (keyboard + screen reader friendly): same look as the links */
+    .app-header button.nav-link { border: 0; text-decoration: none; }
     .app-header .switcher-label {
       /* the bar uses bg-body (white); this theme-aware colour stays readable on it */
       color: var(--bs-secondary-color); font-size: 0.78rem; white-space: nowrap;
@@ -76,12 +78,13 @@ parent.tl4Shell.toggleSidebar().
       {* ---- left: hamburger + reload + brand ----*}
       <ul class="navbar-nav">
         <li class="nav-item">
-          <a class="nav-link" href="#" role="button"
-             title="{$labels.toggle_navigation}"
-             aria-label="Toggle sidebar"
-             onclick="parent.tl4Shell.toggleSidebar(); return false;">
+          <button type="button" class="nav-link btn btn-link" id="tl4-hamburger"
+                  title="{$labels.toggle_navigation}"
+                  aria-label="{$labels.toggle_navigation}"
+                  aria-controls="nav-accordion" aria-expanded="true"
+                  onclick="tl4ToggleSidebar(this);">
             <i class="fas fa-bars"></i>
-          </a>
+          </button>
         </li>
         <li class="nav-item">
           <a class="nav-link"
@@ -164,5 +167,26 @@ parent.tl4Shell.toggleSidebar().
           src="{$basehref}{$smarty.const.TL_JQUERY}" language="javascript"></script>
   <script src="{$basehref}third_party/bootstrap/5.3.9/dist/js/bootstrap.bundle.min.js"></script>
   <script src="{$adminlteHomeURL}js/adminlte.min.js"></script>
+
+  {* Hamburger: flips the sidebar through the shell script (main.tpl ->
+     adminlte4-frame.js) and keeps aria-expanded in step with the new state. *}
+  {literal}
+  <script>
+    function tl4ToggleSidebar(btn) {
+      if (!parent || !parent.tl4Shell) {
+        if (window.console) { console.warn('[tl4] shell script not ready: sidebar not toggled'); }
+        return;
+      }
+      var collapsed = parent.tl4Shell.toggleSidebar();
+      btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    }
+    (function () {
+      var btn = document.getElementById('tl4-hamburger');
+      if (btn && parent && parent.tl4Shell) {
+        btn.setAttribute('aria-expanded', parent.tl4Shell.isCollapsed() ? 'false' : 'true');
+      }
+    })();
+  </script>
+  {/literal}
 </body>
 </html>

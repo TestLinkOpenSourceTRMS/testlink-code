@@ -65,6 +65,6 @@ theme CSS, not here.
           language="javascript"></script>
   <script src="{$basehref}third_party/bootstrap/5.3.9/dist/js/bootstrap.bundle.min.js"></script>
   <script src="{$adminlteHomeURL}js/adminlte.min.js"></script>
-  <script src="{$basehref}gui/javascript/adminlte4-frame.js"></script>
+  <script src="{$basehref}gui/javascript/adminlte4-frame.js?v=2"></script>
 </body>
 </html>

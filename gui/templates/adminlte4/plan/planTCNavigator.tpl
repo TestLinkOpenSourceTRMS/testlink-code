@@ -88,11 +88,16 @@ function update2latest(id)
 {$cfg_section=$smarty.template|basename|replace:".tpl":""}
 {config_load file="input_dimensions.conf" section=$cfg_section}
 
+{* .tl-nav-pane (testlink.css): padded flex column that is exactly as tall as the
+   frame; the tree takes the remaining height and scrolls inside its own box,
+   so the frame itself never gets a scrollbar. *}
+<div class="tl-nav-pane">
 <h1 class="title">{$gui->title_navigator} {$gui->additional_string|escape}</h1>
 
 {include file='inc_filter_panel.tpl'}
 {include file="inc_tree_control.tpl"}
-<div id="tree_div" style="overflow:auto; height:100%;border:1px solid #c3daf9;"></div>
+<div id="tree_div" style="overflow:auto;"></div>
+</div>
 
 <script type="text/javascript">
 {if $gui->src_workframe != ''}

@@ -1708,3 +1708,191 @@ div.workBack {
 .card-body:has(.custom-bar-chart) {
   padding-bottom: 45px;
 }
+
+/* ==========================================================================
+   Assign Test Case Execution (and the plan tree pane it shares)
+   Plan: docs/PLAN_adminlte4_assign_exec_ux.md
+   Everything below is SCOPED to two wrapper classes, so no other page changes:
+     .tl-assign-exec  <body> of plan/tc_exec_assignment_flat.tpl (work pane)
+     .tl-nav-pane     <div> in plan/planTCNavigator.tpl (tree pane)
+   ========================================================================== */
+
+/* ---- buttons / form controls: one look (drop the legacy navbar.gif skin) ---- */
+.tl-assign-exec .btn,
+.tl-nav-pane .btn {
+  /* legacy: input[type=button], button { background: url(navbar.gif) ... }
+     The "background" shorthand also reset background-color to transparent on
+     <input> buttons, so white text sat on the page colour (invisible). Give the
+     Bootstrap button colours back explicitly. */
+  background-image: none;
+  background-color: var(--bs-btn-bg);
+  border: var(--bs-btn-border-width) solid var(--bs-btn-border-color);
+  margin: 0;                   /* legacy: 4px top margin */
+  font-size: .8125rem;
+  line-height: 1.4;
+  padding: .2rem .55rem;       /* what the Bootstrap 3 class "btn-xs" meant */
+  color: var(--bs-btn-color);  /* same text colour for <button> and <input> */
+}
+.tl-assign-exec .btn:hover,
+.tl-assign-exec .btn:focus,
+.tl-nav-pane .btn:hover,
+.tl-nav-pane .btn:focus {
+  background-color: var(--bs-btn-hover-bg);
+  border-color: var(--bs-btn-hover-border-color);
+  color: var(--bs-btn-hover-color);
+}
+.tl-assign-exec .btn:active,
+.tl-nav-pane .btn:active {
+  background-color: var(--bs-btn-active-bg);
+  border-color: var(--bs-btn-active-border-color);
+  color: var(--bs-btn-active-color);
+}
+.tl-assign-exec select,
+.tl-assign-exec input[type="text"],
+.tl-nav-pane select,
+.tl-nav-pane input[type="text"] {
+  margin: 0;                   /* legacy: 4px top margin pushed controls below their label */
+}
+
+/* ---- work pane: toolbar in normal flow (was a fixed 200px #header-wrap) ---- */
+.tl-assign-toolbar {
+  padding-bottom: 1rem;
+}
+.tl-assign-toolbar .tl-bulk {
+  background: var(--bs-tertiary-bg);
+}
+.tl-assign-toolbar .tl-bulk-select {
+  flex: 1 1 18rem;
+  min-width: 16rem;
+  max-width: 34rem;
+}
+.tl-assign-toolbar .form-check-label img {
+  vertical-align: middle;
+}
+.tl-assign-exec .form-check-input {
+  border-color: #6c757d;       /* the default border is almost invisible on white */
+}
+/* first suite title sits close to the card edge (legacy <br /> + mt-3 made a 50px gap) */
+.tl-assign-exec #tc_exec_assignment_cb > div > br {
+  display: none;
+}
+.tl-assign-exec #tc_exec_assignment_cb h3.testlink {
+  margin-top: .25rem !important;
+}
+
+/* chosen (multi select) looks like a Bootstrap input */
+.tl-assign-exec .chosen-container-multi .chosen-choices {
+  min-height: 34px;
+  padding: 2px 4px;
+  background-image: none;
+  border: 1px solid #ced4da;
+  border-radius: .25rem;
+}
+.tl-assign-exec .chosen-container-multi.chosen-container-active .chosen-choices {
+  border-color: #86b7fe;
+  box-shadow: 0 0 0 .2rem rgba(13,110,253,.25);
+}
+.tl-assign-table td .chosen-container {
+  min-width: 13rem;
+}
+
+/* ---- work pane: table ---- */
+.tl-assign-table {
+  margin-bottom: 1rem;
+}
+.tl-assign-table thead th {
+  position: sticky;            /* header stays visible while the list scrolls */
+  top: 0;
+  z-index: 2;
+  background-color: var(--bs-primary);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: none;
+  white-space: nowrap;
+}
+.tl-assign-table td {
+  vertical-align: middle;
+}
+.tl-assign-table img.clickable {
+  margin-right: .25rem;
+  vertical-align: middle;
+}
+
+/* ---- tree pane ---- */
+.tl-nav-pane {
+  box-sizing: border-box;
+  height: 100vh;               /* exactly the frame height: no frame scrollbar */
+  padding: .5rem .75rem;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;          /* no sideways scrolling: it hid the left padding */
+  overflow-y: auto;            /* only if the panels alone are taller than the frame */
+  font-family: var(--bs-font-sans-serif);
+  font-size: .875rem;
+}
+.tl-nav-pane > * {
+  flex-shrink: 0;
+  min-width: 0;
+  max-width: 100%;
+}
+/* "Bulk remove" button: a direct child of the filter form, right below the panels */
+.tl-nav-pane #filter_panel_form > .btn {
+  margin: .6rem 0;
+}
+.tl-nav-pane > #tree_div {
+  flex: 1 1 auto;              /* the tree takes the remaining height ... */
+  min-height: 8rem;
+  overflow: auto;              /* ... and scrolls inside its own box */
+  background: #fff;
+  border: 1px solid var(--bs-border-color);
+  border-radius: .375rem;
+}
+
+/* ExtJS collapsible panels (Settings / Filters): same structure, AdminLTE look */
+.tl-nav-pane .x-panel-header {
+  background: var(--bs-tertiary-bg);
+  background-image: none;
+  color: var(--bs-body-color);
+  font: 600 .8125rem var(--bs-font-sans-serif);
+  border: 1px solid var(--bs-border-color);
+  border-radius: .375rem .375rem 0 0;
+  padding: .35rem .6rem;
+}
+.tl-nav-pane .x-panel-body {
+  background: #fff;
+  border: 1px solid var(--bs-border-color);
+  border-top: 0;
+  border-radius: 0 0 .375rem .375rem;
+  padding: .5rem .6rem;
+  margin-bottom: .6rem;
+}
+.tl-nav-pane .exec_additional_info {
+  width: auto;                 /* legacy: 98% */
+  padding-left: .6rem;         /* legacy: 10px */
+  color: var(--bs-body-color);
+}
+.tl-nav-pane table.smallGrey {
+  border: 0;                   /* legacy: 1px solid black (the black frame) */
+  width: 100%;
+  margin: 0;
+  font-size: .8125rem;
+}
+.tl-nav-pane table.smallGrey td {
+  padding: .2rem .4rem .2rem 0;
+  vertical-align: middle;
+}
+
+/* Expand / Collapse tree: inc_tree_control.tpl is shared by other pages, so its
+   inline style is overridden here (only inside the tree pane) instead of edited. */
+.tl-nav-pane div.x-panel-body:has(> #expand_tree) {
+  display: flex;
+  gap: .4rem;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  margin-bottom: .6rem;
+}
+.tl-nav-pane #expand_tree,
+.tl-nav-pane #collapse_tree {
+  font-size: .8125rem !important;
+}

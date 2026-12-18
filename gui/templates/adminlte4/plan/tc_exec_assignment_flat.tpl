@@ -35,7 +35,8 @@ function check_action_precondition(container_id,action)
 		return false;
 	}
   
-  if (jQuery("#bulk_tester_div").val() == 0) {
+  var bulk_testers = jQuery("#bulk_tester_div").val();
+  if (!bulk_testers || bulk_testers.length == 0 || bulk_testers == 0) {
     alert_message(alert_box_title,check_user_msg);
     return false;
   }
@@ -112,91 +113,96 @@ function setComboIfCbx(oid,combo_id_prefix,oid4value)
 {* prefix for checkbox name ADD*}   
 {$add_cb="achecked_tc"}
 
-<body class="fixedheader">
+<body class="tl-assign-exec">
 <form id='tc_exec_assignment' name='tc_exec_assignment' method='post'>
 
   {* ------------------------------------------------------------------- *}
-  {* added z-index to avoid problems with scrolling when using EXT-JS *}
-  <div id="header-wrap" 
-       class="workBack"
-       style="z-index:999;height:200px;"> 
-  <!-- header-wrap -->
+  {* Toolbar. It used to be a fixed 200px box (#header-wrap, position:fixed)
+     that its own content overflowed, so the last row of buttons covered the
+     table header. It is now a normal block; its rows wrap when the window is
+     narrow, so the height always fits. All ids / names / onclick code are
+     unchanged. Styles: testlink.css, block "Assign Test Case Execution". *}
+  <div class="tl-assign-toolbar workBack">
 	<h1 class="{#TITLE_CLASS#}">{$gui->main_descr|escape}</h1>
   {if $gui->has_tc}
     {include file="inc_update.tpl" result=$sqlResult refresh="yes"}
-	<div class="groupBtn">
-		<div>
-			{if $gui->usePlatforms}
-			<select id="select_platform">
-				{html_options options=$gui->bulk_platforms}
-			</select>
-			{else}
-			<input type="hidden" id="select_platform" value="0">
-			{/if}
-			<button class="{#BUTTON_CLASS#}"
+
+    {* row 1: platform + check/uncheck all *}
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+      {if $gui->usePlatforms}
+      <select id="select_platform" class="form-select form-select-sm w-auto">
+        {html_options options=$gui->bulk_platforms}
+      </select>
+      {else}
+      <input type="hidden" id="select_platform" value="0">
+      {/if}
+      <button class="{#BUTTON_CLASS#}"
               id="checkPlatform" name="checkPlatform"
-              onclick="cs_all_checkbox_in_div_with_platform('tc_exec_assignment_cb', '{$add_cb}', 
+              onclick="cs_all_checkbox_in_div_with_platform('tc_exec_assignment_cb', '{$add_cb}',
               jQuery('#select_platform').val()); return false">{$labels.check_uncheck_all_tc}</button>
-		</div>
-    <br>
-
-		<div>
-      <fieldset>
-			<img src="{$tlImages.user_group}" title="{$labels.user_bulk_assignment}">
-      {$labels.user_bulk_action}<br>
-      <select class="chosen-bulk-select" multiple="multiple"
-              name="bulk_tester_div[]" id="bulk_tester_div" >
-				{html_options options=$gui->testers selected=0}
-			</select>
-			<input type='button' class="{#BUTTON_CLASS#}"
-             name='bulk_user_assignment' 
-             id='bulk_user_assignment'
-				onclick='if(check_action_precondition("tc_exec_assignment","default"))
-						        setComboIfCbx("tc_exec_assignment_cb","tester_for_tcid_",
-                                  "bulk_tester_div")'
-				value="{$labels.btn_apply_assign}" />
-			<input class="{#BUTTON_CLASS#}" type="submit" 
-             name="doActionButton" id="doActionButton" 
-             value="{$labels.btn_save_assign}" />
-      <input type="hidden" name="doAction" id="doAction" value='std' />
-
-      <input class="{#BUTTON_CLASS#}" type='button' 
-             name='bulk_user_remove' id='bulk_user_remove'
-        onclick='if(check_action_precondition("tc_exec_assignment","default"))
-                 { doAction.value="doBulkUserRemove"; tc_exec_assignment.submit(); }'
-        value="{$labels.btn_remove_assignments}" />
-
-			<span style="margin-left:20px;">
-        <img src="{$tlImages.email}" title="{$labels.send_mail_to_tester}">
-        <input type="checkbox" title="{$labels.send_mail_to_tester}"
-          name="send_mail" id="send_mail" {$gui->send_mail_checked} />
-			</span>
-      </fieldset>
-
-		</div>
-    <br>
-
-    <div>
-      <input class="{#BUTTON_CLASS#}" type="submit" 
-             name="doRemoveAll" id="doRemoveAll" 
-             value="{$labels.btn_remove_all_users}" />
-      <input class="{#BUTTON_CLASS#}" type="button" 
-             name="linkByMail" id="linkByMail" 
-             onclick="doAction.value='linkByMail';tc_exec_assignment.submit();" 
-             value="{$labels.btn_send_link}" />
-      
-      <input type="hidden" name="targetFeatureBulk" id="targetFeatureBulk" value="0"/>
-      <input type="hidden" name="targetUserBulk" id="targetUserBulk" value="0"/>
-
     </div>
 
-	</div>
+    {* row 2: bulk user actions *}
+    <fieldset class="tl-bulk border rounded p-2 mb-3">
+      <legend class="fs-6 fw-semibold float-none w-auto px-2 mb-1">
+        <img src="{$tlImages.user_group}" alt="" title="{$labels.user_bulk_assignment}">
+        {$labels.user_bulk_action}
+      </legend>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <div class="tl-bulk-select">
+          <select class="chosen-bulk-select" multiple="multiple"
+                  data-placeholder="{$labels.assign_to|escape}"
+                  name="bulk_tester_div[]" id="bulk_tester_div" >
+            {html_options options=$gui->testers}
+          </select>
+        </div>
+        <input type='button' class="{#BUTTON_CLASS#}"
+               name='bulk_user_assignment'
+               id='bulk_user_assignment'
+               onclick='if(check_action_precondition("tc_exec_assignment","default"))
+                        setComboIfCbx("tc_exec_assignment_cb","tester_for_tcid_",
+                                      "bulk_tester_div")'
+               value="{$labels.btn_apply_assign}" />
+        <input class="{#BUTTON_CLASS#}" type="submit"
+               name="doActionButton" id="doActionButton"
+               value="{$labels.btn_save_assign}" />
+        <input type="hidden" name="doAction" id="doAction" value='std' />
+
+        <input class="btn btn-outline-danger" type='button'
+               name='bulk_user_remove' id='bulk_user_remove'
+               onclick='if(check_action_precondition("tc_exec_assignment","default"))
+                        { doAction.value="doBulkUserRemove"; tc_exec_assignment.submit(); }'
+               value="{$labels.btn_remove_assignments}" />
+
+        <div class="form-check form-check-inline mb-0 ms-2">
+          <input class="form-check-input" type="checkbox"
+                 name="send_mail" id="send_mail" {$gui->send_mail_checked} />
+          <label class="form-check-label" for="send_mail">
+            <img src="{$tlImages.email}" alt=""> {$labels.send_mail_to_tester}
+          </label>
+        </div>
+      </div>
+    </fieldset>
+
+    {* row 3: remove all / send link *}
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <input class="btn btn-outline-danger" type="submit"
+             name="doRemoveAll" id="doRemoveAll"
+             value="{$labels.btn_remove_all_users}" />
+      <input class="{#BUTTON_CLASS#}" type="button"
+             name="linkByMail" id="linkByMail"
+             onclick="doAction.value='linkByMail';tc_exec_assignment.submit();"
+             value="{$labels.btn_send_link}" />
+
+      <input type="hidden" name="targetFeatureBulk" id="targetFeatureBulk" value="0"/>
+      <input type="hidden" name="targetUserBulk" id="targetUserBulk" value="0"/>
+    </div>
+
   {else}
 	  <div class="workBack">{$labels.no_testcase_available}</div>
   {/if}
-	</div> <!-- header-wrap -->
+	</div> <!-- tl-assign-toolbar -->
 
-  <p>&nbsp;<p>&nbsp;<p>
   {if $gui->has_tc}
    <div class="workBack" id="tc_exec_assignment_cb">
     <input type="hidden" name="targetFeature" id="targetFeature" value="0"/>
@@ -209,7 +215,7 @@ function setComboIfCbx(oid,combo_id_prefix,oid4value)
 	    {if $ts_id != ''}
 	      <div id="{$div_id}" style="margin-left:0px; border:1;">
         <br />
-	      <h3 class="testlink">{$ts.testsuite.name|escape}</h3>
+	      <h3 class="testlink fs-6 fw-semibold mt-3 mb-2">{$ts.testsuite.name|escape}</h3>
 
         {* used as memory for the check/uncheck all checkbox javascript logic *}
         <input type="hidden" name="add_value_{$ts_id}"  id="add_value_{$ts_id}"  value="0" />
@@ -217,11 +223,11 @@ function setComboIfCbx(oid,combo_id_prefix,oid4value)
     	  {if $ts.write_buttons eq 'yes'}
           {if $ts.testcase_qty gt 0}
 	          {$table_counter=$table_counter+1}
-            <table cellspacing="0" style="font-size:small;" width="100%" id="the-table-{$table_counter}" class="tableruler">
+            <table cellspacing="0" style="font-size:small;" id="the-table-{$table_counter}" class="table table-sm table-hover align-middle tableruler tl-assign-table">
             {* ---------------------------------------------------------------------------------------------------- *}
 			      {* Heading *}
 			      <thead>
-			      <tr style="background-color:#059; font-weight:bold; color:white">
+			      <tr class="tl-assign-head">
 			      	<th width="35px" align="center">
 			          <img class="clickable" src="{$tlImages.toggle_all}"
 			               onclick='cs_all_checkbox_in_div("{$div_id}","{$add_cb}_{$ts_id}_","add_value_{$ts_id}");'
@@ -310,7 +316,7 @@ function setComboIfCbx(oid,combo_id_prefix,oid4value)
                       {if $smarty.foreach.testerSet.iteration == 1}
                         <td align="center">
                       		  		<select class="chosen-select" multiple="multiple" 
-                                        data-placeholder="{$labels.chosen_blank_option}"
+                                        data-placeholder="{$labels.assign_to|escape}"
                                         name="tester_for_tcid[{$tcase.id}][{$platform_id}][]" 
                       		  		        id="tester_for_tcid_{$tcase.id}_{$platform_id}"
                       		  		        onchange='javascript: set_checkbox("{$add_cb}_{$ts_id}_{$tcase.id}_{$platform_id}",1)' >
@@ -346,8 +352,8 @@ function setComboIfCbx(oid,combo_id_prefix,oid4value)
 </form>
 <script>
 jQuery( document ).ready(function() {
-jQuery(".chosen-select").chosen({ width: "85%", allow_single_deselect: true });
-jQuery(".chosen-bulk-select").chosen({ width: "35%", allow_single_deselect: true });
+jQuery(".chosen-select").chosen({ width: "100%", allow_single_deselect: true });
+jQuery(".chosen-bulk-select").chosen({ width: "100%", allow_single_deselect: true });
 
 });
 </script>

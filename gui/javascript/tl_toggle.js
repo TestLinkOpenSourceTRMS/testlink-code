@@ -39,7 +39,7 @@
     tprojectId: 0,
     navbarUpdateMain: false,
     showToast: true,
-    toastMs: 2500,
+    toastMs: 4000,
     labels: { error: 'Error', net: 'The server cannot be reached. Nothing was changed.' }
   };
   var csrf = null;      // {name, token}: the one the next request will use
@@ -86,22 +86,65 @@
     }
   }
 
-  function toast(message) {
+  /**
+   * Short message after a successful change.
+   * It appears right ABOVE the element the user clicked (the eye is already
+   * there), below it when there is no room above. The other icons of the row
+   * stay free: the toast does not take mouse clicks. Without a visible anchor
+   * it goes to the top right corner of the window.
+   */
+  function toast(message, anchor) {
     if (!cfg.showToast || !message) { return; }
     if (!toastEl) {
       toastEl = doc.createElement('div');
       toastEl.setAttribute('role', 'status');
       toastEl.setAttribute('aria-live', 'polite');
       toastEl.className = 'tl-toggle-toast';
-      toastEl.style.cssText = 'position:fixed;right:1rem;bottom:1rem;z-index:2100;max-width:24rem;' +
-        'padding:.6rem 1rem;border-radius:.375rem;color:#fff;background:#198754;' +
-        'box-shadow:0 .25rem .75rem rgba(0,0,0,.3);font-size:.9rem;opacity:0;transition:opacity .2s;';
+      toastEl.style.cssText = 'position:fixed;z-index:2100;max-width:22rem;box-sizing:border-box;' +
+        'padding:.55rem .9rem;border-radius:.4rem;color:#fff;background:#146c43;' +
+        'border:2px solid #fff;box-shadow:0 .4rem 1rem rgba(0,0,0,.4);font-size:.95rem;font-weight:600;' +
+        'line-height:1.3;opacity:0;transition:opacity .2s;pointer-events:none;';
       doc.body.appendChild(toastEl);
     }
-    toastEl.textContent = message;     // text, never HTML
+    toastEl.textContent = '\u2713 ' + message;     // text, never HTML
+    toastEl.style.left = '0px';
+    toastEl.style.top = '0px';
+    toastEl.style.right = 'auto';
+
+    var w = toastEl.offsetWidth, h = toastEl.offsetHeight;
+    var vw = doc.documentElement.clientWidth, vh = doc.documentElement.clientHeight;
+    var r = anchor && anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : null;
+    var left, top;
+    if (r && r.bottom > 0 && r.top < vh && r.right > 0 && r.left < vw) {
+      left = r.left + (r.width - w) / 2;                       // centred on the icon
+      top = r.top - h - 10;                                    // above it
+      if (top < 8) { top = r.bottom + 10; }                    // no room above: below
+      left = Math.max(8, Math.min(left, vw - w - 8));
+      top = Math.max(8, Math.min(top, vh - h - 8));
+    } else {
+      left = Math.max(8, vw - w - 16);
+      top = 72;                                                // below the top bar
+    }
+    toastEl.style.left = Math.round(left) + 'px';
+    toastEl.style.top = Math.round(top) + 'px';
     toastEl.style.opacity = '1';
     if (toastTimer) { win.clearTimeout(toastTimer); }
     toastTimer = win.setTimeout(function () { toastEl.style.opacity = '0'; }, cfg.toastMs);
+  }
+
+  /** brief green flash of the table row: shows WHICH item changed, also when the toast is off */
+  function flashRow(el) {
+    var row = closest(el, 'tr');
+    if (!row) { return; }
+    var cells = all('td', row);
+    cells.forEach(function (c) {
+      c.style.transition = 'background-color .4s';
+      c.style.backgroundColor = '#d1e7dd';
+    });
+    win.setTimeout(function () {
+      cells.forEach(function (c) { c.style.backgroundColor = ''; });
+      win.setTimeout(function () { cells.forEach(function (c) { c.style.transition = ''; }); }, 450);
+    }, 1200);
   }
 
   /* ------------------------------------------------------------------ icon state */
@@ -271,7 +314,8 @@
         setBusy(el, false);
         if (!answer.success) { fail(answer); return; }
         setState(el, answer.value === 1);
-        toast(answer.message);
+        flashRow(el);
+        toast(answer.message, el);
         runRefresh(answer.refresh);
       }
     });
@@ -291,9 +335,10 @@
         all('[data-tl-toggle][data-entity="' + opts.entity + '"][data-attr="' + opts.attr + '"]').forEach(function (el) {
           if (answer.ids.indexOf(parseInt(el.getAttribute('data-id'), 10)) !== -1) {
             setState(el, answer.value === 1);
+            flashRow(el);
           }
         });
-        toast(answer.message);
+        toast(answer.message, opts.from);
         runRefresh(answer.refresh);
       }
     });

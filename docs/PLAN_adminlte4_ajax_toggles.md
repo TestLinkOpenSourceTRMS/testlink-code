@@ -155,7 +155,7 @@ After a successful change the client shows a small non-blocking toast, for examp
 /** AJAX activate/deactivate toggles (adminlte4 template) */
 $tlCfg->gui->ajax_toggles = new stdClass();
 $tlCfg->gui->ajax_toggles->show_toast = true;     // true: short toast after success; false: silent icon change
-$tlCfg->gui->ajax_toggles->toast_timeout_ms = 2500; // how long the toast stays
+$tlCfg->gui->ajax_toggles->toast_timeout_ms = 4000; // how long the toast stays
 ```
 
 - The page passes the two values to the script from `inc_tl_toggle.tpl`; with `show_toast = false` no toast element is created.
@@ -304,7 +304,7 @@ Branch: `2.0.0-20261218-ajax-toggles` (from `2.0.0-20261218-change-alert`).
 - `lib/ajax/setItemState.php`: POST + `X-Requested-With` only; session check (JSON 401, no redirect); CSRF token check and renewal; whitelist of entity / attr / value -> manager method; same rights as the old controllers (`mgt_modify_product`, `mgt_testplan_create`, `testplan_create_build`, `platform_management`); audit line when the right is missing; JSON answers with localised messages.
 - `gui/javascript/tl_toggle.js` + `include/inc_tl_toggle.tpl`: click / Enter / Space, one request at a time, icon swap, DataTables cell invalidate, toast, error dialog (`TLDialog.alert`), navbar frame reload and left menu refresh after test project / test plan changes.
 - Templates: `projectView.tpl` (active, requirements), `planView.tpl` (active + the two bulk buttons), `buildView.tpl` (active, open), `platformsView.tpl` (design, exec, open). The old markup stays in the `{else}` branch.
-- `config.inc.php`: `$tlCfg->gui->ajax_toggles->show_toast` (default TRUE) and `toast_timeout_ms` (2500).
+- `config.inc.php`: `$tlCfg->gui->ajax_toggles->show_toast` (default TRUE) and `toast_timeout_ms` (4000).
 - `locale/en_GB/strings.txt`: 23 new `ajax_tgl_*` keys (the repo has only `en_GB`).
 
 ### Differences from the design above
@@ -328,3 +328,6 @@ No template of `adminlte4` or `dashio` draws an activate / deactivate button for
 - Behaviour inside the frame layout (`parent.titlebar` navbar reload) and with an expired session.
 - `TL_AJAX_TOGGLES = false` and `show_toast = false` at run time (the templates compile).
 - A user without the rights (the check follows the old controllers but was not exercised).
+
+### Toast position (changed after first review)
+The first version showed the toast at the bottom right of the window, where users did not see it. Now: the toast appears **right above the icon that was clicked** (below it when there is no room; for the bulk buttons, above the button), centred on it, with a check mark, white border and stronger colour. It does not take mouse clicks, so it never hides or blocks the other icons of the row. It stays 4 seconds (`toast_timeout_ms`, default 4000). Without a visible anchor it goes to the top right, below the top bar. The changed table row also flashes green for a moment, so the change is visible even when `show_toast` is false.

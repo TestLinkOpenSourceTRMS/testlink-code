@@ -2201,7 +2201,7 @@ define('TL_BASE_HREF', get_home_url(array('force_https' => $tlCfg->force_https))
  */
 $tlCfg->gui->ajax_toggles = new stdClass();
 $tlCfg->gui->ajax_toggles->show_toast = TRUE;
-$tlCfg->gui->ajax_toggles->toast_timeout_ms = 2500;
+$tlCfg->gui->ajax_toggles->toast_timeout_ms = 4000;
 
 clearstatcache();
 if ( file_exists( TL_ABS_PATH . 'custom_config.inc.php' ) )

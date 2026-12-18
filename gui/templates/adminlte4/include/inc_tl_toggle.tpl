@@ -13,7 +13,7 @@ Switches:
         -> the pages draw the old icons (form submit) again
   $tlCfg->gui->ajax_toggles->show_toast = false;   in custom_config.inc.php
         -> no toast message after a successful change (the icon still changes)
-  $tlCfg->gui->ajax_toggles->toast_timeout_ms = 2500;
+  $tlCfg->gui->ajax_toggles->toast_timeout_ms = 4000;
 
 Pages test the switch with
   {$tlAjax = (!isset($smarty.const.TL_AJAX_TOGGLES) || $smarty.const.TL_AJAX_TOGGLES)}
@@ -21,7 +21,7 @@ Pages test the switch with
 {if guard_header_smarty('inc_tl_toggle.tpl')}
   {lang_get var="tgl_labels" s='warning,ajax_tgl_err_net'}
   {$tglToast = true}
-  {$tglToastMs = 2500}
+  {$tglToastMs = 4000}
   {if isset($tlCfg->gui->ajax_toggles)}
     {$tglToast = $tlCfg->gui->ajax_toggles->show_toast}
     {$tglToastMs = $tlCfg->gui->ajax_toggles->toast_timeout_ms}

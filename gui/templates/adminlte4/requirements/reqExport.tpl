@@ -27,7 +27,7 @@
   {$cancelUrl="$req_spec_view_url$dummy"}
 {/if}
 
-{include file="inc_head.tpl" openHead="yes" jsValidate="yes"}
+{include file="inc_head.tpl" openHead="yes" jsValidate="yes" uiv2="yes"}
 {include file="inc_del_onclick.tpl"}
 
 <script type="text/javascript">

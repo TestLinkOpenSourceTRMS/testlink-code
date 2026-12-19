@@ -21,7 +21,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
 {$req_import_url="$basehref$req_module$url_args"}
 
 
-{include file="inc_head.tpl"}
+{include file="inc_head.tpl" uiv2="yes"}
 
 {* ------------------------------------------ *}
 <body>

@@ -6,7 +6,7 @@ Compare requirement specifications revisions
 @internal revision
 *}
 
-{include file="inc_head.tpl" openHead='yes' jsValidate="yes"}
+{include file="inc_head.tpl" openHead='yes' jsValidate="yes" uiv2="yes"}
 {include file="inc_del_onclick.tpl"}
 
 {lang_get var="labels"

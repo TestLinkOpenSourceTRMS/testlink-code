@@ -13,7 +13,7 @@
              all_versions_displayed, latest_version_displayed, 
              dont_show_all_versions_btn'}
 
-{include file="inc_head.tpl" openHead="yes"}
+{include file="inc_head.tpl" openHead="yes" uiv2="yes"}
 
 {foreach from=$gui->tableSet key=idx item=matrix name="initializer"}
   {$tableID="table_$idx"}

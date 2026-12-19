@@ -15,7 +15,7 @@ Purpose: smarty template - compare requirement versions
           custom_fields,attributes,log_message,use_html_code_comp,use_html_comp,diff_method,
           btn_cancel"}
 
-{include file="inc_head.tpl" openHead='yes' jsValidate="yes"}
+{include file="inc_head.tpl" openHead='yes' jsValidate="yes" uiv2="yes"}
 {include file="inc_del_onclick.tpl"}
 
 <link rel="stylesheet" type="text/css" href="{$basehref}third_party/diff/diff.css">

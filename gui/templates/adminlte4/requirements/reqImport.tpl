@@ -17,7 +17,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
              check_uncheck_all_checkboxes,remove_tc,show_tcase_spec,
              check_uncheck_all_checkboxes_for_rm'}
 
-{include file="inc_head.tpl" openHead="yes"}
+{include file="inc_head.tpl" openHead="yes" uiv2="yes"}
 {include file="inc_del_onclick.tpl"}
 </head>
 <body>

@@ -2,7 +2,7 @@
 
 - Project: `tl20-git` (TestLink 2.0, theme `adminlte4`, templates in `gui/templates/adminlte4`)
 - Date: 2026-12-18
-- Status: **IN PROGRESS.** Phases 0-13 done (through the search / navigation shells rollout); Phases 14-18 remaining.
+- Status: **IN PROGRESS.** Phases 0-14 done (through the requirements area rollout); Phases 15-18 remaining.
 - Reference ("golden") page: **Assign Test Case Execution** after the fixes of `docs/PLAN_adminlte4_assign_exec_ux.md` (screenshot of 2026-12-18 22:39).
 - Scope: the `adminlte4` theme only. The `dashio` theme and `gui/templates/conf/input_dimensions.conf` (shared with dashio) are **not** changed.
 - Hard rule: **no regressions.** Every phase is small, ships alone, can be switched off, and is verified before the next one starts.
@@ -243,7 +243,7 @@ Every rollout phase follows the **recipe** of section 6. Order: from lowest risk
 | **11** | Plan management: `plan/*` (19) | Already half migrated (assign, toggles, toasts); good first real rollout |
 | **12** | Simple admin CRUD: `project` 3, `platforms` 6, `keywords` 5, `cfields` 7, `issuetrackers` 4, `codetrackers` 2, `usermanagement` 9, `events` 2 (38) | Same structure (list + edit form): the biggest consistency win for the least risk |
 | **13** | Search and navigation shells: `search` 3, `searchForm.tpl`, `content.tpl`, `mainPage.tpl`, `workAreaSimple` | Entry points everybody sees | (DONE 2026-12-19, see outcome below) |
-| **14** | Requirements `requirements/*` (34) | Many forms and compare views (inline-style heavy), no execution logic |
+| **14** | Requirements `requirements/*` (34) | Many forms and compare views (inline-style heavy), no execution logic | (DONE 2026-12-19, see outcome below) |
 | **15** | Results and reports `results/*` (32) | Read-only, but print layouts and charts: check print CSS and exports |
 | **16** | Login, feedback, attachments: `login` 5, `feedback` 7, `attachments` 3 | Small, visible, self-contained |
 | **17** | Execution `execute/*` (23) | Highest use and complex (`exec_show_tc_exec.inc.tpl` = 41 inline styles, status colours, bug links) |
@@ -284,6 +284,18 @@ Opted in (the live pages of this area): `search/searchResults.tpl` (the full-tex
 - No page-specific CSS fixes were needed (unlike Phases 11/12): no `tl-ui.css` changes in this phase.
 - No regressions anywhere: full comparison of the 36-page matrix against `p13-baseline` shows 68 identical pages and zero metric diffs on the rest; the 8 screenshot-only diffs all measure 1-198 px inside a <=8px-tall strip (or a 33px-wide strip) and are live-clock content (reqOverview `20:46:56` -> `20:51:37`, metricsDash `20:47:13` -> `20:51:53`, the userInfo event list gained a row: `20:50:43` on top) or antialiasing (usersView 4px, buildView 1px, planAddTC_feat 21px, buildEdit_create 6px): no layout change, verified by cropping the diff regions of both runs.
 - Cache buster: `tl-ui.css?v=26` in `inc_head.tpl` (was 25) and `mainPage.tpl`.
+
+#### Phase 14 outcome (2026-12-19, DONE)
+
+Opted in: every **live document** of `gui/templates/adminlte4/requirements/` that carries an `inc_head` include (one-line `uiv2="yes"` on that include). The plan's "34 templates" is 27 live documents + 7 partials: the 7 partials (`reqViewRevisionViewer.tpl`, `reqViewVersionsViewer.tpl`, `reqMonitors.tpl` at the top level, and `include/displayReqCoverageRO.inc.tpl`, `include/reqImportViewer.inc.tpl`, `include/reqSpecViewButtons.inc.tpl`, `include/reqSpecViewJS.inc.tpl`) render **inside** another requirements document and have no own `inc_head`, so they inherit the host's opt-in - they needed no flag. The 27 documents are: `project_req_spec_mgmt`, `reqBulkMon`, `reqCompareVersions`, `reqCopy`, `reqCreateFromIssueMantisXML`, `reqCreateTestCases`, `reqEdit`, `reqExport`, `reqImport`, `reqMonitorOverview`, `reqOverview`, `reqReorder`, `reqSearchForm`, `reqSearchResults`, `reqSpecCompareRevisions`, `reqSpecCopy`, `reqSpecEdit`, `reqSpecListTree`, `reqSpecReorder`, `reqSpecSearchForm`, `reqSpecSearchResults`, `reqSpecView`, `reqSpecViewRevision`, `reqTcAssign`, `reqTcBulkAssignment`, `reqViewRevisionRO`, `reqViewVersions`.
+
+- Matrix runs: full 36-page `docs/ui-consistency/p14-baseline` (before) and `p14-verify` (after); plus a fast A/B pair `p14-reqform-pre` / `p14-reqform-post` for the four form/compare pages (captured by stashing the opt-in, running, and restoring it). The matrix page list gained four requirements rows (area F4, `probe: true`): `reqSpecView` (spec view), `reqView` (requirement / versions view), `reqEdit_create` (the create-requirement form), and `reqCompareVersions` (the version-compare / diff page) - the standard matrix already covered the four list/tree pages `reqOverview`, `reqMonitor`, `reqSpec_feat`.
+- Legacy-skin buttons -> 0 on every captured page: `reqSpec_feat` 8 -> 0 (both viewports), `reqSpecView` 1 -> 0, `reqView` 2 -> 0, `reqEdit_create` 4 -> 0, `reqCompareVersions` 4 -> 0. `reqOverview` and `reqMonitor` were already 0 (they use icon buttons, no `navbar.gif` skin).
+- **One pre-existing overflow fixed by the opt-in, not by a CSS change**: the `reqSpec_feat` navigator frame `reqSpecListTree.php` measured `scrollWidth=304 / clientWidth=289` (15 px horizontal overflow) in `p14-baseline`; in `p14-verify` it is `scrollWidth=289 / clientWidth=289`. The `html.tl-ui` class on that frame removed the overflow - so the "h-overflow: `[reqSpecListTree.php]` -> `[]`" in the compare is a genuine improvement caused by the layer, not a flake.
+- No new console errors, 404s, PHP errors, or horizontal overflow on any requirements page at 1000x800 and 1440x900 (the single pre-existing ExtJS `Permissions policy violation: unload` on `reqSpec_feat` is unchanged in both runs).
+- Non-requirements screenshot diffs vs `p14-baseline` are all live-content or antialiasing, no layout change: `projectView` 22 px and `cfieldsAssign` 12 / 24 px (1-unit antialiasing), `metricsDash` 92 px (the live metrics chart redraws every load, same as Phases 11-13), `userInfo` 1414 px (the event list gained a row). The four requirement pages restyle as intended (the large bounding-box diffs on `reqOverview` / `reqMonitor` are the full-page body-font + table restyle).
+- No page-specific CSS fixes were needed (like Phase 13): no `tl-ui.css` changes in this phase. The CKEditor toolbar inside the `reqEdit` / `reqSpecEdit` scope editors is an untouched exclusion zone, as in the plan area.
+- Cache buster: `tl-ui.css?v=27` in `inc_head.tpl` (was 26).
 
 ### Closing phases
 

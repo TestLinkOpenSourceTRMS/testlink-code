@@ -14,7 +14,7 @@
              all_versions_displayed, latest_version_displayed, show_all_versions_btn, 
              dont_show_all_versions_btn, notes_req_overview, hlp_req_coverage_table'}
 
-{include file="inc_head.tpl" openHead="yes"}
+{include file="inc_head.tpl" openHead="yes" uiv2="yes"}
 
 {foreach from=$gui->tableSet key=idx item=matrix name="initializer"}
   {$tableID="table_$idx"}

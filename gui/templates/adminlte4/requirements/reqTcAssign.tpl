@@ -15,7 +15,7 @@ assign REQ to one test case
              check_uncheck_all_checkboxes,req_msg_norequirement,btn_assign,
              req_doc_id,req,scope,assigned_by,timestamp,requirement"}
           
-{include file="inc_head.tpl" openHead="yes"}
+{include file="inc_head.tpl" openHead="yes" uiv2="yes"}
 {include file="inc_jsCheckboxes.tpl"}
 {include file="inc_del_onclick.tpl"}
 

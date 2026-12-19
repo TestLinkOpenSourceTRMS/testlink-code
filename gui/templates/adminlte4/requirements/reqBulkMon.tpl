@@ -12,7 +12,7 @@ Purpose:
 
 {lang_get s='select_at_least_one_req' var="check_msg"}
 
-{include file="inc_head.tpl" openHead="yes"}
+{include file="inc_head.tpl" openHead="yes" uiv2="yes"}
 {include file="inc_jsCheckboxes.tpl"}
 {include file="inc_del_onclick.tpl"}
 

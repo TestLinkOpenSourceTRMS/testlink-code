@@ -18,7 +18,7 @@ rev: 20080924 - franciscom
 {assign var="action_url" value="$basehref$req_module$url_args"}
 
 {assign var="tree_id" value="req_tree"}
-{include file="inc_head.tpl" openHead="Yes"}
+{include file="inc_head.tpl" openHead="Yes" uiv2="yes"}
 {include file="drag_drop.inc.tpl"}
 </head>
 

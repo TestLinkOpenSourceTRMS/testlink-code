@@ -3,7 +3,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
 Purpose: show results for requirement specification search.
 *}
 
-{include file="inc_head.tpl" openHead='yes'}
+{include file="inc_head.tpl" openHead='yes' uiv2="yes"}
 {foreach from=$gui->tableSet key=idx item=matrix name="initializer"}
   {$tableID=$matrix->tableID}
   {if $smarty.foreach.initializer.first}

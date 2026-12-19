@@ -16,7 +16,7 @@ Form for searching through requirement specifications.
              title, scope, coverage, status, type'}
 
 
-{include file="inc_head.tpl"}
+{include file="inc_head.tpl" uiv2="yes"}
 <body>
 
 <h1 class="title">{$gui->mainCaption|escape}</h1>

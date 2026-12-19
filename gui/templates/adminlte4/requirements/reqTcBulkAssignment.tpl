@@ -17,7 +17,7 @@ Purpose: Requirements Bulk Assignment
              req_title_unassigned,check_uncheck_all_checkboxes,
              req_msg_norequirement,btn_assign,requirement"}
 
-{include file="inc_head.tpl" openHead="yes"}
+{include file="inc_head.tpl" openHead="yes" uiv2="yes"}
 {include file="inc_jsCheckboxes.tpl"}
 {include file="inc_del_onclick.tpl"}
 

@@ -15,7 +15,7 @@ Purpose: view requirement spec revision READ ONLY
 {/if}
 {assign var=this_template_dir value=$smarty.template|dirname}
 
-{include file="inc_head.tpl" openHead='yes' jsValidate="yes"}
+{include file="inc_head.tpl" openHead='yes' jsValidate="yes" uiv2="yes"}
 {include file="inc_ext_js.tpl"}
 
 <script type="text/javascript">

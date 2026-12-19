@@ -46,7 +46,7 @@ show message after an SQL operation
         	<p>{lang_get s='was_success'} {$action|default:"updated"}!</p>
     	</div>
   	{else}
-    	<div class="user_feedback">
+    	<div class="user_feedback tl-msg-success">
   	  	<p>{$item|default:"item"} {$name|escape} 
            {lang_get s='was_success'} {$action|default:"updated"}!</p>
   	</div>

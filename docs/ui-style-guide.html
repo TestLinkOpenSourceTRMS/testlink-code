@@ -402,9 +402,18 @@ This page is re-captured by each phase of the consistency plan.</p>
   <div class="alert alert-success" role="alert">Success message.</div>
   <div class="alert alert-warning" role="alert">Warning message.</div>
   <div class="alert alert-danger" role="alert">Error message.</div>
-  <p class="sg-note">Legacy feedback classes</p>
-  <div class="user_feedback">user_feedback: legacy message block</div>
-  <p class="sg-note mt-2">Toast</p>
+  <p class="sg-note">Legacy message blocks (Phase 9): same colours as the alerts above</p>
+  <div class="user_feedback" id="sg-m-feedback"><p>user_feedback: no type, neutral (info colours)</p></div>
+  <div class="user_feedback tl-msg-success" id="sg-m-success"><p>Test plan "Release 2.0" was successfully updated!</p></div>
+  <div class="info" id="sg-m-info">div.info</div>
+  <div class="warning" id="sg-m-warning">div.warning</div>
+  <div class="error" id="sg-m-error"><p>div.error with two paragraphs</p><p>Details of the failure.</p></div>
+  <p class="info" id="sg-m-pinfo">p.info (used by planView, tcStepEdit, reqImport)</p>
+  <div class="user_feedback" id="sg-m-empty"></div>
+  <p class="sg-note">The empty block above must not draw a box. Inline warning text next to a field: <span class="warning" id="sg-m-inline">name already exists</span></p>
+  <p class="sg-note mt-2">Toast for new code: <code>.tl-toast</code> (same colours as the toast of the AJAX toggles)</p>
+  <div class="tl-toast" role="status" id="sg-toast">&#10003; Test plan activated</div>
+  <p class="sg-note mt-2">Bootstrap toast</p>
   <div class="toast show" role="alert" style="position:static"><div class="toast-header"><strong class="me-auto">Toast</strong><small>now</small></div><div class="toast-body">A transient message.</div></div>
 </section>
 

@@ -959,3 +959,92 @@ html.tl-ui .tl-icon-btn-danger:hover {
   background: var(--bs-danger-bg-subtle);
   color: var(--bs-danger-text-emphasis);
 }
+
+/* ==========================================================================
+   MESSAGES AND FEEDBACK (Phase 9)
+   One look for the legacy message blocks, in the four Bootstrap alert colours:
+     div.error, p.error                       danger
+     div.warning, p.warning, div.warning_soft warning
+     div.success, div.tl-msg-success          success   (tl-msg-success: added by inc_update.tpl
+                                                          to its "operation succeeded" message)
+     div.info, p.info, div.user_feedback      info      (user_feedback can carry any kind of text,
+                                                          so without a type it is neutral)
+   Legacy: centred, bold, 110% text with no box; the colour was the only signal (and the orange of
+   .warning, #FF6600, has a contrast of only 3:1 on white). Now: left aligned, boxed, text on a pale
+   tint (contrast above 7:1), the same colours as Bootstrap's .alert.
+   Not changed: inline <span>/<td> with these classes (only the text colour of .warning is fixed),
+   div.messages (the blue banner of the execution pages: Phase 17), the dialogs of TLDialog (they
+   are Bootstrap modals already, and their buttons follow Phase 5), and the toast of tl_toggle.js
+   (its look is set inline by the script; .tl-toast below gives new code the same look).
+   Behaviour is untouched: no message text, order or condition changes.
+   ========================================================================== */
+html.tl-ui :is(div, p):is(.error, .warning, .warning_soft, .success, .tl-msg-success, .info, .user_feedback) {
+  --tl-msg-bg: var(--bs-info-bg-subtle);
+  --tl-msg-border: var(--bs-info-border-subtle);
+  --tl-msg-text: var(--bs-info-text-emphasis);
+  margin: 0 0 var(--tl-space-3);
+  padding: .6rem 1rem;
+  background: var(--tl-msg-bg);
+  border: 1px solid var(--tl-msg-border);
+  border-radius: var(--tl-radius);
+  color: var(--tl-msg-text);
+  font-size: var(--tl-fs-base);
+  font-weight: var(--tl-fw-label);
+  line-height: var(--tl-lh-base);
+  text-align: left;
+}
+html.tl-ui :is(div, p).error {
+  --tl-msg-bg: var(--bs-danger-bg-subtle);
+  --tl-msg-border: var(--bs-danger-border-subtle);
+  --tl-msg-text: var(--bs-danger-text-emphasis);
+}
+html.tl-ui :is(div, p):is(.warning, .warning_soft) {
+  --tl-msg-bg: var(--bs-warning-bg-subtle);
+  --tl-msg-border: var(--bs-warning-border-subtle);
+  --tl-msg-text: var(--bs-warning-text-emphasis);
+}
+html.tl-ui :is(div, p):is(.success, .tl-msg-success) {
+  --tl-msg-bg: var(--bs-success-bg-subtle);
+  --tl-msg-border: var(--bs-success-border-subtle);
+  --tl-msg-text: var(--bs-success-text-emphasis);
+}
+/* several <p> inside one block (inc_update.tpl): tight, and no extra space at the end */
+html.tl-ui :is(div, p):is(.error, .warning, .warning_soft, .success, .tl-msg-success, .info, .user_feedback) p {
+  margin: 0;
+}
+html.tl-ui :is(div, p):is(.error, .warning, .warning_soft, .success, .tl-msg-success, .info, .user_feedback) p + p {
+  margin-top: var(--tl-space-1);
+}
+/* an empty block must not draw an empty box (the legacy one had only 3 px of padding) */
+html.tl-ui :is(div, p):is(.error, .warning, .warning_soft, .success, .tl-msg-success, .info, .user_feedback):empty {
+  display: none;
+}
+/* links inside a message keep the message colour and stay underlined */
+html.tl-ui :is(div, p):is(.error, .warning, .warning_soft, .success, .tl-msg-success, .info, .user_feedback) a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+/* inline warning text (a span / td next to a field, often filled by script): same text colour,
+   without the box. The legacy orange failed the 4.5:1 contrast rule. */
+html.tl-ui :is(span, td, label, small, b).warning {
+  color: var(--bs-warning-text-emphasis);
+  font-size: inherit;                /* legacy: 110% */
+  font-weight: var(--tl-fw-label);
+}
+
+/* a toast for new code (the same colours as the one drawn by tl_toggle.js):
+   <div class="tl-toast" role="status">Saved</div>; the caller decides where it is placed */
+html.tl-ui .tl-toast {
+  display: inline-block;
+  max-width: 22rem;
+  padding: .55rem .9rem;
+  background: #146c43;
+  border: 2px solid #fff;
+  border-radius: .4rem;
+  box-shadow: 0 .4rem 1rem rgba(0, 0, 0, .4);
+  color: #fff;
+  font-size: .95rem;
+  font-weight: 600;
+  line-height: 1.3;
+}

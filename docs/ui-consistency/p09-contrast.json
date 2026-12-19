@@ -1,0 +1,13 @@
+{
+ "note": "WCAG contrast of message text on its tint, computed from the Bootstrap 5.3 variables",
+ "ratios": {
+  "info": 7.65,
+  "success": 10.35,
+  "warning": 7.21,
+  "danger": 10.22,
+  "legacy_warning_orange_on_white": 2.94,
+  "new_inline_warning_on_white": 7.99,
+  "legacy_error_firebrick_on_white": 6.68,
+  "toast_white_on_146c43": 6.45
+ }
+}

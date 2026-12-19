@@ -257,3 +257,31 @@ CSS cannot add a missing `title` or `alt` to an old icon. Add them in the templa
 
 - `docs/ui-style-guide.html`, sections 6 and 9, shows the tables, the status-colour hover and both icon patterns.
 - `node tools/ui-contrast.js` still covers the buttons. The table header is white on the primary colour (4.5:1).
+
+## Messages and feedback (Phase 9)
+
+Everything is in `tl-ui.css`, scoped to `html.tl-ui`. Pages that have not opted in are unchanged. No message text, order or condition changes: this phase is only the look.
+
+| Legacy markup | Variant | Where it comes from |
+|---|---|---|
+| `div.error`, `p.error` | danger | `inc_update.tpl` (failed operation), controllers |
+| `div.warning`, `p.warning`, `div.warning_soft` | warning | `inc_update.tpl` (soft feedback), forms |
+| `div.success`, `div.tl-msg-success` | success | `inc_update.tpl` adds `tl-msg-success` to its "operation succeeded" message |
+| `div.info`, `p.info` | info | pages that show an import result, a hint, "no data" |
+| `div.user_feedback` | info (neutral) | `inc_update.tpl`, history and event pages. It can carry any kind of text, so without a type it is neutral. |
+
+Look: left aligned, boxed, text on a pale tint, in the same colours as Bootstrap's `.alert`. The legacy look was centred, bold and 110% with no box, and the colour was the only signal.
+
+Knowledge is power: why the new colours. The legacy `.warning` orange (`#FF6600`) has a contrast of only 3:1 on white, below the 4.5:1 rule. Text on the pale tints is at 7:1 or better (measured values are in `docs/ui-consistency/p09-contrast.json`).
+
+What is not touched, on purpose:
+- Inline `span`/`td` with these classes keep their place; only the text colour of `.warning` is fixed. This covers text that scripts fill in next to a field.
+- `div.messages`, the blue banner of the execution pages: it comes with the Execution phase (17).
+- Dialogs (`TLDialog`): they are Bootstrap modals already, and their buttons follow the Phase 5 button rules.
+- The toast of the AJAX toggles: its look is set inline by `tl_toggle.js`. New code that needs a toast uses `.tl-toast`, which has the same colours.
+- Empty blocks: `div.user_feedback:empty` is hidden, so an empty block never draws an empty box. A block that holds only a space or a line break will still show as a thin box; remove the empty element in the template when its page is migrated.
+
+### Checking your work
+
+- `docs/ui-style-guide.html`, section 7, shows every variant, the empty block and the inline warning.
+- `node tools/ui-matrix.js --label x --force-tl-ui` previews the look on pages that are not opted in yet.

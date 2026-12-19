@@ -2,7 +2,7 @@
 
 - Project: `tl20-git` (TestLink 2.0, theme `adminlte4`, templates in `gui/templates/adminlte4`)
 - Date: 2026-12-18
-- Status: **IN PROGRESS.** Phases 0-12 done (through the simple admin CRUD rollout); Phases 13-18 remaining.
+- Status: **IN PROGRESS.** Phases 0-13 done (through the search / navigation shells rollout); Phases 14-18 remaining.
 - Reference ("golden") page: **Assign Test Case Execution** after the fixes of `docs/PLAN_adminlte4_assign_exec_ux.md` (screenshot of 2026-12-18 22:39).
 - Scope: the `adminlte4` theme only. The `dashio` theme and `gui/templates/conf/input_dimensions.conf` (shared with dashio) are **not** changed.
 - Hard rule: **no regressions.** Every phase is small, ships alone, can be switched off, and is verified before the next one starts.
@@ -242,7 +242,7 @@ Every rollout phase follows the **recipe** of section 6. Order: from lowest risk
 |---|---|---|
 | **11** | Plan management: `plan/*` (19) | Already half migrated (assign, toggles, toasts); good first real rollout |
 | **12** | Simple admin CRUD: `project` 3, `platforms` 6, `keywords` 5, `cfields` 7, `issuetrackers` 4, `codetrackers` 2, `usermanagement` 9, `events` 2 (38) | Same structure (list + edit form): the biggest consistency win for the least risk |
-| **13** | Search and navigation shells: `search` 3, `searchForm.tpl`, `content.tpl`, `mainPage.tpl`, `workAreaSimple` | Entry points everybody sees |
+| **13** | Search and navigation shells: `search` 3, `searchForm.tpl`, `content.tpl`, `mainPage.tpl`, `workAreaSimple` | Entry points everybody sees | (DONE 2026-12-19, see outcome below) |
 | **14** | Requirements `requirements/*` (34) | Many forms and compare views (inline-style heavy), no execution logic |
 | **15** | Results and reports `results/*` (32) | Read-only, but print layouts and charts: check print CSS and exports |
 | **16** | Login, feedback, attachments: `login` 5, `feedback` 7, `attachments` 3 | Small, visible, self-contained |
@@ -271,6 +271,19 @@ Opted in: every existing template of the eight simple admin CRUD areas (32 files
 - Cache buster: `tl-ui.css?v=25` in `inc_head.tpl` (was 21 before this phase).
 - No regressions anywhere: full comparison of the 36-page matrix against the pre-rollout baseline shows 0 new console errors, 0 new overflows; the only metric diffs are the intended ones - legacy-skin buttons removed on the opted-in pages (plan + usermanagement + the Phase 12 areas) and the two overflow fixes above (`planEdit`, `cfieldsEdit`, `projectView`). The three screenshot-only diffs vs `p11-verify` (`buildView`, `planAddTC`, `buildEdit`) measure 1px / 15px / 0px of antialiasing jitter (max colour delta 2): no functional change.
 - Matrix scope note: `usersAssign` was already opted in during Phase 10/11 (not counted in the 32); the export/import pages of the eight areas are opted in but not in the matrix page list yet (covered by the shared layers, same as the Phase 11 export/import pages).
+
+#### Phase 13 outcome (2026-12-19, DONE)
+
+Opted in (the live pages of this area): `search/searchResults.tpl` (the full-text search page, `lib/search/searchMgmt.php`: the only of the three `search/` templates that renders a full document), `workAreaSimple.tpl` (the generic simple work-area shell: title + content + link), and `mainPage.tpl` (the home dashboard, the first page after login). `mainPage.tpl` is a standalone document without an `inc_head` include (it loads its own assets, like `navBar.tpl`), so its opt-in is the kill-switch-guarded `html.tl-ui` class on `<html>` plus the `tl-ui.css` link, both behind `$tlUiEnabled` exactly as in `inc_head.tpl`.
+
+- **Not opted in, and why** (the plan's area list did not match what the code renders; documented here so Phase 20 does not chase ghosts): `search/searchForm.tpl` and `search/searchGUI.inc.tpl` render inside `searchResults.tpl` (no own document, they inherit its opt-in); the root `searchForm.tpl` is **dead** in this theme (no controller displays it - `lib/search/searchForm.php` displays `tcSearchForm.tpl`, the F3-area template of Phase 18); `content.tpl` is a stale dashio-era sidebar sample (links to `*.html` demo pages) superseded by `aside.tpl`, never rendered.
+- The navigation shells were already AdminLTE 4 since the Phase 3 chrome work: `main.tpl` (shell + footer), `navBar.tpl` (titlebar), `aside.tpl` (sidebar, restyled per page through the pages' `testlink.css`/`tl-ui.css`). They have no `inc_head` and no Dashio look left to replace; they needed no flag. The `home` frame of the matrix (shell + titlebar + mainframe) covers them.
+- Matrix runs: `docs/ui-consistency/p13-baseline` (before), `p13-verify` (after).
+- Every opted-in page: legacy-skin buttons 0 (fullTextSearch was 1 - the `{#BUTTON_CLASS#}` placeholder renders literally on this page, so the legacy `navbar.gif` button rule applied; the layer's dialect-3 rule now wins), no new console errors (the single pre-existing `Permissions policy violation: unload` log from ExtJS on fullTextSearch is unchanged in both runs), no 404 / PHP errors, no horizontal overflow at 1000x800 and 1440x900.
+- `home`: the mainframe document now carries `html.tl-ui` (body font Source Sans 3 14px, the same stack and size as the other opted-in pages); the dashboard chart card is unchanged; no overflow at either viewport.
+- No page-specific CSS fixes were needed (unlike Phases 11/12): no `tl-ui.css` changes in this phase.
+- No regressions anywhere: full comparison of the 36-page matrix against `p13-baseline` shows 68 identical pages and zero metric diffs on the rest; the 8 screenshot-only diffs all measure 1-198 px inside a <=8px-tall strip (or a 33px-wide strip) and are live-clock content (reqOverview `20:46:56` -> `20:51:37`, metricsDash `20:47:13` -> `20:51:53`, the userInfo event list gained a row: `20:50:43` on top) or antialiasing (usersView 4px, buildView 1px, planAddTC_feat 21px, buildEdit_create 6px): no layout change, verified by cropping the diff regions of both runs.
+- Cache buster: `tl-ui.css?v=26` in `inc_head.tpl` (was 25) and `mainPage.tpl`.
 
 ### Closing phases
 

@@ -1904,3 +1904,18 @@ div.workBack {
 .tl-nav-pane #collapse_tree {
   font-size: .8125rem !important;
 }
+
+/* ==========================================================================
+   Phase 10: shared navigators. These classes replace inline styles that used to sit in
+   inc_filter_panel.tpl, inc_tree_control.tpl, tree_control_add_tc_navigator.inc.tpl and
+   the four tree pages. For pages that have not opted in to tl-ui.css they reproduce the
+   old inline values exactly; tl-ui.css takes over (html.tl-ui) for pages that opted in.
+   ========================================================================== */
+html:not(.tl-ui) .tl-fp-vis { overflow: visible; }
+html:not(.tl-ui) .tl-fp-body { padding-top: 3px; overflow: visible; }
+html:not(.tl-ui) .tl-fp-w98 { width: 98%; }
+html:not(.tl-ui) input[data-tl-sm] { font-size: 90%; }
+html:not(.tl-ui) div.tl-tree-ctrl { padding: 3px; padding-left: 9px; border: 1px solid #99BBE8; }
+html:not(.tl-ui) #tree_div.tl-tree-box { overflow: auto; height: 100%; border: 1px solid #c3daf9; }
+html:not(.tl-ui) .tl-nav-wrap { display: contents; }   /* inert box: children lay out as before */
+html:not(.tl-ui) .tl-nav-m3 { margin: 3px; }

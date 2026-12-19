@@ -285,3 +285,29 @@ What is not touched, on purpose:
 
 - `docs/ui-style-guide.html`, section 7, shows every variant, the empty block and the inline warning.
 - `node tools/ui-matrix.js --label x --force-tl-ui` previews the look on pages that are not opted in yet.
+
+## Shared navigators and trees (Phase 10)
+
+The filter panel (`inc_filter_panel.tpl`), the Expand / Collapse buttons (`inc_tree_control.tpl`, `tree_control_add_tc_navigator.inc.tpl`) and the tree page of each feature are shared by many pages. This phase does not change how any page looks unless it opted in. It only replaces inline styles with classes, so that `tl-ui.css` can govern them without `!important`.
+
+| Was (inline style) | Now (class) | Page that has not opted in | Page that opted in |
+|---|---|---|---|
+| `style="overflow: visible;"` on panels and the settings table | `tl-fp-vis` | identical (`html:not(.tl-ui)` rule in `testlink.css`) | same rule in `tl-ui.css` |
+| `style="padding-top: 3px; overflow: visible;"` on the panel body | `tl-fp-body` | identical | same |
+| `style="width:98%;"` on the `smallGrey` tables | `tl-fp-w98` | identical | same |
+| `style="font-size: 90%;"` on buttons and checkboxes | `data-tl-sm="1"` | identical | removed: the Phase 5 button size governs |
+| tree buttons box (`padding`, `border:1px solid #99BBE8`) | `tl-tree-ctrl` | identical | no frame, buttons side by side |
+| `<div id="tree_div" style="overflow:auto; height:100%; border:...">` | `class="tl-tree-box"` | identical | fills the remaining height, own scrollbar, card border |
+| `<div style="margin: 3px;">` (add test cases tree) | `tl-nav-m3` | identical | no extra margin |
+
+New wrapper `div.tl-nav-wrap` around the title, filter panel and tree in `execNavigator`, `tcTree`, `reqSpecListTree` and `planAddTCNavigator`. On pages that have not opted in it is `display: contents` (it has no box, so nothing moves). On a page that opted in it is the same padded column as the pilot `.tl-nav-pane`: exactly as tall as the frame, the tree takes the remaining height.
+
+Knowledge is power: the Settings and Filters panels become real ExtJS panels at run time (`inc_filter_panel_js.tpl`), and the Phase 7 panel rules skip real ExtJS panels on purpose. That is why `.tl-nav-wrap` has its own panel rules.
+
+What is not touched: Wunderbaum and ExtJS tree internals, and the pilot `planTCNavigator.tpl` (it keeps `.tl-nav-pane`).
+
+Known leftover: `inc_filter_panel.tpl` line 549 has a typing error (`" "style=` with a stray quote), so that padding was never applied. It is left as it is, because fixing it would change how that page looks today. Clean it up when the page opts in.
+
+Known leftover 2: the Expand / Collapse tree buttons take their class from {#BUTTON_CLASS#}, which only some navigator templates load (input_dimensions.conf). Where it is not loaded (requirements and add-test-cases trees) the two buttons render as plain grey buttons, not primary blue as in the pilot. Fixing it means loading the config in those templates, which changes how they look today, so it goes with their own opt-in phase.
+
+The four navigators opt in with their feature: add-test-cases tree with Plan management (11), requirements tree (14), execution tree (17), test specification tree (18). Until then `node tools/ui-matrix.js --label x --force-tl-ui` previews them.

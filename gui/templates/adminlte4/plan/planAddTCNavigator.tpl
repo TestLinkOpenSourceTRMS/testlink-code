@@ -93,8 +93,9 @@ function pre_submit()
  * Above included file closes <head> tag and opens <body>, so this is not done here.
  *}
   
+<div class="tl-nav-wrap">{* inert unless the page opts in to tl-ui.css *}
 <h1 class="title">{$gui->title_navigator}</h1>
-<div style="margin: 3px;">
+<div class="tl-nav-m3">
 
 {if $gui->loadRightPaneAddTC}
   {* MOLIII *}  
@@ -102,8 +103,9 @@ function pre_submit()
 
 {include file='inc_filter_panel.tpl'}
 {include file="tree_control_add_tc_navigator.inc.tpl"}
-<div id="tree_div" style="overflow:auto; height:100%;border:1px solid #c3daf9;"></div>
+<div id="tree_div" class="tl-tree-box"></div>
 
+</div>{* /tl-nav-wrap *}
 <script type="text/javascript"></script>
 </body>
 </html>

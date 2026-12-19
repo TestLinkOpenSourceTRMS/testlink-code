@@ -120,9 +120,11 @@ treeCfg.cookiePrefix='{$gui->ajaxTree->cookiePrefix}';
  *}
   
 
+<div class="tl-nav-wrap">{* inert unless the page opts in to tl-ui.css *}
 <h1 class="title">{$gui->pageTitle}</h1>
 {include file='inc_filter_panel.tpl'}
 {include file="inc_tree_control.tpl"}
-<div id="tree_div" style="overflow:auto; height:100%;border:1px solid #c3daf9;"></div>
+<div id="tree_div" class="tl-tree-box"></div>
+</div>{* /tl-nav-wrap *}
 </body>
 </html>

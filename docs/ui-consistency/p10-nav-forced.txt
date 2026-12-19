@@ -1,0 +1,7 @@
+﻿{"executeTest":"http://localhost/tl20-git/lib/execute/execNavigator.php?setting_testplan=2&tproject_id=1&tplan_id=2","reqSpecMgmt":"http://localhost/tl20-git/lib/requirements//reqSpecListTree.php?tproject_id=1&tplan_id=2","planAddTC":"http://localhost/tl20-git/lib/plan/planAddTCNavigator.php?loadRightPaneAddTC=0&tproject_id=1&tplan_id=2"}
+normal exec {"vScroll":true,"hScroll":false,"treeBox":{"h":900,"bottom":1720}}
+normal reqSpec {"vScroll":true,"hScroll":false,"treeBox":{"h":900,"bottom":1369}}
+normal planAddTC {"vScroll":false,"hScroll":false,"treeBox":{"h":68,"bottom":633}}
+forced exec {"vScroll":false,"hScroll":false,"treeBox":{"h":128,"bottom":1112}}
+forced reqSpec {"vScroll":false,"hScroll":false,"treeBox":{"h":332,"bottom":892}}
+forced planAddTC {"vScroll":false,"hScroll":false,"treeBox":{"h":232,"bottom":892}}

@@ -76,15 +76,15 @@
 </style>
 
 {if $control->display_settings}
-  <div id="settings_panel" style="overflow: visible;">
-    <div class="x-panel-header x-unselectable" style="overflow: visible;">
+  <div id="settings_panel" class="tl-fp-vis">
+    <div class="x-panel-header x-unselectable tl-fp-vis">
       {$labels.caption_nav_settings}
     </div>
 
-    <div id="settings" class="x-panel-body" style="padding-top: 3px;overflow: visible;">
+    <div id="settings" class="x-panel-body tl-fp-body">
       <input type='hidden' id="tpn_view_settings" name="tpn_view_status"  value="0" />
 
-      <table class="smallGrey" style="width:98%;overflow: visible;">
+      <table class="smallGrey tl-fp-w98 tl-fp-vis">
 
       {if $control->settings.setting_testplan}
         <tr>
@@ -148,7 +148,7 @@
                        id="cbsetting_refresh_tree_on_action"
                        name="setting_refresh_tree_on_action"
                        {if $control->settings.setting_refresh_tree_on_action.selected} checked {/if}
-                       style="font-size: 90%;" onclick="this.form.submit()"/>
+                       data-tl-sm="1" onclick="this.form.submit()"/>
             </td>
           </tr>
       {/if}
@@ -166,7 +166,7 @@
              id="cbsetting_get_parent_child_relation"
              name="setting_get_parent_child_relation"
              {if $control->settings.setting_get_parent_child_relation.selected} checked {/if}
-             style="font-size: 90%;" onclick="this.form.submit()"/>
+             data-tl-sm="1" onclick="this.form.submit()"/>
             </td>
           </tr>
       {/if}
@@ -237,9 +237,9 @@
       {$labels.caption_nav_filters}
     </div>
 
-  <div id="filters" class="x-panel-body exec_additional_info" style="padding-top: 3px;overflow: visible;">
+  <div id="filters" class="x-panel-body exec_additional_info tl-fp-body">
     
-    <table class="smallGrey" style="width:98%;">
+    <table class="smallGrey tl-fp-w98">
 
     {if $control->filters.filter_tc_id}
       <tr>
@@ -501,20 +501,20 @@
              value="{$labels.btn_apply_filter}"
              id="doUpdateTree"
              name="doUpdateTree"
-             style="font-size: 90%;" />
+             data-tl-sm="1" />
 
       <input class="{#BUTTON_CLASS#}" type="submit"
              value="{$labels.btn_reset_filters}"
              id="doResetTree"
              name="btn_reset_filters"
-             style="font-size: 90%;" />
+             data-tl-sm="1" />
       
       {if $control->filters.filter_custom_fields}
       <input class="{#BUTTON_CLASS#}" type="submit"
              value="{$control->filters.filter_custom_fields.btn_label}"
              id="doToggleCF"
              name="btn_toggle_cf"
-             style="font-size: 90%;" />
+             data-tl-sm="1" />
       {/if}
       
       {if $control->filter_mode_choice_enabled}
@@ -527,7 +527,7 @@
                id="toggleFilterMode"  
                name="{$control->filter_mode_button_name}"
                value="{$control->filter_mode_button_label}"
-               style="font-size: 90%;"  />
+               data-tl-sm="1"  />
           {/if}
           
     </div>
@@ -549,7 +549,7 @@
     <div id="settings" class="x-panel-body exec_additional_info" "style="padding-top: 3px;">
       <input type='hidden' id="tpn_view_settings" name="tpn_view_status"  value="0" />
 
-      <table class="smallGrey" style="width:98%;">
+      <table class="smallGrey tl-fp-w98">
 
       {if $control->settings.setting_refresh_tree_on_action}
         <tr>
@@ -564,7 +564,7 @@
                        id="cbsetting_refresh_tree_on_action"
                        name="setting_refresh_tree_on_action"
                        {if $control->settings.setting_refresh_tree_on_action.selected} checked {/if}
-                       style="font-size: 90%;" onclick="this.form.submit();" />
+                       data-tl-sm="1" onclick="this.form.submit();" />
             </td>
           </tr>
       {/if}
@@ -581,9 +581,9 @@
     {$labels.caption_nav_filters}
   </div>
 
-  <div id="filters" class="x-panel-body exec_additional_info" style="padding-top: 3px; overflow: visible;">
+  <div id="filters" class="x-panel-body exec_additional_info tl-fp-body">
 
-  <table class="smallGrey" style="width:98%;">
+  <table class="smallGrey tl-fp-w98">
 
   {if $control->filters.filter_doc_id}
     <tr>
@@ -718,20 +718,20 @@
            value="{$labels.btn_apply_filter}"
            id="doUpdateTree"
            name="doUpdateTree"
-           style="font-size: 90%;" />
+           data-tl-sm="1" />
 
     <input class="{#BUTTON_CLASS#}" type="submit"
            value="{$labels.btn_reset_filters}"
            id="doResetTree"
            name="btn_reset_filters"
-           style="font-size: 90%;" />
+           data-tl-sm="1" />
     
     {if $control->filters.filter_custom_fields}
       <input class="{#BUTTON_CLASS#}" type="submit"
              value="{$control->filters.filter_custom_fields.btn_label}"
              id="doToggleCF"
              name="btn_toggle_cf"
-             style="font-size: 90%;" />
+             data-tl-sm="1" />
     {/if}
     
     {if $control->filter_mode_choice_enabled}
@@ -744,7 +744,7 @@
              id="toggleFilterMode"  
              name="{$control->filter_mode_button_name}"
              value="{$control->filter_mode_button_label}"
-             style="font-size: 90%;"  />
+             data-tl-sm="1"  />
     {/if}
 
   </div>
@@ -755,7 +755,7 @@
 
 {if $control->draw_tc_unassign_button}
   <input class="{#BUTTON_CLASS#}" type="button" 
-         style="font-size: 90%;"
+         data-tl-sm="1"
          name="removen_all_tester_assignments"
          value="{$labels.btn_bulk_remove}"
          onclick="javascript:delete_testers_from_build({$control->settings.setting_build.selected});"
@@ -763,7 +763,7 @@
 {/if}
 {*  remove till more time to understand 20190114  *}
 {if false && $control->draw_tc_assignment_bulk_copy_button}
-  <input type="button" style="font-size: 90%;"
+  <input type="button" data-tl-sm="1"
          name="copy_tester_assignments"
          value="{$labels.btn_bulk_copy}"
          onclick="javascript:copy_tester_assignments_from_build({$control->settings.setting_build.selected});"

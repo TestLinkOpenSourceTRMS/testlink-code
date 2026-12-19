@@ -11,15 +11,15 @@
 
 {lang_get var=labels s='expand_tree, collapse_tree, show_whole_spec_on_right_panel'}
 
-<div class="x-panel-body exec_additional_info" style="padding:3px; padding-left: 9px;border:1px solid #99BBE8;">
+<div class="x-panel-body exec_additional_info tl-tree-ctrl">
 
 <input type="button" value="{$labels.expand_tree}" id="expand_tree" name="expand_tree" 
-       onclick="tree.expandAll();" style="font-size: 90%;" />
+       onclick="tree.expandAll();" data-tl-sm="1" />
 
 <input type="button" value="{$labels.collapse_tree}" id="collapse_tree" name="collapse_tree" 
-       onclick="tree.collapseAll();" style="font-size: 90%;" />
+       onclick="tree.collapseAll();" data-tl-sm="1" />
 
 <input type="button" value="{$labels.show_whole_spec_on_right_panel}" id="show_whole_test_spec" name="show_whole_test_spec" 
-       onclick="javascript:ETS({$gui->ajaxTree->root_node->id});" style="font-size: 90%;" />
+       onclick="javascript:ETS({$gui->ajaxTree->root_node->id});" data-tl-sm="1" />
 
 </div>

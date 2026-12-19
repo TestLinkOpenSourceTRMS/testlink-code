@@ -1048,3 +1048,95 @@ html.tl-ui .tl-toast {
   font-weight: 600;
   line-height: 1.3;
 }
+
+/* ==========================================================================
+   SHARED NAVIGATORS AND TREES (Phase 10)
+   Filter panel (inc_filter_panel.tpl), tree buttons (inc_tree_control.tpl) and the tree page
+   of every feature. The inline styles of those templates became classes (tl-fp-*, tl-tree-*,
+   tl-nav-*), so these rules can govern them without !important. Pages that do not opt in keep
+   the old values through html:not(.tl-ui) rules in testlink.css.
+   - .tl-nav-wrap   page wrapper of the four navigators that were not yet in a .tl-nav-pane
+                    (exec, test specification, requirements, add test cases). Same geometry as the
+                    pilot .tl-nav-pane: padded flex column exactly as tall as the frame, the tree
+                    takes the remaining height and scrolls in its own box.
+   - Wunderbaum / ExtJS tree internals are not touched.
+   ========================================================================== */
+html.tl-ui .tl-nav-wrap {
+  --tl-control-h: var(--tl-control-h-compact);
+  box-sizing: border-box;
+  height: 100vh;
+  padding: .5rem .75rem;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  font-family: var(--tl-font);
+  font-size: var(--tl-fs-base);
+}
+html.tl-ui .tl-nav-wrap > *,
+html.tl-ui .tl-nav-wrap > .tl-nav-m3 > * {
+  flex-shrink: 0;
+  min-width: 0;
+  max-width: 100%;
+}
+html.tl-ui .tl-nav-m3 { display: contents; }
+html.tl-ui .tl-nav-wrap #filter_panel_form > .btn { margin: .6rem 0; }
+
+/* the tree box: fills the remaining height and scrolls inside itself */
+html.tl-ui .tl-nav-wrap #tree_div.tl-tree-box {
+  flex: 1 1 auto;
+  min-height: 8rem;
+  overflow: auto;
+  background: var(--tl-surface-card);
+  border: 1px solid var(--tl-border);
+  border-radius: var(--tl-radius-md);
+}
+
+/* Settings / Filters panels. At run time inc_filter_panel_js.tpl turns them into real ExtJS
+   panels (x-panel > x-panel-bwrap > x-panel-body), which the Phase 7 rules skip on purpose.
+   So inside the navigator wrapper they get the same AdminLTE look the pilot pane has. */
+html.tl-ui .tl-nav-wrap .x-panel-header {
+  background: var(--tl-panel-head);
+  background-image: none;
+  color: var(--bs-body-color);
+  font: var(--tl-fw-heading) var(--tl-fs-sm) var(--tl-font);
+  border: 1px solid var(--tl-border);
+  border-radius: var(--tl-radius-md) var(--tl-radius-md) 0 0;
+  padding: .35rem .6rem;
+}
+html.tl-ui .tl-nav-wrap .x-panel-body {
+  background: var(--tl-surface-card);
+  border: 1px solid var(--tl-border);
+  border-top: 0;
+  border-radius: 0 0 var(--tl-radius-md) var(--tl-radius-md);
+  padding: .5rem .6rem;
+  margin-bottom: .6rem;
+  width: auto;                       /* legacy .exec_additional_info is 98% */
+}
+/* geometry that the inline styles used to give the filter panels (also on the pilot pane) */
+html.tl-ui .tl-fp-vis { overflow: visible; }
+html.tl-ui .x-panel-body.tl-fp-body {
+  padding-top: 3px;
+  overflow: visible;
+}
+html.tl-ui table.tl-fp-w98 { width: 98%; }
+html.tl-ui .tl-nav-wrap table.smallGrey {
+  border: 0;
+  margin: 0;
+  font-size: var(--tl-fs-sm);
+}
+html.tl-ui .tl-nav-wrap table.smallGrey td {
+  padding: .2rem .4rem .2rem 0;
+  vertical-align: middle;
+}
+html.tl-ui .tl-nav-wrap .exec_additional_info { color: var(--bs-body-color); }
+
+/* Expand / Collapse tree row: no frame, buttons side by side */
+html.tl-ui div.x-panel-body.tl-tree-ctrl:not(.x-panel > .x-panel-body, .x-panel-bwrap > .x-panel-body, .x-window *) {
+  display: flex;
+  gap: .4rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  margin-bottom: .6rem;
+}

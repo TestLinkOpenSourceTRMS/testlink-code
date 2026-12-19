@@ -1,0 +1,236 @@
+﻿tree: 2 nodes, clicked: QA (1)
+{
+ "path": "general/frmWorkArea.php",
+ "htmlClass": "",
+ "bodyClass": "workbench-body",
+ "bodyFont": "\"Helvetica Neue\"",
+ "bodyFontSize": "14px",
+ "scrollH": 900,
+ "clientH": 900,
+ "bodyScrollH": 900,
+ "vScroll": false,
+ "hScroll": false,
+ "overflowCulprits": [],
+ "css": [
+  "adminlte.min.css",
+  "all.min.css",
+  "testlink.css?v=2",
+  "frame.css?v=1",
+  "bootstrap.min.css",
+  "bootstrap-theme.min.css"
+ ],
+ "heights": {},
+ "lowest": [
+  {
+   "e": "body.workbench-body",
+   "bottom": 900,
+   "mb": "0px",
+   "pb": "0px",
+   "pos": "static",
+   "disp": "flex"
+  },
+  {
+   "e": "div.workbench-frames",
+   "bottom": 900,
+   "mb": "0px",
+   "pb": "0px",
+   "pos": "static",
+   "disp": "flex"
+  },
+  {
+   "e": "iframe.treeframe",
+   "bottom": 865,
+   "mb": "0px",
+   "pb": "0px",
+   "pos": "static",
+   "disp": "block"
+  },
+  {
+   "e": "iframe.workframe",
+   "bottom": 865,
+   "mb": "0px",
+   "pb": "0px",
+   "pos": "static",
+   "disp": "block"
+  }
+ ]
+}
+{
+ "path": "plan/planTCNavigator.php",
+ "htmlClass": "tl-ui  ext-strict",
+ "bodyClass": "   ext-webkit ext-safari ext-safari4",
+ "bodyFont": "\"Source Sans 3\"",
+ "bodyFontSize": "14px",
+ "scrollH": 865,
+ "clientH": 865,
+ "bodyScrollH": 865,
+ "vScroll": false,
+ "hScroll": false,
+ "overflowCulprits": [],
+ "css": [
+  "adminlte.min.css",
+  "all.min.css",
+  "tl-ui.css?v=19",
+  "chosen.css",
+  "reset-min.css",
+  "ext-all.css",
+  "GridFilters.css",
+  "RangeMenu.css",
+  "font-awesome.min.css",
+  "wunderbaum.css"
+ ],
+ "heights": {
+  "btn": {
+   "n": 6,
+   "min": 26,
+   "max": 26
+  },
+  "textInput": {
+   "n": 12,
+   "min": 22,
+   "max": 26
+  },
+  "chosenMulti": {
+   "n": 1,
+   "min": 26,
+   "max": 26
+  },
+  "chosenSingle": {
+   "n": 9,
+   "min": 26,
+   "max": 26
+  }
+ },
+ "lowest": [
+  {
+   "e": "body.ext-webkit",
+   "bottom": 865,
+   "mb": "0px",
+   "pb": "0px",
+   "pos": "static",
+   "disp": "flow-root"
+  },
+  {
+   "e": "div.tl-nav-pane",
+   "bottom": 865,
+   "mb": "0px",
+   "pb": "8px",
+   "pos": "static",
+   "disp": "flex"
+  },
+  {
+   "e": "div#tree_div.wunderbaum",
+   "bottom": 856.8,
+   "mb": "0px",
+   "pb": "0px",
+   "pos": "static",
+   "disp": "block"
+  },
+  {
+   "e": "div.wb-list-container",
+   "bottom": 854.8,
+   "mb": "0px",
+   "pb": "0px",
+   "pos": "relative",
+   "disp": "block"
+  },
+  {
+   "e": "span.wb-node",
+   "bottom": 776.8,
+   "mb": "0px",
+   "pb": "0px",
+   "pos": "absolute",
+   "disp": "block"
+  }
+ ],
+ "selectLook": {
+  "bgImage": "url(\"data:image/svg+xml,%3csvg",
+  "appearance": "none",
+  "radius": "4px",
+  "border": "rgb(222, 226, 230)"
+ },
+ "h1Font": "\"Source Sans 3\""
+}
+{
+ "path": "plan/tc_exec_assignment.php",
+ "htmlClass": "tl-ui  ext-strict",
+ "bodyClass": "tl-assign-exec   ext-webkit ext-safari ext-safari4",
+ "bodyFont": "\"Source Sans 3\"",
+ "bodyFontSize": "14px",
+ "scrollH": 865,
+ "clientH": 865,
+ "bodyScrollH": 865,
+ "vScroll": false,
+ "hScroll": false,
+ "overflowCulprits": [],
+ "css": [
+  "adminlte.min.css",
+  "all.min.css",
+  "tl-ui.css?v=19",
+  "chosen.css",
+  "ext-all.css",
+  "GridFilters.css",
+  "RangeMenu.css"
+ ],
+ "heights": {
+  "btn": {
+   "n": 6,
+   "min": 32,
+   "max": 32
+  },
+  "textInput": {
+   "n": 2,
+   "min": 28,
+   "max": 28
+  },
+  "chosenMulti": {
+   "n": 2,
+   "min": 32,
+   "max": 32
+  }
+ },
+ "lowest": [
+  {
+   "e": "body.tl-assign-exec",
+   "bottom": 865,
+   "mb": "0px",
+   "pb": "0px",
+   "pos": "static",
+   "disp": "flow-root"
+  },
+  {
+   "e": "form#tc_exec_assignment",
+   "bottom": 424.7,
+   "mb": "0px",
+   "pb": "0px",
+   "pos": "static",
+   "disp": "block"
+  },
+  {
+   "e": "div#tc_exec_assignment_cb.workBack",
+   "bottom": 424.7,
+   "mb": "8px",
+   "pb": "28px",
+   "pos": "static",
+   "disp": "block"
+  },
+  {
+   "e": "div#div_3",
+   "bottom": 395.7,
+   "mb": "0px",
+   "pb": "0px",
+   "pos": "static",
+   "disp": "block"
+  },
+  {
+   "e": "table#the-table-1.table",
+   "bottom": 395.7,
+   "mb": "0px",
+   "pb": "0px",
+   "pos": "static",
+   "disp": "table"
+  }
+ ],
+ "h3Font": "\"Source Sans 3\"",
+ "h1Font": "\"Source Sans 3\""
+}

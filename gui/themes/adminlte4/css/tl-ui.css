@@ -249,7 +249,7 @@ html.tl-ui .tl-btn-row {
 
 /* 2 + 3. text inputs, selects, textareas: Bootstrap look, one height, no legacy gradient.
       chosen internals (.chosen-container *) are left alone. */
-html.tl-ui :is(input[type=text], input[type=password], input[type=number], input[type=search], input[type=date], select, textarea):not(.form-control):not(.form-select):not(.chosen-container *) {
+html.tl-ui :is(input[type=text], input[type=password], input[type=number], input[type=search], input[type=date], input[type=email], input[type=url], input[type=tel], input:not([type]), select, textarea):not(.form-control):not(.form-select):not(.chosen-container *) {
   box-sizing: border-box;
   margin: 0;
   padding: .25rem .5rem;
@@ -261,7 +261,7 @@ html.tl-ui :is(input[type=text], input[type=password], input[type=number], input
   border: 1px solid var(--tl-border);
   border-radius: var(--tl-radius);
 }
-html.tl-ui :is(input[type=text], input[type=password], input[type=number], input[type=search], input[type=date], select):not([multiple]):not(.chosen-container *) {
+html.tl-ui :is(input[type=text], input[type=password], input[type=number], input[type=search], input[type=date], input[type=email], input[type=url], input[type=tel], input:not([type]), select):not([multiple]):not(.form-control-sm):not(.form-select-sm):not(.chosen-container *) {
   height: var(--tl-control-h);
 }
 /* single-select: same arrow as .form-select */
@@ -274,13 +274,13 @@ html.tl-ui select:not([multiple]):not([size]):not(.form-select):not(.chosen-cont
   background-position: right .6rem center;
   background-size: 12px 10px;
 }
-html.tl-ui :is(input[type=text], input[type=password], input[type=number], input[type=search], input[type=date], select, textarea):not(.form-control):not(.form-select):not(.chosen-container *):focus {
+html.tl-ui :is(input[type=text], input[type=password], input[type=number], input[type=search], input[type=date], input[type=email], input[type=url], input[type=tel], input:not([type]), select, textarea):not(.form-control):not(.form-select):not(.chosen-container *):focus {
   background-color: #fff;
   border-color: #86b7fe;
   outline: 0;
   box-shadow: 0 0 0 .2rem rgba(var(--bs-primary-rgb), .25);
 }
-html.tl-ui :is(input[type=text], input[type=password], input[type=number], input[type=search], input[type=date], select, textarea):not(.form-control):not(.form-select):not(.chosen-container *):disabled {
+html.tl-ui :is(input[type=text], input[type=password], input[type=number], input[type=search], input[type=date], input[type=email], input[type=url], input[type=tel], input:not([type]), select, textarea):not(.form-control):not(.form-select):not(.chosen-container *):disabled {
   background-color: var(--bs-secondary-bg);
   color: var(--bs-secondary-color);
 }
@@ -407,3 +407,253 @@ html.tl-ui pre {
 html.tl-ui label:not(.form-check-label):not(.btn):not(.btn-check) {
   font-weight: var(--tl-fw-label);
 }
+
+/* ==========================================================================
+   PHASE 6 - form controls (opt-in only)
+   Completes the pilot input look: remaining input types, file, readonly,
+   multi-select, checkbox / radio, fieldset / legend, form-table row alignment,
+   required marker, field-level validation, chosen placeholder, date-field icons.
+   Ext.DatePicker (.x-date-picker) and other ExtJS chrome stay untouched.
+   Page-level info / warning / error blocks are Phase 9.
+   validate.js still paints an invalid field with an inline background; that
+   inline style wins over these rules, so the existing error highlight stays.
+   ========================================================================== */
+
+/* Bootstrap-classed controls share the same height as legacy controls.
+   Compact variants (.form-control-sm / .form-select-sm) keep the 26 px size
+   used by toolbars such as Assign Test Case Execution. */
+html.tl-ui .form-control:not(textarea):not(.form-control-sm):not(.form-control-color),
+html.tl-ui .form-select:not([multiple]):not(.form-select-sm) {
+  height: var(--tl-control-h);
+  min-height: var(--tl-control-h);
+  margin: 0;
+  font-size: var(--tl-fs-sm);
+  color: var(--bs-body-color);
+  background-color: #fff;
+  border: 1px solid var(--tl-border);
+  border-radius: var(--tl-radius);
+  box-shadow: none;
+}
+html.tl-ui .form-control:not(textarea):not(.form-control-sm):not(.form-control-color) {
+  background-image: none;
+}
+html.tl-ui textarea.form-control,
+html.tl-ui select.form-select[multiple] {
+  margin: 0;
+  background-color: #fff;
+  box-shadow: none;
+}
+html.tl-ui :is(input.form-control-sm, select.form-select-sm, .form-control-sm, .form-select-sm):not(textarea):not([multiple]) {
+  height: var(--tl-control-h-compact);
+  min-height: var(--tl-control-h-compact);
+  font-size: var(--tl-fs-sm);
+}
+html.tl-ui textarea.form-control {
+  font-size: var(--tl-fs-sm);
+  border-color: var(--tl-border);
+  border-radius: var(--tl-radius);
+}
+html.tl-ui :is(.form-control, .form-select):focus {
+  border-color: #86b7fe;
+  box-shadow: 0 0 0 .2rem rgba(var(--bs-primary-rgb), .25);
+}
+
+/* placeholder: readable, not the browser default fade */
+html.tl-ui :is(input, textarea)::placeholder {
+  color: var(--bs-secondary-color);
+  opacity: 1;
+}
+
+/* readonly / disabled: same box as a normal field, muted fill.
+   Specificity must beat the Phase 3 legacy skin and the form-control reset above. */
+html.tl-ui :is(input[type=text], input[type=password], input[type=number], input[type=search], input[type=date], input[type=email], input[type=url], input[type=tel], input:not([type]), textarea)[readonly]:not(.form-control):not(.form-select):not(.chosen-container *),
+html.tl-ui .form-control[readonly]:not(textarea):not(.form-control-sm):not(.form-control-color),
+html.tl-ui textarea.form-control[readonly] {
+  background-color: var(--bs-secondary-bg);
+  color: var(--bs-body-color);
+}
+html.tl-ui .form-control:disabled:not(textarea):not(.form-control-sm):not(.form-control-color),
+html.tl-ui .form-select:disabled:not([multiple]):not(.form-select-sm),
+html.tl-ui textarea.form-control:disabled,
+html.tl-ui select.form-select[multiple]:disabled {
+  background-color: var(--bs-secondary-bg);
+  color: var(--bs-secondary-color);
+}
+
+/* multi-select and sized selects: no fixed 32 px height, same border as a single select */
+html.tl-ui select:is([multiple], [size]):not(.form-select):not(.chosen-container *) {
+  height: auto;
+  min-height: calc(var(--tl-control-h) * 2);
+  padding: .25rem .5rem;
+  background-image: none;
+}
+
+/* file input */
+html.tl-ui input[type=file]:not(.form-control) {
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: 0;
+  padding: .2rem .4rem;
+  font-size: var(--tl-fs-sm);
+  line-height: 1.4;
+  color: var(--bs-body-color);
+  background-color: #fff;
+  border: 1px solid var(--tl-border);
+  border-radius: var(--tl-radius);
+}
+html.tl-ui input[type=file]::file-selector-button {
+  height: calc(var(--tl-control-h) - .5rem);
+  margin: 0 .5rem 0 0;
+  padding: 0 .6rem;
+  font-family: var(--tl-font);
+  font-size: var(--tl-fs-sm);
+  color: var(--bs-secondary);
+  background: transparent;
+  border: 1px solid var(--bs-secondary);
+  border-radius: var(--tl-radius);
+  cursor: pointer;
+}
+
+/* bare checkbox / radio (templates that do not use .form-check-input) */
+html.tl-ui input[type=checkbox]:not(.form-check-input):not(.btn-check),
+html.tl-ui input[type=radio]:not(.form-check-input):not(.btn-check) {
+  width: 1rem;
+  height: 1rem;
+  margin: 0 .35rem 0 0;
+  vertical-align: middle;
+  accent-color: var(--bs-primary);
+  border: 1px solid var(--tl-checkbox-border);
+}
+html.tl-ui input[type=checkbox]:not(.form-check-input):focus-visible,
+html.tl-ui input[type=radio]:not(.form-check-input):focus-visible,
+html.tl-ui .form-check-input:focus-visible {
+  outline: 0;
+  box-shadow: 0 0 0 .2rem rgba(var(--bs-primary-rgb), .25);
+}
+html.tl-ui .form-check-input {
+  border-color: var(--tl-checkbox-border);
+}
+html.tl-ui .form-check-label {
+  font-weight: 400;
+}
+
+/* fieldset / legend used as a form group. fieldset.groupBtn stays the button row
+   from Phase 5. ExtJS date picker chrome is not a fieldset. */
+html.tl-ui fieldset:not(.groupBtn) {
+  margin: 0 0 var(--tl-space-3);
+  padding: var(--tl-space-3);
+  background: var(--tl-surface-card);
+  border: 1px solid var(--tl-border);
+  border-radius: var(--tl-radius-lg);
+}
+html.tl-ui fieldset:not(.groupBtn) > legend,
+html.tl-ui legend.x-fieldset-header {
+  float: none;
+  width: auto;
+  margin: 0 0 var(--tl-space-2);
+  padding: 0;
+  font-family: var(--tl-font);
+  font-size: var(--tl-h3-size);
+  font-weight: var(--tl-fw-heading);
+  line-height: 1.25;
+  color: var(--bs-body-color);
+  background: transparent;
+  border: 0;
+}
+
+/* form tables: label and control on one baseline. The legacy 4 px top margin
+   on inputs is already cleared above. Data tables that only show text keep
+   their current vertical alignment (Phase 8 owns the table look). */
+html.tl-ui table tr:has(> th):has(> td :is(input:not([type=hidden]), select, textarea, .chosen-container)) > :is(th, td) {
+  vertical-align: middle;
+  padding-top: var(--tl-space-1);
+  padding-bottom: var(--tl-space-1);
+}
+html.tl-ui table tr:has(> th):has(> td :is(input:not([type=hidden]), select, textarea)) > th {
+  font-weight: var(--tl-fw-label);
+  background: transparent;
+  border-color: transparent;
+}
+
+/* required marker. Table headers get " *" when the row has a required control.
+   Cells that already print " *" (project edit) are <td>, so they are not doubled.
+   A <label> immediately followed by a required control gets the same marker. */
+html.tl-ui table tr:has(:is(input, select, textarea)[required]) > th:first-child::after,
+html.tl-ui label:has(+ :is(input, select, textarea)[required])::after,
+html.tl-ui .tl-required::after {
+  content: " *";
+  color: var(--bs-danger);
+  font-weight: var(--tl-fw-heading);
+}
+
+/* field-level validation. Page banners (.error / .warning / .info) stay Phase 9.
+   Selectors match the Phase 3 / form-control reset specificity, then add .is-invalid. */
+html.tl-ui :is(input[type=text], input[type=password], input[type=number], input[type=search], input[type=date], input[type=email], input[type=url], input[type=tel], input:not([type]), select, textarea):not(.form-control):not(.form-select):not(.chosen-container *):is(.is-invalid, :user-invalid),
+html.tl-ui .form-control.is-invalid:not(textarea):not(.form-control-sm):not(.form-control-color),
+html.tl-ui .form-control:user-invalid:not(textarea):not(.form-control-sm):not(.form-control-color),
+html.tl-ui .form-select.is-invalid:not([multiple]):not(.form-select-sm),
+html.tl-ui .form-select:user-invalid:not([multiple]):not(.form-select-sm),
+html.tl-ui textarea.form-control.is-invalid,
+html.tl-ui textarea.form-control:user-invalid {
+  border-color: var(--bs-danger);
+}
+html.tl-ui :is(input[type=text], input[type=password], input[type=number], input[type=search], input[type=date], input[type=email], input[type=url], input[type=tel], input:not([type]), select, textarea):not(.form-control):not(.form-select):not(.chosen-container *):is(.is-invalid, :user-invalid):focus,
+html.tl-ui .form-control.is-invalid:not(textarea):not(.form-control-sm):not(.form-control-color):focus,
+html.tl-ui .form-control:user-invalid:not(textarea):not(.form-control-sm):not(.form-control-color):focus,
+html.tl-ui .form-select.is-invalid:not([multiple]):not(.form-select-sm):focus,
+html.tl-ui .form-select:user-invalid:not([multiple]):not(.form-select-sm):focus,
+html.tl-ui textarea.form-control.is-invalid:focus,
+html.tl-ui textarea.form-control:user-invalid:focus {
+  border-color: var(--bs-danger);
+  box-shadow: 0 0 0 .2rem rgba(var(--bs-danger-rgb), .25);
+}
+html.tl-ui .invalid-feedback,
+html.tl-ui .tl-field-error {
+  display: block;
+  margin-top: var(--tl-space-1);
+  font-size: var(--tl-fs-sm);
+  color: var(--bs-danger);
+}
+html.tl-ui img[id^="error_icon_"] {
+  vertical-align: middle;
+  margin-left: var(--tl-space-1);
+}
+
+/* date field: the text box is already an input; line the calendar / clear icons
+   up with it. The popup itself is Ext.DatePicker and is not restyled. */
+html.tl-ui table tr:has(> th):has(> td input) td > img {
+  vertical-align: middle;
+  margin-left: var(--tl-space-1);
+  cursor: pointer;
+}
+
+/* chosen placeholder stays visible; dropdown internals are otherwise unchanged */
+html.tl-ui .chosen-container-single .chosen-default,
+html.tl-ui .chosen-container-multi .chosen-choices li.search-field input.default,
+html.tl-ui .chosen-container-multi .chosen-choices li.search-field input[type=text].default {
+  color: var(--bs-secondary-color);
+}
+html.tl-ui .chosen-container-active .chosen-choices,
+html.tl-ui .chosen-container-active.chosen-with-drop .chosen-single {
+  border-color: #86b7fe;
+  box-shadow: 0 0 0 .2rem rgba(var(--bs-primary-rgb), .25);
+}
+html.tl-ui .chosen-disabled .chosen-choices,
+html.tl-ui .chosen-disabled .chosen-single {
+  background-color: var(--bs-secondary-bg);
+  color: var(--bs-secondary-color);
+}
+
+/* input group: addon, field and button share one height */
+html.tl-ui .input-group > :is(.form-control, .form-select, .input-group-text, .btn) {
+  min-height: var(--tl-control-h);
+}
+
+
+
+
+
+
+
+
+

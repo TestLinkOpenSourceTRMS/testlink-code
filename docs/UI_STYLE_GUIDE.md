@@ -165,3 +165,32 @@ Knowledge is power: the legacy skin (a gradient image, 9pt font, a 4px top margi
 - `node tools/ui-contrast.js` measures the WCAG contrast of every style-guide button in the normal and hover states (target: 4.5:1 or better; Phase 5 result: 43 buttons, none below).
 - `docs/ui-style-guide.html` shows every dialect, size, state, group and the widget buttons that must not change.
 - `node tools/ui-matrix.js --force-tl-ui` previews how not-yet-migrated pages would look.
+
+
+## Form controls (Phase 6)
+
+All rules live in `gui/themes/adminlte4/css/tl-ui.css`, are scoped to `html.tl-ui`, and only apply to pages that opt in (`uiv2="yes"`). Pages that have not opted in are unchanged.
+
+### What is covered
+
+| Control | Result with `tl-ui` |
+|---|---|
+| Text, password, number, search, date, email, url, tel, untyped input, select, textarea | Bootstrap look, height `--tl-control-h`, no legacy 4 px top margin |
+| `.form-control` / `.form-select` | Same height and focus ring. `.form-control-sm` / `.form-select-sm` stay compact (26 px) |
+| Multi-select / `select[size]` | Auto height, same border, no dropdown arrow |
+| File input | Same border and radius; the file button uses the neutral outline |
+| Checkbox / radio | 16 px, visible border, primary accent, keyboard focus ring |
+| Fieldset / legend | Card-like group: white surface, token border, heading-weight legend. `fieldset.groupBtn` stays the Phase 5 button row |
+| Form table (`table.common` label / field rows) | Label and control vertically centred on one baseline |
+| Required field | A `*` after a form-table `<th>` or after a `<label>` that sits immediately before a `[required]` control. Labels that already print ` *` in a `<td>` are left alone |
+| Validation | `:user-invalid` and `.is-invalid` use the danger border. `validate.js` still paints the pink inline background on error |
+| Date field | Calendar and clear icons align with the text box. The popup is Ext.DatePicker and is not restyled |
+| chosen | Same border, radius, height and focus ring as inputs; placeholder uses the secondary text colour |
+
+Knowledge is power: the legacy skin put a 4 px top margin on every input, so a label and its field never shared one baseline. Removing that margin is what lines the row up.
+
+### Checking your work
+
+- `docs/ui-style-guide.html` section 3 shows Bootstrap controls, legacy controls, checkboxes, fieldset, a Users-edit form table, a required field and an invalid field.
+- Preview a form page that is not opted in yet: `node tools/ui-matrix.js --label x --force-tl-ui --only usersEdit_create,platformsView,planView`.
+- Pages that have not opted in must stay pixel-identical to the baseline.

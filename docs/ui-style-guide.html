@@ -193,11 +193,15 @@ This page is re-captured by each phase of the consistency plan.</p>
       <input type="text" placeholder="placeholder"><br>
       <input type="password" value="secret"><br>
       <input type="number" value="12"><br>
+      <input type="email" value="name@example.com"><br>
+      <input type="text" value="Readonly date" readonly><br>
       <input type="date"><br>
       <select><option>select</option><option>Option 2</option></select><br>
       <select multiple size="3"><option>multi 1</option><option>multi 2</option><option>multi 3</option></select><br>
       <textarea rows="3" cols="30">textarea</textarea><br>
-      <input type="file">
+      <input type="file"><br>
+      <label for="sg-req1">Required field</label>
+      <input id="sg-req1" type="text" required placeholder="required">
     </div>
   </div>
   <div class="row g-3 mt-1">
@@ -224,6 +228,30 @@ This page is re-captured by each phase of the consistency plan.</p>
       <button type="button" class="btn btn-outline-secondary">Go</button>
     </div>
   </fieldset>
+  <p class="sg-note mt-3">Legacy form table, fieldset and date field (Users edit pattern)</p>
+  <fieldset class="x-fieldset">
+    <legend class="x-fieldset-header">User details</legend>
+    <table class="common">
+      <tr>
+        <th style="background:none;">Login</th>
+        <td><input type="text" value="admin" required> <img id="error_icon_sg_login" src="../gui/themes/adminlte4/images/error.gif" alt="" width="1" height="1" style="visibility:hidden"></td>
+      </tr>
+      <tr>
+        <th style="background:none;">Active</th>
+        <td><input type="checkbox" checked></td>
+      </tr>
+      <tr>
+        <th style="background:none;">Expiration date</th>
+        <td>
+          <input type="text" value="2026-12-19" readonly size="12">
+          <img title="Show calendar" src="../gui/themes/adminlte4/images/calendar.gif" alt="calendar">
+        </td>
+      </tr>
+    </table>
+  </fieldset>
+  <p class="sg-note">Field error (after the user leaves an invalid control)</p>
+  <input type="text" class="form-control is-invalid" value="Invalid" style="max-width:240px">
+  <div class="invalid-feedback d-block">This field is required.</div>
 </section>
 
 <!-- ===================== chosen ===================== -->

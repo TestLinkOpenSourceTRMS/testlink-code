@@ -65,6 +65,19 @@
    layer off gives exactly the previous look.
    ========================================================================== */
 
+/* 0. the root font-size (the rem base)
+   The layer's tokens are rem-based and were tuned to a 16px root (the pilot pages
+   do not load Bootstrap 3, so their root is the browser default) -> 14px body,
+   20px h1, 32px controls. Bootstrap 3.4.1 (which the other plan/ pages load)
+   sets `html{font-size:10px}`, its own rem base; without this pin every rem
+   token on those pages renders at 62.5% (h1 20px->12.5px, body 14px->8.75px).
+   Opting a page in must not change the scale, so the layer pins the root to 16px.
+   Specificity (0,1,1) and document order (tl-ui.css loads after Bootstrap) beat
+   the Bootstrap 3 rule; this only applies while the page is opted in. */
+html.tl-ui {
+  font-size: 16px;
+}
+
 /* 1. one font stack (legacy: Trebuchet MS on body and headings, 9pt on controls) */
 html.tl-ui body {
   font-family: var(--tl-font);

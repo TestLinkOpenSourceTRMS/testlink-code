@@ -300,9 +300,12 @@ This page is re-captured by each phase of the consistency plan.</p>
       <div class="workBack">workBack content (legacy container, 149 uses in 133 templates).</div>
     </div>
     <div class="col-md-6">
-      <p class="sg-note">Legacy panel header (ExtJS look, markup only)</p>
-      <div class="x-panel"><div class="x-panel-header"><span class="x-panel-header-text">x-panel header</span></div>
-        <div class="x-panel-body">x-panel body</div></div>
+      <p class="sg-note">Hand-written panel (<code>x-panel-header</code> + <code>x-panel-body</code> siblings, as in the Settings / Filters of the navigators): restyled by CSS only</p>
+      <div id="sg-panel"><div class="x-panel-header x-unselectable">Filters</div>
+        <div class="x-panel-body exec_additional_info">Panel body: the same look as the card header.</div></div>
+      <p class="sg-note">Real ExtJS panel (<code>.x-panel &gt; .x-panel-header</code>): NOT touched, ExtJS sizes it itself</p>
+      <div class="x-panel" id="sg-real-xpanel"><div class="x-panel-header"><span class="x-panel-header-text">x-panel header</span></div>
+        <div class="x-panel-bwrap"><div class="x-panel-body">x-panel body</div></div></div>
     </div>
     <div class="col-md-6">
       <p class="sg-note">Alert as container, list group</p>
@@ -316,6 +319,20 @@ This page is re-captured by each phase of the consistency plan.</p>
     <li class="nav-item"><a class="nav-link disabled" href="#containers" aria-disabled="true">Disabled</a></li>
   </ul>
   <div class="border border-top-0 p-2">Tab content</div>
+  <p class="sg-note mt-3">Page header (new templates): <code>.tl-page-header</code> with h1, <code>.tl-page-subtitle</code> and <code>.tl-page-actions</code></p>
+  <div class="tl-page-header" id="sg-pageheader">
+    <h1>Test plan: Release 2.0</h1>
+    <span class="tl-page-subtitle">Assign test case execution</span>
+    <div class="tl-page-actions"><button type="button" class="btn btn-outline-secondary">Cancel</button> <button type="button" class="btn btn-primary">Save</button></div>
+  </div>
+  <p class="sg-note mt-3">Tab strip with Bootstrap 3 markup (<code>ul.nav.nav-pills</code>, as in user management) renders like Bootstrap tabs</p>
+  <div class="container" id="sg-tabmenu"><ul class="nav nav-pills"><li><a href="#containers">View users</a></li>
+    <li class="active"><a href="#containers">View roles</a></li><li><a href="#containers">Assign roles</a></li></ul></div>
+  <p class="sg-note mt-3">Button row with a title: <code>fieldset.groupBtn</code> (the title takes the first row, buttons share one gap)</p>
+  <fieldset class="groupBtn" id="sg-fsgroup"><h2>Test case operations</h2>
+    <input type="button" value="Edit"><input type="button" value="Delete"><input type="button" value="Create step"></fieldset>
+  <p class="sg-note mt-3">Tree box: <code>div.tree</code></p>
+  <div class="tree" id="sg-treebox" style="max-height:90px">Tree content goes here (scrolls when taller than its box).</div>
   <p class="sg-note mt-3">Other: breadcrumb, badges, pagination</p>
   <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="#top">Home</a></li><li class="breadcrumb-item active">Page</li></ol></nav>
   <span class="badge text-bg-primary">primary</span> <span class="badge text-bg-secondary">secondary</span>

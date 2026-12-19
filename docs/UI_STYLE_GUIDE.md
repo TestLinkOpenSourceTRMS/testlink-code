@@ -194,3 +194,26 @@ Knowledge is power: the legacy skin put a 4 px top margin on every input, so a l
 - `docs/ui-style-guide.html` section 3 shows Bootstrap controls, legacy controls, checkboxes, fieldset, a Users-edit form table, a required field and an invalid field.
 - Preview a form page that is not opted in yet: `node tools/ui-matrix.js --label x --force-tl-ui --only usersEdit_create,platformsView,planView`.
 - Pages that have not opted in must stay pixel-identical to the baseline.
+
+## Containers and page header (Phase 7)
+
+Everything is in `tl-ui.css`, scoped to `html.tl-ui`. Pages that have not opted in are unchanged.
+
+| Piece | Markup | What it gets |
+|---|---|---|
+| Page card | `div.workBack` | White card, 1px border, `--tl-radius-lg`, `.5rem` margin. Padding is left to page classes (for example `.tl-assign-toolbar`). |
+| Page header | `.tl-page-header` > `h1` + `.tl-page-subtitle` + `.tl-page-actions` | Title, optional subtitle and actions on the right, one primary underline under the whole row. For new templates. |
+| Tab strip | `ul.nav.nav-pills` > `li.active` > `a` (user management, Bootstrap 3 markup) | Bootstrap tabs look: active tab on the card colour with a primary top edge, hover on inactive tabs. Markup unchanged. The old `div.tabMenu` of `tabsmenu.tpl` is not included by any page, so it has no rule. |
+| Titled button row | `fieldset.groupBtn` > `h2` + buttons | The title takes the first row, the buttons share one gap. Without this the title would sit in the button row. |
+| Tree box | `div.tree` | Card colour, 1px border, `--tl-radius-md`, scrolls. |
+| Panels | `.x-panel-header` + `.x-panel-body` as siblings (Settings, Filters, Expand/Collapse) | Header on `--tl-panel-head`, body on the card colour. CSS only. |
+| Fixed header | `#header-wrap` and `body.fixedheader` (planAddTC) | Back to normal flow: no `position:fixed`, no 120 px body padding. |
+
+Knowledge is power: why panels are matched by structure and not by class alone. Real ExtJS widgets (`.x-panel > .x-panel-header`, anything inside `.x-window`, grids) compute their sizes from their own borders and paddings. Restyling them would break their layout, so the rules skip them. The hand-written panels in the navigators only borrow the ExtJS class names, so they are safe to restyle.
+
+New token: `--tl-radius-md` (.375rem) for panels, tabs and tree boxes.
+
+### Checking your work
+
+- `docs/ui-style-guide.html`, section 5, shows every piece, including a real ExtJS panel that must not change.
+- `node tools/ui-matrix.js --label p07-containers` then `node tools/ui-compare.js p06-forms p07-containers`: only pages that opted in may differ.

@@ -29,6 +29,7 @@
   /* shape */
   --tl-radius: .25rem;      /* controls */
   --tl-radius-lg: .5rem;    /* cards */
+  --tl-radius-md: .375rem;  /* panels, tabs */
 
   /* control height: buttons, inputs and selects in the same row must match */
   --tl-control-h: 2rem;             /* 32 px default */
@@ -649,11 +650,169 @@ html.tl-ui .input-group > :is(.form-control, .form-select, .input-group-text, .b
   min-height: var(--tl-control-h);
 }
 
+/* ==========================================================================
+   CONTAINERS AND PAGE HEADER (Phase 7)
+   1. div.workBack         the page card (testlink.css already draws it; stated here so the
+                           look no longer depends on that block). Padding is NOT set here:
+                           page classes such as .tl-assign-toolbar own their own padding.
+   2. .tl-page-header      title (h1) + optional subtitle + actions on the right, for new templates
+   3. ul.nav.nav-pills     tab strip with Bootstrap 3 markup (user management) -> Bootstrap tabs look
+   4. fieldset.groupBtn    button row with a title (h2): the title takes the first row
+   5. div.tree             bordered box around a tree
+   6. panels               hand-written ExtJS-style panels (x-panel-header + x-panel-body): CSS only.
+                           Real ExtJS widgets (x-panel > x-panel-header, x-window, grids) are skipped,
+                           because ExtJS computes their sizes from their own borders and paddings.
+   7. #header-wrap         the fixed 100 px header of planAddTC.tpl goes back to normal flow
+   ========================================================================== */
 
+/* 1. page card */
+html.tl-ui div.workBack {
+  text-align: left;
+  margin: var(--tl-space-2);
+  background: var(--tl-surface-card);
+  border: 1px solid var(--tl-border);
+  border-radius: var(--tl-radius-lg);
+}
 
+/* 2. page header: <div class="tl-page-header"><h1>Title</h1><span class="tl-page-subtitle">..</span>
+      <div class="tl-page-actions">buttons</div></div> */
+html.tl-ui .tl-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tl-space-1) var(--tl-space-3);
+  margin: 0 0 var(--tl-space-3);
+  padding: 0 0 var(--tl-space-2);
+  border-bottom: 2px solid var(--bs-primary);
+}
+html.tl-ui .tl-page-header > :is(h1, h1.title) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+html.tl-ui .tl-page-subtitle {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--bs-secondary-color);
+  font-size: var(--tl-fs-sm);
+}
+html.tl-ui .tl-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tl-gap);
+  margin-left: auto;
+}
 
+/* 3. tab strip: Bootstrap 3 markup used by usermanagement/menu.inc.tpl,
+      <div class="container"><ul class="nav nav-pills"><li class="active"><a>..</a></li></ul></div>
+      It has no .nav-item / .nav-link classes, so Bootstrap 5 draws it as bare links. Same look as .nav-tabs. */
+html.tl-ui div.container:has(> ul.nav.nav-pills) {
+  width: auto;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+html.tl-ui ul.nav.nav-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--tl-space-1);
+  margin: 0 0 var(--tl-space-3);
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--tl-border);
+}
+html.tl-ui ul.nav.nav-pills > li,
+html.tl-ui ul.nav.nav-pills > li.active {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+html.tl-ui ul.nav.nav-pills > li > a {
+  display: block;
+  margin-bottom: -1px;               /* the active tab covers the strip border */
+  padding: var(--tl-space-2) .9rem;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--tl-radius-md) var(--tl-radius-md) 0 0;
+  font-size: var(--tl-fs-base);
+  font-weight: var(--tl-fw-heading);
+  line-height: 1.25;
+  color: var(--bs-secondary-color);
+  text-decoration: none;
+}
+html.tl-ui ul.nav.nav-pills > li:not(.active) > a:hover {
+  background: var(--tl-panel-head);
+  border-color: var(--tl-border) var(--tl-border) transparent;
+  color: var(--bs-body-color);
+}
+html.tl-ui ul.nav.nav-pills > li.active > a,
+html.tl-ui ul.nav.nav-pills > li.active > a:hover {
+  background: var(--tl-surface-card);
+  border-color: var(--tl-border) var(--tl-border) var(--tl-surface-card);
+  box-shadow: inset 0 2px 0 var(--bs-primary);
+  color: var(--bs-body-color);
+}
 
+/* 4. button row with a title. Phase 5 made .groupBtn a flex row; the title must not sit in it */
+html.tl-ui fieldset.groupBtn {
+  min-width: 0;
+  margin: 0 0 var(--tl-space-2);
+  padding: 0 0 var(--tl-space-2);
+}
+html.tl-ui fieldset.groupBtn > :is(h1, h2, h3, h4) {
+  flex: 0 0 100%;
+  margin: 0 0 var(--tl-space-1);
+  padding: 0;
+  font-size: var(--tl-h3-size);
+  border: 0;
+}
+html.tl-ui fieldset.groupBtn form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tl-gap);
+}
 
+/* 5. tree box */
+html.tl-ui div.tree {
+  margin: var(--tl-space-2);
+  padding: var(--tl-space-2);
+  background: var(--tl-surface-card);
+  border: 1px solid var(--tl-border);
+  border-radius: var(--tl-radius-md);
+  overflow: auto;
+}
 
+/* 6. hand-written panels (settings / filters / show-hide): header + body */
+html.tl-ui .x-panel-header:not(.x-panel > .x-panel-header, .x-window *) {
+  background: var(--tl-panel-head);
+  background-image: none;
+  color: var(--bs-body-color);
+  font: var(--tl-fw-heading) var(--tl-fs-sm) var(--tl-font);
+  border: 1px solid var(--tl-border);
+  border-radius: var(--tl-radius-md) var(--tl-radius-md) 0 0;
+  padding: .35rem .6rem;
+}
+html.tl-ui .x-panel-body:not(.x-panel > .x-panel-body, .x-panel-bwrap > .x-panel-body, .x-window *) {
+  background: var(--tl-surface-card);
+  border: 1px solid var(--tl-border);
+  border-top: 0;
+  border-radius: 0 0 var(--tl-radius-md) var(--tl-radius-md);
+  padding: .5rem .6rem;
+  margin-bottom: .6rem;
+  width: auto;                       /* legacy .exec_additional_info is 98% wide, narrower than its header */
+}
 
-
+/* 7. planAddTC.tpl: header was position:fixed, 100 px high, with body padding to make room */
+html.tl-ui body.fixedheader {
+  padding-top: 0 !important;         /* testlink.css sets 120px with !important */
+}
+html.tl-ui #header-wrap {
+  position: static;
+  height: auto;
+  width: auto;
+  z-index: auto;
+}

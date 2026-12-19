@@ -19,7 +19,7 @@ Testlink: smarty template - Edit own account
 
 {$action_mgmt="lib/usermanagement/userInfo.php"}
 
-{include file="inc_head.tpl" jsValidate="yes" openHead="yes"}
+{include file="inc_head.tpl" jsValidate="yes" openHead="yes" uiv2="yes"}
 {include file="inc_del_onclick.tpl"}
 
 

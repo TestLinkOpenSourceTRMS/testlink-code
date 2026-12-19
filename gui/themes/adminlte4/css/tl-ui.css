@@ -1168,3 +1168,28 @@ html.tl-ui form#create_build input[type=text] {
   width: 18rem;
   max-width: 100%;
 }
+
+/* planEdit / cfieldsEdit / issueTrackerEdit / codeTrackerEdit (the "#8container" admin forms):
+   the form sits in a Bootstrap 3 .row inside an 8px-inset 8container div (id starts with a
+   digit, hence the [id=] selector). The .row's -15px right margin (Bootstrap's gutter offset)
+   therefore ends up 7px past the frame's right edge (1007/1447 at 1000/1440), which shows as
+   a 7px horizontal scrollbar. Pre-existing (present in the pre-rollout baseline, see
+   p11-baseline cfieldsEdit_create and the planEdit note of Phase 11); fixed here for opted-in
+   pages by dropping the negative margins: the 15px column padding already provides the gutters,
+   so the row aligns with the container's inner edge. Verified: no horizontal overflow at
+   1000x800 and 1440x900. */
+html.tl-ui [id="8container"] .row.mt {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+/* projectView: the #item_view DataTable (9 columns, incl. the column-filter row)
+   is ~848px wide while the content area is ~690px at a 1000px frame, so the table
+   pushed the frame 133px past its right edge (h-overflow; pre-existing, present in
+   the pre-rollout baseline). The other opted-in Phase 12 list pages are plain tables
+   that fit, and the plan-area DataTables do not overflow either, so this is scoped
+   to the project list only: the wrapper scrolls horizontally instead of the frame.
+   Verified: no horizontal overflow at 1000x800; 1440x900 unchanged. */
+html.tl-ui #testproject_management_list .dataTables_wrapper {
+  overflow-x: auto;
+}

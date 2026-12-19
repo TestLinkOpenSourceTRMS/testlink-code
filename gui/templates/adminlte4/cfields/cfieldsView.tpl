@@ -26,7 +26,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
              enabled_on_context,
              display_on_exec,available_on,context"}
 
-{include file="inc_head.tpl" enableTableSorting="yes" openHead="yes"}
+{include file="inc_head.tpl" enableTableSorting="yes" openHead="yes" uiv2="yes"}
 {include file="bootstrap.inc.tpl"}
 
 </head>

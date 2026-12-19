@@ -13,7 +13,7 @@ Purpose: smarty template - manage import of custom fields
              max_size_cvs_file1,max_size_cvs_file2,btn_upload_file,
              btn_goback,not_imported,imported,btn_cancel,title_imp_tc_data'}
 
-{include file="inc_head.tpl" openHead="yes" jsValidate="yes"}
+{include file="inc_head.tpl" openHead="yes" jsValidate="yes" uiv2="yes"}
 {include file="inc_del_onclick.tpl"}
 <script type="text/javascript">
 var alert_box_title = "{$labels.warning|escape:'javascript'}";

@@ -10,7 +10,7 @@ Purpose: smarty template - View all platforms
 {config_load file="input_dimensions.conf" section=$cfg_section}
 {$tplBN=$cfg_section}
 
-{include file="inc_head.tpl" jsValidate="yes" openHead="yes"}
+{include file="inc_head.tpl" jsValidate="yes" openHead="yes" uiv2="yes"}
 {include file="inc_del_onclick.tpl"}
 {$tlAjax = (!isset($smarty.const.TL_AJAX_TOGGLES) || $smarty.const.TL_AJAX_TOGGLES)}
 {if $tlAjax}

@@ -16,7 +16,7 @@ Purpose: smarty template - Edit a platform
              th_platform,th_notes,btn_cancel,on_design,on_exec,platform_open_for_exec"}
 
 
-{include file="inc_head.tpl" jsValidate="yes" openHead="yes"}
+{include file="inc_head.tpl" jsValidate="yes" openHead="yes" uiv2="yes"}
 {include file="inc_del_onclick.tpl"}
 
 </head>

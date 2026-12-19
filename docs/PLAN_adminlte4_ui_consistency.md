@@ -2,7 +2,7 @@
 
 - Project: `tl20-git` (TestLink 2.0, theme `adminlte4`, templates in `gui/templates/adminlte4`)
 - Date: 2026-12-18
-- Status: **IN PROGRESS.** Phases 0-11 done (through the Plan management rollout); Phases 12-18 remaining.
+- Status: **IN PROGRESS.** Phases 0-12 done (through the simple admin CRUD rollout); Phases 13-18 remaining.
 - Reference ("golden") page: **Assign Test Case Execution** after the fixes of `docs/PLAN_adminlte4_assign_exec_ux.md` (screenshot of 2026-12-18 22:39).
 - Scope: the `adminlte4` theme only. The `dashio` theme and `gui/templates/conf/input_dimensions.conf` (shared with dashio) are **not** changed.
 - Hard rule: **no regressions.** Every phase is small, ships alone, can be switched off, and is verified before the next one starts.
@@ -258,6 +258,19 @@ Opted in: every page template of `gui/templates/adminlte4/plan/` (14): `planView
 - Page-specific fix (the only one needed): the `#create_build` form table overflowed by 37px at 1000px. Cause: the build-name input at `size=100` (~645px min-content) in a 690px form box next to the 260px aside. Fix: `html.tl-ui form#create_build input[type=text] { width: 18rem; max-width: 100% }` (new "PAGE-SPECIFIED FIXES" section of `tl-ui.css`). A `table-layout: fixed` on that form was tested and rejected: it splits the columns evenly and the input still sticks out of its cell.
 - Non-plan diffs in the matrix are all pre-existing or dynamic: live clock timestamps (reqOverview, metricsDash, userInfo), 1-unit antialiasing jitter, and the planEdit overflow (present in the pre-rollout baseline too, sw=1447/1007: pre-existing, tracked for Phase 12, not caused by the layer).
 - Matrix scope note: the matrix covers the list pages and the create forms; `planExport`, `planImport`, `planUrgency`, `tc_exec_unassign_all`, `newest_tcversions` and `planMilestonesEdit` are opted in but not in the page list yet (they are covered by the shared layers and get a matrix row when their area is re-verified).
+
+#### Phase 12 outcome (2026-12-19, DONE)
+
+Opted in: every existing template of the eight simple admin CRUD areas (32 files, one-line `uiv2="yes"` on the `inc_head` include; the plan's area estimate of 38 counted directories, the actual file count is 32): `project` (3: `projectView`, `projectEdit`, `fix_tplans`), `platforms` (5: `platformsView`, `platformsEdit`, `platformsAssign`, `platformsExport`, `platformsImport`), `keywords` (5: view/edit/assign/export/import), `cfields` (5: view/edit/assign/export/import), `issuetrackers` (4: view/edit + the two `issueTrackerEdit.new.tpl` / `issueTrackerEdit.ori.tpl` siblings, which carry the same `inc_head` include), `codetrackers` (2: view/edit), `usermanagement` (7: `usersView`, `usersEdit`, `usersAssign`, `usersExport`, `rolesView`, `rolesEdit`, `userInfo`; `usermanagement` has no import template), `events` (1: `eventviewer`).
+
+- Matrix runs: `docs/ui-consistency/p12-verify` (after opt-in + fixes) compared against the pre-rollout `docs/ui-consistency/baseline` and against `p11-verify`.
+- Every opted-in page: legacy-skin buttons 0, no new console errors (error texts identical to baseline), no 404 / PHP errors, no horizontal overflow at 1000x800 and 1440x900.
+- Page-specific fixes (two, both in the "PAGE-SPECIFIED FIXES" section of `tl-ui.css`, both for pre-existing overflows that the rollout surfaced):
+  1. **The `#8container` admin edit forms** (`cfieldsEdit`, `issueTrackerEdit`, `codeTrackerEdit` and, as a bonus, `planEdit` from Phase 11): the form sits in a Bootstrap 3 `.row` inside the 8px-inset `8container` div, and the row's -15px right gutter margin ended up 7px past the frame's right edge (sw=1007/1447), i.e. a 7px horizontal scrollbar on every one of those forms. Fix: `html.tl-ui [id="8container"] .row.mt { margin-left: 0; margin-right: 0 }` (the 15px column padding already provides the gutters). Note the `[id=]` form: `#8container` is an **invalid CSS selector** (an id may not start with a digit), so the first attempt with `#8container` silently did nothing.
+  2. **`projectView`**: the 9-column `#item_view` DataTable (incl. the column-filter row) is ~848px wide while the content area is ~690px at a 1000px frame; pre-existing (baseline sw=1118). Fix: `html.tl-ui #testproject_management_list .dataTables_wrapper { overflow-x: auto }` - the table scrolls inside its wrapper instead of the frame. Scoped to the project list: the other Phase 12 list pages are plain tables that fit, and the plan-area DataTables do not overflow.
+- Cache buster: `tl-ui.css?v=25` in `inc_head.tpl` (was 21 before this phase).
+- No regressions anywhere: full comparison of the 36-page matrix against the pre-rollout baseline shows 0 new console errors, 0 new overflows; the only metric diffs are the intended ones - legacy-skin buttons removed on the opted-in pages (plan + usermanagement + the Phase 12 areas) and the two overflow fixes above (`planEdit`, `cfieldsEdit`, `projectView`). The three screenshot-only diffs vs `p11-verify` (`buildView`, `planAddTC`, `buildEdit`) measure 1px / 15px / 0px of antialiasing jitter (max colour delta 2): no functional change.
+- Matrix scope note: `usersAssign` was already opted in during Phase 10/11 (not counted in the 32); the export/import pages of the eight areas are opted in but not in the matrix page list yet (covered by the shared layers, same as the Phase 11 export/import pages).
 
 ### Closing phases
 

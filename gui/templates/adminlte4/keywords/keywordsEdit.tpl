@@ -9,7 +9,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
 {$url_args = "lib/keywords/keywordsEdit.php"}
 {$keyword_edit_url = "$basehref$url_args"}
 
-{include file="inc_head.tpl" jsValidate="yes" openHead="yes"}
+{include file="inc_head.tpl" jsValidate="yes" openHead="yes" uiv2="yes"}
 {lang_get var='labels' s='th_keyword,show_event_history,th_notes,btn_cancel'}
 
 

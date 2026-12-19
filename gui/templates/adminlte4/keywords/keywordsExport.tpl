@@ -10,7 +10,7 @@ rev:
 
 {$cfg_section=$smarty.template|basename|replace:".tpl":"" }
 {config_load file="input_dimensions.conf" section=$cfg_section}
-{include file="inc_head.tpl" openHead="yes" jsValidate="yes"}
+{include file="inc_head.tpl" openHead="yes" jsValidate="yes" uiv2="yes"}
 
 <script type="text/javascript">
 var warning_empty_filename = "{lang_get s='warning_empty_filename'}";

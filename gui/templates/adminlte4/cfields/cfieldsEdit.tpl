@@ -36,7 +36,7 @@ This is done to simplify logic.
              available_on,btn_upd,btn_delete,warning_no_type_change,enable_on,
              btn_add,btn_cancel,show_on_design,show_on_testplan_design,btn_add_and_assign_to_current,"}
 
-{include file="inc_head.tpl" jsValidate="yes" openHead="yes"}
+{include file="inc_head.tpl" jsValidate="yes" openHead="yes" uiv2="yes"}
 {include file="inc_del_onclick.tpl"}
 
 {include file="cfields/cfieldsEditJS.tpl"}

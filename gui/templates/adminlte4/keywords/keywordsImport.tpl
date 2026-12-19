@@ -11,7 +11,7 @@ Purpose: smarty template - keyword import initial page
           s='title_keyword_import,file_type,btn_upload_file,
              view_file_format_doc,keywords_file,btn_cancel'}
 
-{include file="inc_head.tpl"}
+{include file="inc_head.tpl" uiv2="yes"}
 
 <body>
 {include file="aside.tpl"}  

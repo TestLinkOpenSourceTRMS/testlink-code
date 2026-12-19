@@ -7,7 +7,7 @@ rev:
   20100713 - asimon - added missing ">" on opening form tag
 *}
 
-{include file="inc_head.tpl" jsValidate="yes"}
+{include file="inc_head.tpl" jsValidate="yes" uiv2="yes"}
 <body>
 
 {if $count > 0}

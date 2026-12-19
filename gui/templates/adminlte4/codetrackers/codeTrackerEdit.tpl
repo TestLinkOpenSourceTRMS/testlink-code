@@ -17,7 +17,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
              used_on_testproject,btn_check_connection,show_hide_linked_to_project,
              codeTracker_connection_ok,codeTracker_connection_ko,codetracker_not_used_linked'}
 
-{include file="inc_head.tpl" jsValidate="yes" openHead="yes"}
+{include file="inc_head.tpl" jsValidate="yes" openHead="yes" uiv2="yes"}
 {include file="inc_del_onclick.tpl"}
 <script type="text/javascript">
 /* AJAX CALL */

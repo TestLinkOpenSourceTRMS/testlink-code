@@ -97,6 +97,11 @@ const PAGES = [
   { name: 'issueTrackerView', area: 'F2', scope: 'project', url: 'lib/issuetrackers/issueTrackerView.php', probe: true },
   { name: 'codeTrackerView',  area: 'F2', scope: 'project', url: 'lib/codetrackers/codeTrackerView.php', probe: true },
   { name: 'resultsGeneral',   area: 'F5', scope: 'plan', url: 'lib/results/resultsGeneral.php', probe: true },
+  // --- Phase 12: simple admin CRUD (create forms and the remaining assign pages) ---
+  { name: 'issueTrackerEdit_create', area: 'F2', scope: 'project', url: 'lib/issuetrackers/issueTrackerEdit.php?doAction=create', probe: true },
+  { name: 'codeTrackerEdit_create',  area: 'F2', scope: 'project', url: 'lib/codetrackers/codeTrackerEdit.php?doAction=create', probe: true },
+  { name: 'rolesView',               area: 'F2', scope: 'project', url: 'lib/usermanagement/rolesView.php', probe: true },
+  { name: 'rolesEdit_create',        area: 'F2', scope: 'project', url: 'lib/usermanagement/rolesEdit.php?doAction=create', probe: true },
 ];
 
 const abs = (u) => /^https?:/i.test(u) ? u : BASE + u.replace(/^\/+/, '');

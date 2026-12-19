@@ -12,7 +12,7 @@ Purpose: smarty template - assign platforms to testplans
              platform_assignment_no_testplan,btn_save,
              btn_save_and_assign_to_tcv,btn_enable_disable_selected"}
 
-{include file="inc_head.tpl" openHead='yes'}
+{include file="inc_head.tpl" openHead='yes' uiv2="yes"}
 {include file="inc_ext_js.tpl"}
 {include file="inc_tl_dialogs.tpl"}
 <script language="JavaScript" src="gui/javascript/OptionTransfer.js" type="text/javascript"></script>

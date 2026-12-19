@@ -217,3 +217,43 @@ New token: `--tl-radius-md` (.375rem) for panels, tabs and tree boxes.
 
 - `docs/ui-style-guide.html`, section 5, shows every piece, including a real ExtJS panel that must not change.
 - `node tools/ui-matrix.js --label p07-containers` then `node tools/ui-compare.js p06-forms p07-containers`: only pages that opted in may differ.
+
+## Tables, row actions and icons (Phase 8)
+
+All rules are in `tl-ui.css`, scoped to `html.tl-ui`. Pages that have not opted in are unchanged.
+
+### Data tables
+
+These legacy classes now share one look, the one of the Assign page: `table.common`, `table.simple`, `table.simple_tableruler`, `table.tableruler`, `table.exec_history`, `table.link_and_exec`, `table.mainTable`.
+
+| Part | Look |
+|---|---|
+| Header (`th` in a row that has no `td`) | Primary colour, white bold text, left aligned, no gradient image |
+| Row label (`th` beside `td` cells, as in form tables) | Panel-header colour, dark text, weight 500. Inline `style="background:none"` in a template still wins. |
+| Cells (`td`) | `.3rem .5rem` padding, one light line under each row, no vertical lines |
+| Caption | Panel-header colour, bold, left aligned |
+| Row hover | `.tableruler` and `.simple_tableruler` only: a light overlay (`--tl-row-hover`) |
+| Font | `--tl-fs-sm` (13 px) for every data table |
+
+What stays as it is, on purpose:
+- **Widths, margins and cell alignment.** Cells stay top-aligned because many contain several lines (steps, summaries). A list of single-line rows adds Bootstrap's `.align-middle`, as the Assign page does.
+- **Result status colours.** The hover is an overlay (`box-shadow`), not a background, so a coloured status cell keeps its colour when the pointer is on the row. Aligning the shape of the status cells (badge or cell) is left to the Execution phase, where they are drawn.
+- **Tables that already have Bootstrap's `.table`** (the Assign page): they are the reference.
+- **`table.smallGrey`**: it lays out filters and options, it is not a data table.
+- **ExtJS grids and DataTables bodies.** DataTables only gets the same header colour and calmer text for its length, filter and info lines. Sorting arrows and paging buttons are untouched.
+
+Knowledge is power: why one `!important` is used. The legacy rule `table.simple_tableruler tr:hover { background:#CDDEF3 !important }` paints the whole row blue. Only another `!important` can cancel it, so `tl-ui.css` has one, next to the hover rule, with a comment. The other `!important` is `body.fixedheader` from Phase 7.
+
+### Row actions
+
+| Markup | What it gets |
+|---|---|
+| `<img class="clickable" ...>` (72 uses, existing PNGs) | Pointer, vertical centring, a light hover tile. No size change, so rows do not grow. |
+| `<button type="button" class="tl-icon-btn" title="Edit" aria-label="Edit">` + `<img>` or `<i class="fa-solid ...">` | A 28 px click target with a 16 px icon, hover tile, focus ring. Add `tl-icon-btn-danger` for a destructive action. For new templates. |
+
+CSS cannot add a missing `title` or `alt` to an old icon. Add them in the template when its page is migrated. PNG icons keep their own size (most are 16 px, a few are 11 px): stretching a small PNG would blur it.
+
+### Checking your work
+
+- `docs/ui-style-guide.html`, sections 6 and 9, shows the tables, the status-colour hover and both icon patterns.
+- `node tools/ui-contrast.js` still covers the buttons. The table header is white on the primary colour (4.5:1).

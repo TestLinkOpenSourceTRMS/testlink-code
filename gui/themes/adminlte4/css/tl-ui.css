@@ -30,6 +30,7 @@
   --tl-radius: .25rem;      /* controls */
   --tl-radius-lg: .5rem;    /* cards */
   --tl-radius-md: .375rem;  /* panels, tabs */
+  --tl-row-hover: rgba(var(--bs-body-color-rgb), .075);  /* table row hover: an overlay, so status colours stay visible */
 
   /* control height: buttons, inputs and selects in the same row must match */
   --tl-control-h: 2rem;             /* 32 px default */
@@ -97,7 +98,7 @@ html.tl-ui :is(h1, h2, h3, h4, h5, h6, legend, label, input, select, textarea, b
    ========================================================================== */
 
 /* dialect 3: legacy buttons take the outline-secondary variables */
-html.tl-ui :is(input[type=button], input[type=submit], input[type=reset], button):not(.btn):not([class*="x-btn"]):not([class*="mce-"]):not([class*="cke_"]):not([class*="dt-button"]):not([class*="paginate_button"]):not([class*="ui-button"]),
+html.tl-ui :is(input[type=button], input[type=submit], input[type=reset], button):not(.btn):not([class*="x-btn"]):not([class*="mce-"]):not([class*="cke_"]):not([class*="dt-button"]):not([class*="paginate_button"]):not([class*="ui-button"]):not(.tl-icon-btn),
 html.tl-ui .btn.btn-default {
   --bs-btn-color: var(--bs-secondary);
   --bs-btn-bg: transparent;
@@ -135,7 +136,7 @@ html.tl-ui .btn.btn-block {
 
 /* shared box, type and colours (the legacy skin "background: url(navbar.gif); margin: 4px 0 0;
    font-size: 9pt; border: 1px solid #888" is overridden here, including on <input class="btn">) */
-html.tl-ui :is(.btn, input[type=button], input[type=submit], input[type=reset], button):not([class*="x-btn"]):not([class*="mce-"]):not([class*="cke_"]):not([class*="dt-button"]):not([class*="paginate_button"]):not([class*="ui-button"]) {
+html.tl-ui :is(.btn, input[type=button], input[type=submit], input[type=reset], button):not([class*="x-btn"]):not([class*="mce-"]):not([class*="cke_"]):not([class*="dt-button"]):not([class*="paginate_button"]):not([class*="ui-button"]):not(.tl-icon-btn) {
   box-sizing: border-box;
   height: var(--tl-control-h);   /* exactly the input height, so a toolbar row aligns */
   margin: 0;
@@ -156,7 +157,7 @@ html.tl-ui :is(.btn, input[type=button], input[type=submit], input[type=reset], 
   border: var(--bs-btn-border-width, 1px) solid var(--bs-btn-border-color);
 }
 /* (carries the same :not() chain as the shared rule above, so it wins on specificity) */
-html.tl-ui :is(.btn.btn-sm, .btn.btn-small):not([class*="x-btn"]):not([class*="mce-"]):not([class*="cke_"]):not([class*="dt-button"]):not([class*="paginate_button"]):not([class*="ui-button"]) {
+html.tl-ui :is(.btn.btn-sm, .btn.btn-small):not([class*="x-btn"]):not([class*="mce-"]):not([class*="cke_"]):not([class*="dt-button"]):not([class*="paginate_button"]):not([class*="ui-button"]):not(.tl-icon-btn) {
   height: var(--tl-control-h-compact);
   line-height: calc(var(--tl-control-h-compact) - 2px);
   padding: 0 .5rem;
@@ -183,17 +184,17 @@ html.tl-ui .btn > :is(i, img, svg) {
 html.tl-ui .btn > img {
   vertical-align: middle;
 }
-html.tl-ui :is(input[type=button], input[type=submit], input[type=reset], button):not(.btn):not([class*="x-btn"]):not([class*="mce-"]):not([class*="cke_"]):not([class*="dt-button"]):not([class*="paginate_button"]):not([class*="ui-button"]) {
+html.tl-ui :is(input[type=button], input[type=submit], input[type=reset], button):not(.btn):not([class*="x-btn"]):not([class*="mce-"]):not([class*="cke_"]):not([class*="dt-button"]):not([class*="paginate_button"]):not([class*="ui-button"]):not(.tl-icon-btn) {
   display: inline-block;
 }
 
 /* states: hover, pressed, selected */
-html.tl-ui :is(.btn, input[type=button], input[type=submit], input[type=reset], button):not([class*="x-btn"]):not([class*="mce-"]):not([class*="cke_"]):not([class*="dt-button"]):not([class*="paginate_button"]):not([class*="ui-button"]):hover {
+html.tl-ui :is(.btn, input[type=button], input[type=submit], input[type=reset], button):not([class*="x-btn"]):not([class*="mce-"]):not([class*="cke_"]):not([class*="dt-button"]):not([class*="paginate_button"]):not([class*="ui-button"]):not(.tl-icon-btn):hover {
   color: var(--bs-btn-hover-color);
   background-color: var(--bs-btn-hover-bg);
   border-color: var(--bs-btn-hover-border-color);
 }
-html.tl-ui :is(.btn, input[type=button], input[type=submit], input[type=reset], button):not([class*="x-btn"]):not([class*="mce-"]):not([class*="cke_"]):not([class*="dt-button"]):not([class*="paginate_button"]):not([class*="ui-button"]):active,
+html.tl-ui :is(.btn, input[type=button], input[type=submit], input[type=reset], button):not([class*="x-btn"]):not([class*="mce-"]):not([class*="cke_"]):not([class*="dt-button"]):not([class*="paginate_button"]):not([class*="ui-button"]):not(.tl-icon-btn):active,
 html.tl-ui .btn.active,
 html.tl-ui .btn.show {
   color: var(--bs-btn-active-color);
@@ -201,7 +202,7 @@ html.tl-ui .btn.show {
   border-color: var(--bs-btn-active-border-color);
 }
 /* one disabled style: faded, no hover, no pointer events */
-html.tl-ui :is(.btn, input[type=button], input[type=submit], input[type=reset], button):not([class*="x-btn"]):not([class*="mce-"]):not([class*="cke_"]):not([class*="dt-button"]):not([class*="paginate_button"]):not([class*="ui-button"]):disabled,
+html.tl-ui :is(.btn, input[type=button], input[type=submit], input[type=reset], button):not([class*="x-btn"]):not([class*="mce-"]):not([class*="cke_"]):not([class*="dt-button"]):not([class*="paginate_button"]):not([class*="ui-button"]):not(.tl-icon-btn):disabled,
 html.tl-ui .btn.disabled,
 html.tl-ui fieldset:disabled .btn {
   color: var(--bs-btn-disabled-color, var(--bs-btn-color));
@@ -815,4 +816,146 @@ html.tl-ui #header-wrap {
   height: auto;
   width: auto;
   z-index: auto;
+}
+
+/* ==========================================================================
+   TABLES, ROW ACTIONS AND ICONS (Phase 8)
+   One look for the legacy data tables: table.common, table.simple, table.simple_tableruler,
+   table.tableruler, table.exec_history, table.link_and_exec, table.mainTable.
+   Same look as the Assign page table: primary header with white text, light horizontal row
+   lines, row hover. Rules:
+   - Tables that already carry Bootstrap's .table (the Assign page) are skipped: they are the reference.
+   - Widths, margins and the vertical alignment of cells stay as they are (content is often
+     multi-line, so cells stay top-aligned; a list of single-line rows adds Bootstrap's .align-middle).
+   - Result status colours are NOT touched. Row hover is an overlay (box-shadow), not a background,
+     so a coloured status cell keeps its colour under the pointer.
+   - ExtJS grids (x-grid3) and DataTables bodies keep their own CSS; DataTables only gets the same
+     header colour and calmer surrounding text.
+   ========================================================================== */
+html.tl-ui :is(table.common, table.simple, table.simple_tableruler, table.tableruler, table.exec_history, table.link_and_exec, table.mainTable):not(.table) {
+  border-collapse: collapse;
+  border: 1px solid var(--tl-border);
+  font-size: var(--tl-fs-sm);
+  color: var(--bs-body-color);
+  background: var(--tl-surface-card);
+}
+html.tl-ui :is(table.common, table.simple, table.simple_tableruler, table.tableruler, table.exec_history, table.link_and_exec, table.mainTable):not(.table) > :is(thead, tbody, tfoot) > tr:not(:has(> td)) > th,
+html.tl-ui :is(table.common, table.simple, table.simple_tableruler, table.tableruler, table.exec_history, table.link_and_exec, table.mainTable):not(.table) > tr:not(:has(> td)) > th {
+  padding: .35rem .5rem;
+  background: var(--tl-table-head);
+  background-image: none;
+  color: var(--tl-table-head-text);
+  font: var(--tl-fw-heading) var(--tl-fs-sm)/1.3 var(--tl-font);
+  text-align: left;
+  vertical-align: middle;
+  border: 1px solid var(--tl-table-head);
+  border-bottom-color: rgba(255, 255, 255, .35);
+}
+/* a th that sits beside td cells is a row label (form tables: "Name | [field]"), not a column header.
+   Quiet look, dark text; templates that set style="background:none" keep that. */
+html.tl-ui :is(table.common, table.simple, table.simple_tableruler, table.tableruler, table.exec_history, table.link_and_exec, table.mainTable):not(.table) > :is(thead, tbody, tfoot) > tr:has(> td) > th,
+html.tl-ui :is(table.common, table.simple, table.simple_tableruler, table.tableruler, table.exec_history, table.link_and_exec, table.mainTable):not(.table) > tr:has(> td) > th {
+  padding: .3rem .5rem;
+  background: var(--tl-panel-head);
+  background-image: none;
+  color: var(--bs-body-color);
+  font: var(--tl-fw-label) var(--tl-fs-sm)/1.4 var(--tl-font);
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid var(--tl-border);
+}
+html.tl-ui :is(table.common, table.simple, table.simple_tableruler, table.tableruler, table.exec_history, table.link_and_exec, table.mainTable):not(.table) > :is(thead, tbody, tfoot) > tr > td,
+html.tl-ui :is(table.common, table.simple, table.simple_tableruler, table.tableruler, table.exec_history, table.link_and_exec, table.mainTable):not(.table) > tr > td {
+  padding: .3rem .5rem;
+  border: 0;
+  border-bottom: 1px solid var(--tl-border);
+}
+/* links inside a header keep the header text colour */
+html.tl-ui :is(table.common, table.simple, table.simple_tableruler, table.tableruler, table.exec_history, table.link_and_exec, table.mainTable):not(.table) tr:not(:has(> td)) > th a {
+  color: inherit;
+}
+html.tl-ui :is(table.common, table.simple, table.simple_tableruler, table.tableruler, table.exec_history, table.link_and_exec, table.mainTable):not(.table) > caption {
+  padding: .35rem .5rem;
+  background: var(--tl-panel-head);
+  border: 1px solid var(--tl-border);
+  border-bottom: 0;
+  caption-side: top;                 /* Bootstrap's default is bottom */
+  color: var(--bs-body-color);
+  font-weight: var(--tl-fw-heading);
+  text-align: left;
+}
+/* row hover for the "ruler" tables: an overlay, so a status colour on a cell stays visible.
+   The legacy rules paint the whole row with !important (blue, or white), hence the cells. */
+html.tl-ui :is(table.simple_tableruler, table.tableruler):not(.table) > tbody > tr:hover > td {
+  box-shadow: inset 0 0 0 9999px var(--tl-row-hover);
+}
+/* the one !important of this file besides body.fixedheader: it has to beat the legacy
+   "tr:hover { background: #CDDEF3 !important }" (and the white one of .tableruler) */
+html.tl-ui :is(table.simple_tableruler, table.tableruler):not(.table) > tbody > tr:hover {
+  background-color: transparent !important;
+}
+
+/* DataTables: same header colour; the controls around the table (length, filter, info) get calmer text.
+   Its own sorting arrows, paging buttons and column widths are not touched. */
+html.tl-ui .dataTables_wrapper :is(.dataTables_length, .dataTables_filter, .dataTables_info) {
+  color: var(--bs-secondary-color);
+  font-size: var(--tl-fs-sm);
+}
+html.tl-ui .dataTables_wrapper table.dataTable > thead > tr > th {
+  background-color: var(--tl-table-head);
+  color: var(--tl-table-head-text);
+  font-weight: var(--tl-fw-heading);
+}
+
+/* Row actions. The 72 <img class="clickable"> icons keep their PNG and their handler: this only
+   adds the pointer, a hover tile and the vertical alignment. The tile is a box-shadow, so the icon
+   does not take more room and rows do not grow. A missing title / alt cannot be fixed in CSS:
+   add them in the template when the page is migrated. */
+html.tl-ui img.clickable {
+  vertical-align: middle;
+  border-radius: var(--tl-radius);
+  cursor: pointer;
+}
+html.tl-ui img.clickable:hover {
+  background: var(--tl-panel-head);
+  box-shadow: 0 0 0 2px var(--tl-panel-head);
+}
+/* the same, for new templates, as a real button: 28 px target, 16 px icon.
+   <button type="button" class="tl-icon-btn" title="Edit" aria-label="Edit"><img src="..." alt=""></button>
+   (or <i class="fa-solid fa-pen"></i>). Phase 5 button rules skip it (:not(.tl-icon-btn)). */
+html.tl-ui .tl-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  background-image: none;
+  border: 0;
+  border-radius: var(--tl-radius);
+  color: var(--bs-body-color);
+  line-height: 1;
+  vertical-align: middle;
+  cursor: pointer;
+}
+html.tl-ui .tl-icon-btn > img {
+  width: 16px;
+  height: 16px;
+}
+html.tl-ui .tl-icon-btn:hover {
+  background: var(--tl-panel-head);
+}
+html.tl-ui .tl-icon-btn:focus-visible {
+  outline: 0;
+  box-shadow: 0 0 0 .2rem rgba(var(--bs-primary-rgb), .25);
+}
+html.tl-ui .tl-icon-btn:disabled {
+  opacity: .5;
+  pointer-events: none;
+}
+html.tl-ui .tl-icon-btn-danger:hover {
+  background: var(--bs-danger-bg-subtle);
+  color: var(--bs-danger-text-emphasis);
 }

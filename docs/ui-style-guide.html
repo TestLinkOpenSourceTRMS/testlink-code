@@ -357,14 +357,25 @@ This page is re-captured by each phase of the consistency plan.</p>
     <thead><tr><th>#</th><th>Name</th><th>Status</th></tr></thead>
     <tbody><tr><td>1</td><td>Alpha</td><td>Open</td></tr><tr><td>2</td><td>Beta</td><td>Closed</td></tr></tbody>
   </table>
-  <p class="sg-note">Legacy <code>table.simple</code> / <code>smallGrey</code> / <code>tableruler</code></p>
-  <table class="simple" style="width:100%">
-    <tr><th>Header A</th><th>Header B</th><th>Header C</th></tr>
-    <tr><td>cell</td><td>cell</td><td>cell</td></tr><tr><td>cell</td><td>cell</td><td>cell</td></tr>
+  <p class="sg-note">Legacy data tables get the same look (Phase 8): <code>table.common</code>, <code>table.simple</code>, <code>table.simple_tableruler</code>, <code>table.tableruler</code>, <code>table.exec_history</code>, <code>table.link_and_exec</code>, <code>table.mainTable</code></p>
+  <table class="simple_tableruler" id="sg-legacy-table" style="width:100%">
+    <caption>table.simple_tableruler with a caption</caption>
+    <tr><th>Header A</th><th>Header B</th><th>Status</th><th>Actions</th></tr>
+    <tr><td>cell</td><td>cell</td><td style="background:#a6d8a8">passed</td><td><img class="clickable" src="../gui/themes/adminlte4/images/cog.png" alt="settings" title="Settings (img.clickable)"> <button type="button" class="tl-icon-btn" title="Edit" aria-label="Edit"><i class="fa-solid fa-pen"></i></button> <button type="button" class="tl-icon-btn tl-icon-btn-danger" title="Delete" aria-label="Delete"><i class="fa-solid fa-trash"></i></button></td></tr>
+    <tr><td>cell</td><td>cell</td><td style="background:#e8a0a0">failed</td><td><button type="button" class="tl-icon-btn" title="Edit" aria-label="Edit"><i class="fa-solid fa-pen"></i></button></td></tr>
   </table>
-  <br>
+  <p class="sg-note mt-3">Hover a row: the status colour stays visible (the hover is an overlay).</p>
+  <table class="common" id="sg-common-table" style="width:100%; margin-bottom:.5rem">
+    <tr><th>table.common</th><th>Value</th></tr>
+    <tr><td>cell</td><td>cell</td></tr><tr><td>cell</td><td>cell</td></tr>
+  </table>
+  <p class="sg-note">Form table: <code>th</code> beside a field is a row label, not a header</p>
+  <table class="common" id="sg-form-table" style="width:60%; margin-bottom:.5rem">
+    <tr><th>Name</th><td><input type="text" value="Build-2"></td></tr>
+    <tr><th style="background:none">Label with style="background:none"</th><td><input type="checkbox" checked></td></tr>
+  </table>
   <table class="smallGrey" style="width:100%">
-    <tr><th>smallGrey A</th><th>smallGrey B</th></tr><tr><td>cell</td><td>cell</td></tr>
+    <tr><th>smallGrey A (filter layout table, not restyled)</th><th>smallGrey B</th></tr><tr><td>cell</td><td>cell</td></tr>
   </table>
   <p class="sg-note mt-3">Sticky header on a long list (scroll inside the box)</p>
   <div style="max-height:150px; overflow:auto; border:1px solid var(--bs-border-color)">
@@ -412,7 +423,7 @@ This page is re-captured by each phase of the consistency plan.</p>
 <!-- ===================== Icons ===================== -->
 <section class="sg-sec" id="icons">
   <h2 class="sg-h">9. Icons</h2>
-  <p class="sg-note">Row icons: 16 px, vertically centred, title tooltip. Font Awesome 6.2 free.</p>
+  <p class="sg-note">Row icons: 16 px, vertically centred, title tooltip. Font Awesome 6.2 free. New templates use <code>button.tl-icon-btn</code> (28 px target, hover tile, focus ring); the existing <code>img.clickable</code> PNGs keep their markup and get a pointer and a hover tile.</p>
   <span class="sg-icon-cell"><i class="fa-solid fa-pen"></i> pen</span>
   <span class="sg-icon-cell"><i class="fa-solid fa-trash"></i> trash</span>
   <span class="sg-icon-cell"><i class="fa-solid fa-plus"></i> plus</span>

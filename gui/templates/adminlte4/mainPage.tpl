@@ -24,7 +24,7 @@ Layout:
 
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" {if $tlUiEnabled|default:false}class="tl-ui"{/if}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -37,6 +37,11 @@ Layout:
   {* AdminLTE chrome overrides (sidebar / top bar / workbench)*}
   <link rel="stylesheet" href="{$basehref}gui/themes/adminlte4/css/testlink.css?v=2">
   <link rel="stylesheet" type="text/css" href="{$basehref}gui/themes/adminlte4/css/frame.css?v=1">
+
+  {* Consistent UI layer (Phase 13): same kill switch as inc_head.tpl. *}
+  {if $tlUiEnabled|default:false}
+  <link rel="stylesheet" href="{$basehref}gui/themes/adminlte4/css/tl-ui.css?v=26">
+  {/if}
 </head>
 <body class="mainframe-body" style="margin:0;overflow:hidden;background:#f4f6f9;">
 

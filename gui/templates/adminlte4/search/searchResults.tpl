@@ -6,7 +6,7 @@ searchResults.tpl
 {$cfg_section=$smarty.template|basename|replace:".inc.tpl":""}
 {config_load file="input_dimensions.conf" section=$cfg_section}
 
-{include file="inc_head.tpl" openHead='yes'}
+{include file="inc_head.tpl" openHead='yes' uiv2="yes"}
 {include file="inc_jsCheckboxes.tpl"}
 {include file="inc_ext_js.tpl" bResetEXTCss=1}
 

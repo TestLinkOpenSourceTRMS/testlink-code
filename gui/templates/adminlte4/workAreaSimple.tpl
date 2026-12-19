@@ -3,7 +3,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
 $Id: workAreaSimple.tpl,v 1.5 2009/05/18 20:22:10 schlundus Exp $
 Purpose: show workarea with simple structure title + content + link
 *}
-{include file="inc_head.tpl"}
+{include file="inc_head.tpl" uiv2="yes"}
 
 <body>
 

@@ -1193,3 +1193,199 @@ html.tl-ui [id="8container"] .row.mt {
 html.tl-ui #testproject_management_list .dataTables_wrapper {
   overflow-x: auto;
 }
+
+/* ================================================================
+   Results pages (resultsGeneral / resultsBugs + their includes)
+   ================================================================
+   The results pages are the most table-dense area in TestLink: a single
+   resultsGeneral page renders 6-9 stacked tables, each with a <h1>/<h2>
+   section title. The legacy theme styles them with inline attributes
+   (text-align: center on the table, text-align: left/right +
+   padding-right on every cell, font-size: 13pt on <h1 class="title">).
+   This section replaces that with the consistent list-page table look:
+   - .results-table: full-width data grid, centered th's, left-aligned first
+     column, right-aligned numeric cells (tabular-nums so the % columns line
+     up). No sticky header/column: these tables sit in the normal document
+     flow without a scroll container, so sticky would be a no-op and, with
+     border-collapse: collapse, would also drop cell borders in some engines.
+   - .results-actions: the two mail/spreadsheet icon forms sit in a
+     right-aligned toolbar row (the legacy display: flex container had
+     no wrapper and pushed the icons to the left edge).
+   - .tpt-header: the TestProject / TestPlan / Builds key-value table
+     (inc_result_tproject_tplan.tpl) becomes a proper labeled grid: the
+     label column is muted uppercase 11px, values are semibold.
+   - Section titles: the base h1 / h2 rules of this file (page title with the
+     primary underline, plain h2) already apply to the .title / .big-font
+     headings. .workBack h1 needs a position-based override: the FIRST h1 in
+     .workBack is the section title (resultsGeneral prints every section as an
+     <h1>), which reads as a plain section heading like h2; the later h1s keep
+     the page-title treatment. The legacy theme's h1 font-size: 13pt is beaten
+     by the html.tl-ui prefix.
+   - .tl-milestones (resultsGeneral milestone tables): the cells carry
+     passed/failed classes colored by the legacy stylesheet; center the cells
+     and give the status columns a pill-like background so they read at a
+     glance.
+   - .bug-summary (resultsBugs header counters): a 4-cell KPI row.
+   The bug table itself is rendered by tlHTMLTable::renderBodySection()
+   (lib/functions/tlHTMLTable.class.php) with class "simple" + inline style;
+   the same .results-table rules apply there because that method is patched
+   to emit .results-table instead of .simple.
+   Inline styles the templates used to carry (text-align on every cell,
+   margin-left on the tables, the color/black spans of the tpt header) are
+   removed from the .tpl files of this phase, so these rules need no
+   !important. */
+html.tl-ui .results-table {
+  width: 100%;
+  margin: 0 0 1rem;
+  border-collapse: collapse;
+  background: #fff;
+  font-size: 13px;
+}
+html.tl-ui .results-table th {
+  text-align: center;
+  white-space: nowrap;
+}
+html.tl-ui .results-table td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+html.tl-ui .results-table td:first-child {
+  text-align: left;
+  white-space: nowrap;
+}
+html.tl-ui .results-table th:first-child {
+  text-align: left;
+}
+
+/* The two action forms (mail report / export spreadsheet) */
+html.tl-ui .results-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin: 0 0 16px;
+}
+html.tl-ui .results-actions form {
+  margin: 0;
+}
+html.tl-ui .results-actions input[type="image"] {
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  vertical-align: middle;
+  opacity: .75;
+  transition: opacity .15s ease;
+}
+html.tl-ui .results-actions input[type="image"]:hover {
+  opacity: 1;
+}
+
+/* TestProject / TestPlan / Builds header (inc_result_tproject_tplan.tpl) */
+html.tl-ui .tpt-header {
+  width: auto;
+  min-width: 420px;
+  margin: 0 0 20px;
+  border-collapse: collapse;
+  background: transparent;
+  font-size: 13px;
+}
+html.tl-ui .tpt-header td {
+  border: 0;
+  padding: 5px 14px 5px 0;
+  vertical-align: baseline;
+}
+html.tl-ui .tpt-header td:first-child {
+  color: #6b7280;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  padding-right: 8px;
+}
+html.tl-ui .tpt-header td:nth-child(2) {
+  color: #cbd5e1;
+  padding: 0;
+}
+html.tl-ui .tpt-header td:last-child {
+  font-weight: 600;
+  color: #1f2937;
+}
+html.tl-ui .tpt-header .tpt-name {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* Section titles inside the results page. The legacy testlink.css sets
+   h1 { font-size: 13pt; ... } (bare element selectors); the html.tl-ui prefix
+   beats those. First h1 in .workBack = the section title (resultsGeneral
+   prints every section as an <h1>), later h1s keep the page-title look. */
+html.tl-ui .workBack h1 {
+  font-family: var(--tl-font);
+  font-weight: var(--tl-fw-heading);
+  font-size: var(--tl-h2-size);
+  line-height: 1.25;
+  color: var(--bs-body-color);
+  background: transparent;
+  border: 0;
+  border-bottom: 0;
+  padding: 0;
+  text-align: left;
+  margin: 1.4rem 0 .55rem;
+}
+html.tl-ui .workBack h1:not(:first-child) {
+  font-size: var(--tl-h1-size);
+  margin: 1.6rem 0 .6rem;
+  padding: 0 0 .35rem;
+  border-bottom: 2px solid var(--bs-primary);
+}
+
+/* Milestone tables (resultsGeneral): the status cells carry the legacy
+   passed/failed classes. Center the cells and give the status columns a
+   subtle pill background so the pass/fail state reads at a glance. */
+html.tl-ui .tl-milestones td {
+  text-align: center;
+}
+html.tl-ui .tl-milestones td:first-child {
+  text-align: left;
+  white-space: normal;
+}
+html.tl-ui .tl-milestones td.passed,
+html.tl-ui .tl-milestones td.failed {
+  font-weight: 600;
+  border-radius: 6px;
+  padding: 4px 10px;
+}
+html.tl-ui .tl-milestones td.passed {
+  background: #ecfdf5;
+  color: #047857;
+}
+html.tl-ui .tl-milestones td.failed {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+/* resultsBugs: the 4-counter header (open / resolved / total / TCs with bugs) */
+html.tl-ui .bug-summary {
+  width: auto;
+  min-width: 420px;
+  margin: 0 0 22px;
+  border-collapse: collapse;
+  background: transparent;
+  font-size: 13px;
+}
+html.tl-ui .bug-summary th {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: #6b7280;
+  padding: 0 18px 6px;
+  border-bottom: 1px solid #e5e7eb;
+}
+html.tl-ui .bug-summary td {
+  font-size: 20px;
+  font-weight: 600;
+  color: #111827;
+  font-variant-numeric: tabular-nums;
+  padding: 8px 18px 0;
+}

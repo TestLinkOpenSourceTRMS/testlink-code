@@ -80,50 +80,137 @@ html.tl-ui :is(h1, h2, h3, h4, h5, h6, legend, label, input, select, textarea, b
   font-family: var(--tl-font);
 }
 
-/* 3. buttons: same height as inputs; give Bootstrap colours back to <input> buttons
-      (legacy "background: url(navbar.gif)" resets background-color to transparent) */
-html.tl-ui :is(.btn, input[type=button], input[type=submit], input[type=reset]):not([class*="x-btn"]) {
+/* ==========================================================================
+   BUTTONS (Phase 5): one look for every dialect found in the templates
+     1. Bootstrap 5 variants           btn btn-primary | btn-outline-secondary | btn-outline-danger ...
+     2. {#BUTTON_CLASS#}               "btn btn-primary btn-xs": btn-xs is NOT a size here, it is the
+                                       default button (a row of buttons, inputs and chosen boxes must
+                                       have one height, --tl-control-h; use .btn-sm for the compact one)
+     3. legacy, no class               input[type=button|submit|reset], <button>: neutral look
+                                       (same as btn-outline-secondary)
+     4. Bootstrap 3 / Dashio leftovers btn-default (neutral), btn-small (= btn-sm), btn-block
+                                       (full width), btn-theme / btn-theme04 (= primary)
+   Meaning decides the variant: primary = the one main action of a toolbar, neutral = everything
+   else, outline-danger = destructive. Pages are only re-classified by meaning in the feature phases.
+   Third-party widget buttons are skipped (x-btn*, mce-*, cke_*, dt-button*, paginate_button*, ui-button*).
+   ========================================================================== */
+
+/* dialect 3: legacy buttons take the outline-secondary variables */
+html.tl-ui :is(input[type=button], input[type=submit], input[type=reset], button):not(.btn):not([class*="x-btn"]):not([class*="mce-"]):not([class*="cke_"]):not([class*="dt-button"]):not([class*="paginate_button"]):not([class*="ui-button"]),
+html.tl-ui .btn.btn-default {
+  --bs-btn-color: var(--bs-secondary);
+  --bs-btn-bg: transparent;
+  --bs-btn-border-color: var(--bs-secondary);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--bs-secondary);
+  --bs-btn-hover-border-color: var(--bs-secondary);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: #5c636a;
+  --bs-btn-active-border-color: #565e64;
+  --bs-btn-disabled-color: var(--bs-secondary);
+  --bs-btn-disabled-bg: transparent;
+  --bs-btn-disabled-border-color: var(--bs-secondary);
+}
+/* dialect 4: Dashio "theme" buttons are primary */
+html.tl-ui .btn.btn-theme,
+html.tl-ui .btn.btn-theme04 {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--bs-primary);
+  --bs-btn-border-color: var(--bs-primary);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: #0b5ed7;
+  --bs-btn-hover-border-color: #0a58ca;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: #0a58ca;
+  --bs-btn-active-border-color: #0a53be;
+  --bs-btn-disabled-color: #fff;
+  --bs-btn-disabled-bg: var(--bs-primary);
+  --bs-btn-disabled-border-color: var(--bs-primary);
+}
+html.tl-ui .btn.btn-block {
+  display: block;
+  width: 100%;
+}
+
+/* shared box, type and colours (the legacy skin "background: url(navbar.gif); margin: 4px 0 0;
+   font-size: 9pt; border: 1px solid #888" is overridden here, including on <input class="btn">) */
+html.tl-ui :is(.btn, input[type=button], input[type=submit], input[type=reset], button):not([class*="x-btn"]):not([class*="mce-"]):not([class*="cke_"]):not([class*="dt-button"]):not([class*="paginate_button"]):not([class*="ui-button"]) {
   box-sizing: border-box;
   height: var(--tl-control-h);   /* exactly the input height, so a toolbar row aligns */
   margin: 0;
   padding: 0 .75rem;
+  font-family: var(--tl-font);
   font-size: var(--tl-fs-sm);
+  font-weight: 400;
   line-height: calc(var(--tl-control-h) - 2px);
+  text-align: center;
+  text-decoration: none;
+  vertical-align: middle;
+  white-space: nowrap;
+  cursor: pointer;
   border-radius: var(--tl-radius);
   background-image: none;
+  color: var(--bs-btn-color);
+  background-color: var(--bs-btn-bg);
+  border: var(--bs-btn-border-width, 1px) solid var(--bs-btn-border-color);
 }
-html.tl-ui .btn.btn-sm {
+/* (carries the same :not() chain as the shared rule above, so it wins on specificity) */
+html.tl-ui :is(.btn.btn-sm, .btn.btn-small):not([class*="x-btn"]):not([class*="mce-"]):not([class*="cke_"]):not([class*="dt-button"]):not([class*="paginate_button"]):not([class*="ui-button"]) {
   height: var(--tl-control-h-compact);
   line-height: calc(var(--tl-control-h-compact) - 2px);
   padding: 0 .5rem;
 }
-html.tl-ui .btn {
-  background-color: var(--bs-btn-bg);
-  border: var(--bs-btn-border-width) solid var(--bs-btn-border-color);
-  color: var(--bs-btn-color);
+/* inside a button group the inner corners stay square */
+html.tl-ui .btn-group > .btn:not(:last-child):not(.dropdown-toggle) {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
 }
-html.tl-ui .btn:hover {
-  background-color: var(--bs-btn-hover-bg);
-  border-color: var(--bs-btn-hover-border-color);
-  color: var(--bs-btn-hover-color);
+html.tl-ui .btn-group > .btn:not(:first-child) {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
 }
-html.tl-ui .btn:active {
-  background-color: var(--bs-btn-active-bg);
-  border-color: var(--bs-btn-active-border-color);
-  color: var(--bs-btn-active-color);
+/* icon + text: same gap everywhere (<button> and <a>; <input> cannot hold an icon) */
+html.tl-ui :is(button, a).btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
 }
-/* legacy buttons without .btn: neutral (outline-secondary) look */
-html.tl-ui :is(input[type=button], input[type=submit], input[type=reset], button):not(.btn):not([class*="x-btn"]) {
-  background-color: #fff;
-  color: var(--bs-secondary-color);
-  border: 1px solid var(--bs-secondary);
+html.tl-ui .btn > :is(i, img, svg) {
+  flex: none;
 }
-html.tl-ui :is(input[type=button], input[type=submit], input[type=reset], button):not(.btn):not([class*="x-btn"]):hover {
-  background-color: var(--bs-secondary);
-  color: #fff;
+html.tl-ui .btn > img {
+  vertical-align: middle;
+}
+html.tl-ui :is(input[type=button], input[type=submit], input[type=reset], button):not(.btn):not([class*="x-btn"]):not([class*="mce-"]):not([class*="cke_"]):not([class*="dt-button"]):not([class*="paginate_button"]):not([class*="ui-button"]) {
+  display: inline-block;
 }
 
-/* 5. one focus style for every button (keyboard focus only; no ghost box on click) */
+/* states: hover, pressed, selected */
+html.tl-ui :is(.btn, input[type=button], input[type=submit], input[type=reset], button):not([class*="x-btn"]):not([class*="mce-"]):not([class*="cke_"]):not([class*="dt-button"]):not([class*="paginate_button"]):not([class*="ui-button"]):hover {
+  color: var(--bs-btn-hover-color);
+  background-color: var(--bs-btn-hover-bg);
+  border-color: var(--bs-btn-hover-border-color);
+}
+html.tl-ui :is(.btn, input[type=button], input[type=submit], input[type=reset], button):not([class*="x-btn"]):not([class*="mce-"]):not([class*="cke_"]):not([class*="dt-button"]):not([class*="paginate_button"]):not([class*="ui-button"]):active,
+html.tl-ui .btn.active,
+html.tl-ui .btn.show {
+  color: var(--bs-btn-active-color);
+  background-color: var(--bs-btn-active-bg);
+  border-color: var(--bs-btn-active-border-color);
+}
+/* one disabled style: faded, no hover, no pointer events */
+html.tl-ui :is(.btn, input[type=button], input[type=submit], input[type=reset], button):not([class*="x-btn"]):not([class*="mce-"]):not([class*="cke_"]):not([class*="dt-button"]):not([class*="paginate_button"]):not([class*="ui-button"]):disabled,
+html.tl-ui .btn.disabled,
+html.tl-ui fieldset:disabled .btn {
+  color: var(--bs-btn-disabled-color, var(--bs-btn-color));
+  background-color: var(--bs-btn-disabled-bg, var(--bs-btn-bg));
+  border-color: var(--bs-btn-disabled-border-color, var(--bs-btn-border-color));
+  opacity: .65;
+  pointer-events: none;
+}
+
+/* one focus style for every button: a ring for keyboard focus only, no ghost box on click */
 html.tl-ui :is(.btn, input[type=button], input[type=submit], input[type=reset], button):focus {
   outline: 0;
   box-shadow: none;
@@ -131,6 +218,33 @@ html.tl-ui :is(.btn, input[type=button], input[type=submit], input[type=reset], 
 html.tl-ui :is(.btn, input[type=button], input[type=submit], input[type=reset], button):focus-visible {
   outline: 0;
   box-shadow: 0 0 0 .2rem rgba(var(--bs-primary-rgb), .25);
+}
+
+/* button groups (div.groupBtn / fieldset.groupBtn): one gap; the inline "text-align:right/center"
+   that many templates still carry keeps working through justify-content */
+html.tl-ui .groupBtn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tl-gap);
+  margin: 0;
+  padding: 0 0 var(--tl-space-2);
+  border: 0;
+}
+html.tl-ui .groupBtn[style*="text-align:right"],
+html.tl-ui .groupBtn[style*="text-align: right"] {
+  justify-content: flex-end;
+}
+html.tl-ui .groupBtn[style*="text-align:center"],
+html.tl-ui .groupBtn[style*="text-align: center"] {
+  justify-content: center;
+}
+/* a toolbar row of buttons for new templates: <div class="tl-btn-row"> */
+html.tl-ui .tl-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tl-gap);
 }
 
 /* 2 + 3. text inputs, selects, textareas: Bootstrap look, one height, no legacy gradient.

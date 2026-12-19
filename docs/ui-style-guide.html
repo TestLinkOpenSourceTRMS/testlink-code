@@ -75,9 +75,9 @@ This page is re-captured by each phase of the consistency plan.</p>
 <!-- ===================== Buttons ===================== -->
 <section class="sg-sec" id="buttons">
   <h2 class="sg-h">2. Buttons</h2>
-  <p class="sg-note">Rule: one primary per toolbar; neutral = outline-secondary; destructive = outline-danger.</p>
+  <p class="sg-note">One look for every dialect. Meaning decides the variant: <b>primary</b> = the one main action of a toolbar, <b>neutral</b> (outline-secondary) = everything else, <b>outline-danger</b> = destructive. Height = <code>--tl-control-h</code> (32 px), so a row of buttons, inputs and chosen boxes aligns.</p>
 
-  <div class="sg-row"><span class="sg-label">Bootstrap variants</span>
+  <div class="sg-row"><span class="sg-label">1. Bootstrap 5</span>
     <button type="button" class="btn btn-primary">Primary</button>
     <button type="button" class="btn btn-outline-secondary">Neutral</button>
     <button type="button" class="btn btn-outline-danger">Destructive</button>
@@ -85,41 +85,58 @@ This page is re-captured by each phase of the consistency plan.</p>
     <button type="button" class="btn btn-success">Success</button>
     <button type="button" class="btn btn-warning">Warning</button>
     <button type="button" class="btn btn-danger">Danger</button>
+    <button type="button" class="btn btn-outline-primary">Outline primary</button>
     <button type="button" class="btn btn-link">Link</button>
   </div>
+  <div class="sg-row"><span class="sg-label">2. BUTTON_CLASS</span>
+    <button type="button" class="btn btn-primary btn-xs">btn btn-primary btn-xs</button>
+    <input type="button" class="btn btn-primary btn-xs" value="input, same classes">
+    <span class="sg-note" style="margin:0">btn-xs is the default size here (not smaller). Compact: <code>btn-sm</code>.</span>
+  </div>
   <div class="sg-row"><span class="sg-label">Sizes</span>
-    <button type="button" class="btn btn-primary btn-sm">Small</button>
-    <button type="button" class="btn btn-primary">Default</button>
-    <button type="button" class="btn btn-primary btn-lg">Large</button>
-    <button type="button" class="btn btn-primary btn-xs">btn-xs (BUTTON_CLASS, not a Bootstrap 5 class)</button>
+    <button type="button" class="btn btn-primary btn-sm">Small (26 px)</button>
+    <button type="button" class="btn btn-primary">Default (32 px)</button>
+    <button type="button" class="btn btn-primary btn-lg">Large (Bootstrap)</button>
+  </div>
+  <div class="sg-row"><span class="sg-label">3. Legacy, no class</span>
+    <input type="button" value="input button">
+    <input type="submit" value="input submit">
+    <input type="reset" value="input reset">
+    <button>plain &lt;button&gt;</button>
+    <span class="sg-note" style="margin:0">neutral look, same as outline-secondary</span>
+  </div>
+  <div class="sg-row"><span class="sg-label">4. BS3 / Dashio</span>
+    <button type="button" class="btn btn-default">btn-default</button>
+    <button type="button" class="btn btn-small btn-theme04">btn-small btn-theme04</button>
+    <button type="button" class="btn btn-theme">btn-theme</button>
+    <a href="#buttons" class="btn btn-xs btn-default active">a.btn.active (pager filter)</a>
+    <a href="#buttons" class="btn btn-xs btn-default">B</a>
+    <a href="#buttons" class="btn btn-xs btn-default">C</a>
+  </div>
+  <div class="sg-row"><span class="sg-label">btn-block</span>
+    <div style="width:260px"><button type="button" class="btn btn-theme btn-block">btn-block, full width</button></div>
   </div>
   <div class="sg-row"><span class="sg-label">Disabled</span>
     <button type="button" class="btn btn-primary" disabled>Primary</button>
     <button type="button" class="btn btn-outline-secondary" disabled>Neutral</button>
     <button type="button" class="btn btn-outline-danger" disabled>Destructive</button>
-    <input type="button" value="Legacy input button" disabled>
+    <input type="button" value="Legacy input" disabled>
+    <button type="button" class="btn btn-default" disabled>btn-default</button>
+    <a href="#buttons" class="btn btn-primary disabled" aria-disabled="true">a.btn.disabled</a>
   </div>
   <div class="sg-row"><span class="sg-label">With icon</span>
     <button type="button" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save</button>
     <button type="button" class="btn btn-outline-secondary"><i class="fa-solid fa-angles-down"></i> Expand</button>
     <button type="button" class="btn btn-outline-danger"><i class="fa-solid fa-trash"></i> Remove</button>
     <button type="button" class="btn btn-outline-secondary btn-sm" title="Icon only"><i class="fa-solid fa-gear"></i></button>
+    <a href="#buttons" class="btn btn-outline-secondary"><i class="fa-solid fa-plus"></i> Link button</a>
   </div>
-  <div class="sg-row"><span class="sg-label">Group</span>
+  <div class="sg-row"><span class="sg-label">Button group</span>
     <div class="btn-group" role="group">
       <button type="button" class="btn btn-outline-secondary">Left</button>
       <button type="button" class="btn btn-outline-secondary">Middle</button>
       <button type="button" class="btn btn-outline-secondary">Right</button>
     </div>
-  </div>
-
-  <p class="sg-note" style="margin-top:1rem">LEGACY buttons found in the templates today (no <code>.btn</code> class). Phase 5 normalises these.</p>
-  <div class="sg-row"><span class="sg-label">input[type=button]</span>
-    <input type="button" value="input button">
-    <input type="submit" value="input submit">
-    <input type="reset" value="input reset">
-    <button>plain &lt;button&gt;</button>
-    <button type="button" class="btn btn-primary btn-xs">BUTTON_CLASS</button>
   </div>
   <div class="sg-row"><span class="sg-label">Same row, mixed</span>
     <button type="button" class="btn btn-primary">btn</button>
@@ -128,6 +145,30 @@ This page is re-captured by each phase of the consistency plan.</p>
     <input type="text" value="text input">
     <select class="form-select" style="width:auto"><option>form-select</option></select>
     <input type="text" class="form-control" style="width:auto" value="form-control">
+  </div>
+
+  <p class="sg-note" style="margin-top:1rem">Groups: <code>div.groupBtn</code> (one gap; the inline text-align still works) and <code>.tl-btn-row</code> for new templates.</p>
+  <div class="groupBtn" style="text-align:right; border:1px dashed #ccc">
+    <input type="submit" class="btn btn-primary" value="Save">
+    <input type="button" value="Cancel">
+    <input type="button" class="btn btn-outline-danger" value="Delete">
+  </div>
+  <div class="groupBtn" style="border:1px dashed #ccc; margin-top:.5rem">
+    <input type="button" class="btn btn-primary btn-xs" value="Left aligned">
+    <input type="button" value="second">
+    <input type="button" value="third">
+  </div>
+  <div class="tl-btn-row" style="border:1px dashed #ccc; margin-top:.5rem; padding:.25rem">
+    <button type="button" class="btn btn-primary">tl-btn-row</button>
+    <button type="button" class="btn btn-outline-secondary">gap = --tl-gap</button>
+  </div>
+
+  <p class="sg-note" style="margin-top:1rem">Third-party widget buttons (must NOT change): TinyMCE, DataTables, jQuery UI, ExtJS.</p>
+  <div class="sg-row"><span class="sg-label">Exclusion zones</span>
+    <button type="button" class="mce-btn" style="font:12px Arial">mce-btn</button>
+    <button type="button" class="dt-button" style="font:12px Arial">dt-button</button>
+    <button type="button" class="ui-button" style="font:12px Arial">ui-button</button>
+    <button type="button" class="x-btn-text" style="font:11px tahoma">x-btn-text</button>
   </div>
 </section>
 

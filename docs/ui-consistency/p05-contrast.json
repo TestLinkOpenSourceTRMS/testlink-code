@@ -1,0 +1,349 @@
+{
+  "min": 4.5,
+  "rows": [
+    {
+      "label": "Primary",
+      "cls": "btn.btn-primary",
+      "normal": 4.5,
+      "hover": 5.84,
+      "fg": "255,255,255",
+      "bg": "13,110,253"
+    },
+    {
+      "label": "Neutral",
+      "cls": "btn.btn-outline-secondary",
+      "normal": 4.69,
+      "hover": 4.69,
+      "fg": "108,117,125",
+      "bg": "255,255,255"
+    },
+    {
+      "label": "Destructive",
+      "cls": "btn.btn-outline-danger",
+      "normal": 4.53,
+      "hover": 4.53,
+      "fg": "220,53,69",
+      "bg": "255,255,255"
+    },
+    {
+      "label": "Secondary",
+      "cls": "btn.btn-secondary",
+      "normal": 4.69,
+      "hover": 6.09,
+      "fg": "255,255,255",
+      "bg": "108,117,125"
+    },
+    {
+      "label": "Success",
+      "cls": "btn.btn-success",
+      "normal": 4.53,
+      "hover": 5.87,
+      "fg": "255,255,255",
+      "bg": "25,135,84"
+    },
+    {
+      "label": "Warning",
+      "cls": "btn.btn-warning",
+      "normal": 12.88,
+      "hover": 13.74,
+      "fg": "0,0,0",
+      "bg": "255,193,7"
+    },
+    {
+      "label": "Danger",
+      "cls": "btn.btn-danger",
+      "normal": 4.53,
+      "hover": 5.91,
+      "fg": "255,255,255",
+      "bg": "220,53,69"
+    },
+    {
+      "label": "Outline primary",
+      "cls": "btn.btn-outline-primary",
+      "normal": 4.5,
+      "hover": 4.5,
+      "fg": "13,110,253",
+      "bg": "255,255,255"
+    },
+    {
+      "label": "Link",
+      "cls": "btn.btn-link",
+      "normal": 4.5,
+      "hover": 6.44,
+      "fg": "13,110,253",
+      "bg": "255,255,255"
+    },
+    {
+      "label": "btn btn-primary btn-xs",
+      "cls": "btn.btn-primary.btn-xs",
+      "normal": 4.5,
+      "hover": 5.84,
+      "fg": "255,255,255",
+      "bg": "13,110,253"
+    },
+    {
+      "label": "input, same classes",
+      "cls": "btn.btn-primary.btn-xs",
+      "normal": 4.5,
+      "hover": 5.84,
+      "fg": "255,255,255",
+      "bg": "13,110,253"
+    },
+    {
+      "label": "Small (26 px)",
+      "cls": "btn.btn-primary.btn-sm",
+      "normal": 4.5,
+      "hover": 5.84,
+      "fg": "255,255,255",
+      "bg": "13,110,253"
+    },
+    {
+      "label": "Default (32 px)",
+      "cls": "btn.btn-primary",
+      "normal": 4.5,
+      "hover": 5.84,
+      "fg": "255,255,255",
+      "bg": "13,110,253"
+    },
+    {
+      "label": "Large (Bootstrap)",
+      "cls": "btn.btn-primary.btn-lg",
+      "normal": 4.5,
+      "hover": 5.84,
+      "fg": "255,255,255",
+      "bg": "13,110,253"
+    },
+    {
+      "label": "input button",
+      "cls": "",
+      "normal": 4.69,
+      "hover": 4.69,
+      "fg": "108,117,125",
+      "bg": "255,255,255"
+    },
+    {
+      "label": "input submit",
+      "cls": "",
+      "normal": 4.69,
+      "hover": 4.69,
+      "fg": "108,117,125",
+      "bg": "255,255,255"
+    },
+    {
+      "label": "input reset",
+      "cls": "",
+      "normal": 4.69,
+      "hover": 4.69,
+      "fg": "108,117,125",
+      "bg": "255,255,255"
+    },
+    {
+      "label": "plain <button>",
+      "cls": "",
+      "normal": 4.69,
+      "hover": 4.69,
+      "fg": "108,117,125",
+      "bg": "255,255,255"
+    },
+    {
+      "label": "btn-default",
+      "cls": "btn.btn-default",
+      "normal": 4.69,
+      "hover": 4.69,
+      "fg": "108,117,125",
+      "bg": "255,255,255"
+    },
+    {
+      "label": "btn-small btn-theme04",
+      "cls": "btn.btn-small.btn-theme04",
+      "normal": 4.5,
+      "hover": 5.84,
+      "fg": "255,255,255",
+      "bg": "13,110,253"
+    },
+    {
+      "label": "btn-theme",
+      "cls": "btn.btn-theme",
+      "normal": 4.5,
+      "hover": 5.84,
+      "fg": "255,255,255",
+      "bg": "13,110,253"
+    },
+    {
+      "label": "a.btn.active (pager filter)",
+      "cls": "btn.btn-xs.btn-default.active",
+      "normal": 4.69,
+      "hover": 4.69,
+      "fg": "108,117,125",
+      "bg": "255,255,255"
+    },
+    {
+      "label": "B",
+      "cls": "btn.btn-xs.btn-default",
+      "normal": 4.69,
+      "hover": 4.69,
+      "fg": "108,117,125",
+      "bg": "255,255,255"
+    },
+    {
+      "label": "C",
+      "cls": "btn.btn-xs.btn-default",
+      "normal": 4.69,
+      "hover": 4.69,
+      "fg": "108,117,125",
+      "bg": "255,255,255"
+    },
+    {
+      "label": "btn-block, full width",
+      "cls": "btn.btn-theme.btn-block",
+      "normal": 4.5,
+      "hover": 5.84,
+      "fg": "255,255,255",
+      "bg": "13,110,253"
+    },
+    {
+      "label": "Save",
+      "cls": "btn.btn-primary",
+      "normal": 4.5,
+      "hover": 5.84,
+      "fg": "255,255,255",
+      "bg": "13,110,253"
+    },
+    {
+      "label": "Expand",
+      "cls": "btn.btn-outline-secondary",
+      "normal": 4.69,
+      "hover": 4.69,
+      "fg": "108,117,125",
+      "bg": "255,255,255"
+    },
+    {
+      "label": "Remove",
+      "cls": "btn.btn-outline-danger",
+      "normal": 4.53,
+      "hover": 4.53,
+      "fg": "220,53,69",
+      "bg": "255,255,255"
+    },
+    {
+      "label": "",
+      "cls": "btn.btn-outline-secondary.btn-sm",
+      "normal": 4.69,
+      "hover": 4.69,
+      "fg": "108,117,125",
+      "bg": "255,255,255"
+    },
+    {
+      "label": "Link button",
+      "cls": "btn.btn-outline-secondary",
+      "normal": 4.69,
+      "hover": 4.69,
+      "fg": "108,117,125",
+      "bg": "255,255,255"
+    },
+    {
+      "label": "Left",
+      "cls": "btn.btn-outline-secondary",
+      "normal": 4.69,
+      "hover": 4.69,
+      "fg": "108,117,125",
+      "bg": "255,255,255"
+    },
+    {
+      "label": "Middle",
+      "cls": "btn.btn-outline-secondary",
+      "normal": 4.69,
+      "hover": 4.69,
+      "fg": "108,117,125",
+      "bg": "255,255,255"
+    },
+    {
+      "label": "Right",
+      "cls": "btn.btn-outline-secondary",
+      "normal": 4.69,
+      "hover": 4.69,
+      "fg": "108,117,125",
+      "bg": "255,255,255"
+    },
+    {
+      "label": "btn",
+      "cls": "btn.btn-primary",
+      "normal": 4.5,
+      "hover": 5.84,
+      "fg": "255,255,255",
+      "bg": "13,110,253"
+    },
+    {
+      "label": "input",
+      "cls": "",
+      "normal": 4.69,
+      "hover": 4.69,
+      "fg": "108,117,125",
+      "bg": "255,255,255"
+    },
+    {
+      "label": "Save",
+      "cls": "btn.btn-primary",
+      "normal": 4.5,
+      "hover": 5.84,
+      "fg": "255,255,255",
+      "bg": "13,110,253"
+    },
+    {
+      "label": "Cancel",
+      "cls": "",
+      "normal": 4.69,
+      "hover": 4.69,
+      "fg": "108,117,125",
+      "bg": "255,255,255"
+    },
+    {
+      "label": "Delete",
+      "cls": "btn.btn-outline-danger",
+      "normal": 4.53,
+      "hover": 4.53,
+      "fg": "220,53,69",
+      "bg": "255,255,255"
+    },
+    {
+      "label": "Left aligned",
+      "cls": "btn.btn-primary.btn-xs",
+      "normal": 4.5,
+      "hover": 5.84,
+      "fg": "255,255,255",
+      "bg": "13,110,253"
+    },
+    {
+      "label": "second",
+      "cls": "",
+      "normal": 4.69,
+      "hover": 4.69,
+      "fg": "108,117,125",
+      "bg": "255,255,255"
+    },
+    {
+      "label": "third",
+      "cls": "",
+      "normal": 4.69,
+      "hover": 4.69,
+      "fg": "108,117,125",
+      "bg": "255,255,255"
+    },
+    {
+      "label": "tl-btn-row",
+      "cls": "btn.btn-primary",
+      "normal": 4.5,
+      "hover": 5.84,
+      "fg": "255,255,255",
+      "bg": "13,110,253"
+    },
+    {
+      "label": "gap = --tl-gap",
+      "cls": "btn.btn-outline-secondary",
+      "normal": 4.69,
+      "hover": 4.69,
+      "fg": "108,117,125",
+      "bg": "255,255,255"
+    }
+  ]
+}

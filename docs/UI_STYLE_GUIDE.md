@@ -136,3 +136,32 @@ test another version of the stylesheet).
 The style guide page links `tl-ui.css` and has the class, so from Phase 3 it shows the result
 of the layer, not only the old look.
 
+## Buttons (Phase 5)
+
+All rules live in `gui/themes/adminlte4/css/tl-ui.css`, are scoped to `html.tl-ui`, and only apply to pages that opt in (`uiv2="yes"`). Pages that have not opted in are unchanged.
+
+### Why: four button dialects exist in the templates
+
+| Dialect | Markup | Result with `tl-ui` |
+|---|---|---|
+| 1. Bootstrap 5 | `class="btn btn-primary"` | Unchanged Bootstrap look |
+| 2. TestLink `{#BUTTON_CLASS#}` | `btn btn-primary btn-xs` | Primary button at the default size (see below) |
+| 3. Legacy, unclassed | `<input type="button">`, `<input type="submit">`, `<button>` | Neutral outline (outline-secondary), same box as `.btn` |
+| 4. Bootstrap 3 / Dashio leftovers | `btn-default`, `btn-small`, `btn-block`, `btn-theme`, `btn-theme04` | Mapped to the Bootstrap 5 equivalent |
+
+Knowledge is power: the legacy skin (a gradient image, 9pt font, a 4px top margin) is what made unclassed buttons look different on every page. With `tl-ui` it is replaced by the same variables Bootstrap uses.
+
+### Rules
+
+- **Size:** one default height (`--tl-control-h`, 2rem) for buttons, inputs, selects and chosen boxes, so a row of controls lines up. `btn-xs` is deliberately the default size, not smaller. Use `.btn-sm` (or `btn-small`) for the compact 26 px size.
+- **States:** hover and active follow Bootstrap; one disabled style (`opacity .65`, no pointer events); one focus ring, shown for keyboard focus only (`:focus-visible`).
+- **Icon plus text:** `button.btn` and `a.btn` use flex with a `.4rem` gap, so Font Awesome icons are spaced evenly.
+- **Groups:** `.groupBtn` is a wrapping flex row with `--tl-gap`. Inline `text-align:right` or `center` on the group still works (mapped to `justify-content`). New templates should use `.tl-btn-row` instead of inline styles.
+- **Button groups** (`.btn-group`) keep square inner corners.
+- **Widget buttons are not touched:** TinyMCE (`mce-*`), CKEditor (`cke_*`), DataTables (`dt-button`, `paginate_button`), jQuery UI (`ui-button`) and ExtJS (`x-btn*`) are excluded from every button rule.
+
+### Checking your work
+
+- `node tools/ui-contrast.js` measures the WCAG contrast of every style-guide button in the normal and hover states (target: 4.5:1 or better; Phase 5 result: 43 buttons, none below).
+- `docs/ui-style-guide.html` shows every dialect, size, state, group and the widget buttons that must not change.
+- `node tools/ui-matrix.js --force-tl-ui` previews how not-yet-migrated pages would look.

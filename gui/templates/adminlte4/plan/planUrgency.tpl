@@ -14,7 +14,7 @@ Smarty template - manage test case urgency
              label_set_urgency_ts, btn_set_urgency_tc, urgency_description,testsuite_is_empty,
              priority, importance, execution_history, design,assigned_to'}
 
-{include file="inc_head.tpl"}
+{include file="inc_head.tpl" uiv2="yes"}
 {include file="bootstrap.inc.tpl"}
 <body>
 

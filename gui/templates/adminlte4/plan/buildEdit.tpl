@@ -17,7 +17,7 @@ Purpose: smarty template - Add new build and show existing
              copy_tester_assignments, assignment_source_build,show_event_history,
              show_calender,clear_date,with_exec_status"}
 
-{include file="inc_head.tpl" openHead="yes" jsValidate="yes" editorType=$gui->editorType}
+{include file="inc_head.tpl" openHead="yes" jsValidate="yes" editorType=$gui->editorType uiv2="yes"}
 {include file="inc_ext_js.tpl" bResetEXTCss=1}
 {include file="inc_del_onclick.tpl"}
 

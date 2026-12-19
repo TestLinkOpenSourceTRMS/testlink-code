@@ -23,7 +23,7 @@ generate a list of TC for adding to Test Plan
 {$rm_cb="remove_checked_tc"}
 
 
-{include file="inc_head.tpl" openHead="yes"}
+{include file="inc_head.tpl" openHead="yes" uiv2="yes"}
 {include file="inc_jsCheckboxes.tpl"}
 
 {include file="inc_ext_js.tpl"}

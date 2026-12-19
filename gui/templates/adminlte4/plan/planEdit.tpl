@@ -14,7 +14,7 @@ Purpose: smarty template - create/edit Test Plan
              show_event_history,testplan_txt_notes,file_upload_ko"}
 
 
-{include file="inc_head.tpl" openHead="yes" jsValidate="yes" editorType=$gui->editorType}
+{include file="inc_head.tpl" openHead="yes" jsValidate="yes" editorType=$gui->editorType uiv2="yes"}
 {include file="inc_del_onclick.tpl"}
 {include file="plan/planEditJS.inc.tpl"}
 

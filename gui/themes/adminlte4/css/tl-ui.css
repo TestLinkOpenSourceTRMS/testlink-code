@@ -1153,3 +1153,18 @@ html.tl-ui div.x-panel-body.tl-tree-ctrl:not(.x-panel > .x-panel-body, .x-panel-
   background: transparent;
   margin-bottom: .6rem;
 }
+
+/* ==========================================================================
+   PAGE-SPECIFIED FIXES
+   ========================================================================== */
+/* buildEdit (#create_build): the legacy form table is auto layout with the build name input at
+   size=100 (about 645px of min-content). On a 1000px frame the 260px aside makes the form box only
+   690px wide, so the table (and the frame) overflowed by 37px. A fixed table layout does not
+   help here: it would split the columns evenly and the input would still stick out of its cell.
+   Instead, cap the width of the input (18rem, and never wider than its cell). Verified: no
+   horizontal overflow at 1000x800 and 1440x900. Only applies to opted-in pages (#create_build
+   exists only in buildEdit.tpl). */
+html.tl-ui form#create_build input[type=text] {
+  width: 18rem;
+  max-width: 100%;
+}

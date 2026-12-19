@@ -1,0 +1,390 @@
+# Plan: one coherent UX / UI across every page and feature (AdminLTE 4 theme)
+
+- Project: `tl20-git` (TestLink 2.0, theme `adminlte4`, templates in `gui/templates/adminlte4`)
+- Date: 2026-12-18
+- Status: **IN PROGRESS.** Phases 0-11 done (through the Plan management rollout); Phases 12-18 remaining.
+- Reference ("golden") page: **Assign Test Case Execution** after the fixes of `docs/PLAN_adminlte4_assign_exec_ux.md` (screenshot of 2026-12-18 22:39).
+- Scope: the `adminlte4` theme only. The `dashio` theme and `gui/templates/conf/input_dimensions.conf` (shared with dashio) are **not** changed.
+- Hard rule: **no regressions.** Every phase is small, ships alone, can be switched off, and is verified before the next one starts.
+
+---
+
+## 1. Goal and principles
+
+**Goal.** Same look and feel everywhere: the same buttons, fonts, form controls, boxes, tables, messages and icons, on all 270 templates, with the Assign Test Case Execution page as the visual reference.
+
+**Principles** (they drive every decision below):
+
+1. **Opt-in first, global last.** New styles apply only where a page opts in (`html.tl-ui`). Nothing changes for a page until it is migrated and verified. The global switch is the *last* phase.
+2. **CSS before markup.** Normalise `input`, `button`, `select`, `table`, headings... by element and attribute selectors under `html.tl-ui`. That fixes hundreds of controls without editing a single template. Templates are edited only for structural problems (fixed-height hacks, inline styles that fight the theme).
+3. **Small phases, one concern each** (fonts, then buttons, then forms, ...). Each phase has its own branch, its own screenshots and its own rollback.
+4. **Measure, do not guess.** Screenshot diff + console-error check + a visual "style guide" page before and after every phase (section 7).
+5. **A kill switch at all times** (section 4.3): one config flag turns the whole new layer off without a redeploy of code.
+
+---
+
+## 2. What the code looks like today (measured on 2026-12-18)
+
+### 2.1 Inventory of `gui/templates/adminlte4` (270 `.tpl` files)
+
+| What | Count | Meaning |
+|---|---|---|
+| Templates per area | testcases 53, include 41 (shared), requirements 34, results 32, execute 23, plan 19, usermanagement 9, cfields 7, feedback 7, platforms 6, login 5, keywords 5, issuetrackers 4, others 19 | Rollout order in section 8 |
+| Buttons using `{#BUTTON_CLASS#}` | 217 in 69 files | = `btn btn-primary btn-xs` (input_dimensions.conf line 46) |
+| Buttons with explicit `class="btn..."` | 31 in 13 files | A second dialect |
+| `<input type=button/submit>` in total | 339 in 131 files | |
+| ...of which **without any btn class** (single-line tags only) | at least 112 in 63 files | Third dialect: pure legacy skin |
+| `<button>` tags | 38 in 12 files | Fourth dialect |
+| Inline `style="..."` attributes | **792 in 167 files** | Worst: `exec_show_tc_exec.inc.tpl` 41, `tcViewViewer.inc.tpl` 33, `reqCompareVersions.tpl` 26, `reqSpecCompareRevisions.tpl` 24, `inc_filter_panel.tpl` 23, `execHistory.tpl` 21, `searchGUI.inc.tpl` 19, `usersEdit.tpl` 18 |
+| `div.workBack` boxes | 149 in 133 files | The "card" of the old UI |
+| `h1` page titles | 187 in 150 files | plus 76 `<h2>`, 11 `<h3>` |
+| Tables | 174 in 129 files; 70 uses of legacy classes (`tableruler`, `simple`, `common`...); 14 DataTables includes | |
+| Form controls | 182 `<select>`, 184 text inputs, 11 textareas, 38 `<fieldset>`, 87 `chosen` uses in 20 files | |
+| Icons | 210 `tlImages.*` references (PNG), 72 `class="clickable"` images | FontAwesome 6 is already loaded |
+| ExtJS still loaded | `inc_ext_js.tpl` included 55 times in 51 files; `x-panel` markup in 4 shared files | |
+| Messages | 37 legacy message divs (`info`, `warning`, `error`, `user_feedback`), 50 `alert(`/`confirm(` in 32 files | Native dialogs are covered by `PLAN_adminlte4_native_dialogs.md` |
+| Deprecated HTML (`<font>`, `bgcolor`, `align=`) | 67 in 29 files | |
+| PHP files under `lib/` that print buttons | **0** | All UI markup is in templates: good news for safety |
+
+### 2.2 Findings (why the UI is inconsistent)
+
+| # | Finding | Evidence |
+|---|---|---|
+| F1 | **`testlink.css` is a generated file, and the generator is stale.** `tools/build-adminlte4-css.js` builds it from the Dashio default CSS + an old chrome CSS from git + an "overrides" string. Since then, 5 commits edited the generated file by hand (login card, bar chart, sidebar toggle, assign-exec). **Running the generator again would erase them.** | `tools/build-adminlte4-css.js` lines 1-14, 39-141; `git log` of the CSS |
+| F2 | **Two UI dialects in one file.** About 1,200 of 1,898 lines are the old Dashio rules (lines 32-1229), then chrome, then "Phase 4 overrides". Every page is a mix. | `testlink.css` section headers |
+| F3 | **Fonts.** `body { font-family: 'Trebuchet MS', Arial...; font-size: small }` (lines 38-45) versus the Bootstrap stack that AdminLTE uses. AdminLTE names "Source Sans 3" first, but the vendored build ships no font files, so browsers fall back to the system font. Result: titles in one font, panels in another (visible on the reference page too). | `testlink.css` 40, 115, 1830; `VENDOR.txt` |
+| F4 | **Buttons: four dialects** (section 2.1) plus `btn-xs`, a Bootstrap 3 class that does nothing in Bootstrap 5. The global legacy rule `input[type=button], button { background: url(navbar.gif)... }` (line 311) fights every Bootstrap class. | `testlink.css` 311-360 |
+| F5 | **792 inline styles** override whatever the theme says, so a CSS fix does not reach them. | grep |
+| F6 | **The same box is built in several ways**: `workBack`, ExtJS `x-panel`, `fieldset.groupBtn`, `div.tree`, plain tables with borders. | grep |
+| F7 | **Colours are not tokens**: 53 distinct hex values, 36 `!important`. The result colours (pass / fail / blocked) are mixed with decoration colours. | `testlink.css` |
+| F8 | **Icons are mixed**: PNG sprites from the old theme (varied sizes) and FontAwesome. | grep |
+| F9 | `gui/templates/conf/input_dimensions.conf` (where `BUTTON_CLASS` lives) is **shared with dashio**, so it must not be edited. All fixes must be CSS-side. | conf location |
+| F10 | **A verification toolkit already exists**: `tools/phase3-verify.js`, `phase4-verify.js`, `png-diff.js`, `baseline-capture.js` (Playwright, 15-page matrix), and `docs/adminlte4-smoke-checklist.md` (the "regression contract"). The plan reuses it. | `tools/`, `docs/` |
+
+---
+
+## 3. The reference spec (extracted from the Assign Test Case Execution page)
+
+These values become the design tokens (Phase 2). Where the reference page itself is not clean, the "fix first" list says what to correct before it is called *golden*.
+
+### 3.1 Tokens
+
+| Token | Value on the reference page | Used for |
+|---|---|---|
+| `--tl-font` | `var(--bs-font-sans-serif)` | everything, one stack |
+| `--tl-fs-base` | `.875rem` (14 px) | body text, labels |
+| `--tl-fs-sm` | `.8125rem` (13 px) | buttons, table cells, panel headers, hints |
+| `--tl-h1` | `1.25rem / 600`, bottom border `2px solid var(--bs-primary)`, margin `0 0 .6rem` | page title |
+| `--tl-h2`, `--tl-h3` | `1.0625rem / 600`, `.9375rem / 600` | section, suite titles |
+| `--tl-radius` / `--tl-radius-lg` | `.25rem` / `.5rem` | controls / cards |
+| `--tl-control-h` | `2rem` (32 px) default, `1.625rem` (26 px) compact | buttons and inputs in the same row must match |
+| `--tl-gap` | `.5rem` (toolbar gap), card padding `1rem` | spacing scale: `.25 / .5 / 1 / 1.5rem` |
+| `--tl-surface-page` / `-card` | `#f4f6f9` / `#fff` | backgrounds |
+| `--tl-border` | `var(--bs-border-color)` | all borders |
+| `--tl-panel-head` | `var(--bs-tertiary-bg)` | panel and fieldset headers |
+| `--tl-table-head` | `var(--bs-primary)` with white text | table header row |
+| result colours | unchanged (pass / fail / blocked / not run) | **kept as they are**, semantic |
+
+### 3.2 Component rules
+
+| Component | Rule |
+|---|---|
+| **Primary action** | `btn btn-primary`, one per toolbar. Text white. |
+| **Neutral action** (expand, cancel, back) | `btn btn-outline-secondary` |
+| **Destructive action** (remove, delete) | `btn btn-outline-danger` |
+| **Icon-only action in a table row** | 16 px icon, `vertical-align: middle`, hover highlight, tooltip, same spacing everywhere |
+| **Text input / select / textarea** | Bootstrap look, height `--tl-control-h`, border `--tl-border`, focus ring primary |
+| **Multi-select (`chosen`)** | same border, radius and focus ring as inputs, placeholder visible |
+| **Checkbox with text** | real `<label>`, dark enough border |
+| **Card** | white, `--tl-border`, radius `.5rem`, padding `1rem` (replaces `workBack`) |
+| **Panel with header** | header on `--tl-panel-head`, 600 weight, body white (replaces ExtJS `x-panel` look) |
+| **Table** | header = `--tl-table-head`; rows `align-middle`; compact padding; sticky header for long lists |
+| **Messages** | one look for info / success / warning / error, plus toast for transient ones |
+
+### 3.3 Fix on the reference page first (so it is truly golden)
+
+1. Fonts: page title (Trebuchet) and panels (system font) differ. **[verify in DevTools "Rendered Fonts"]**
+2. Single-selects in *Settings* (`QAZ`, `Build-1`) still have the old gray gradient and arrow. Style them like `.form-select`.
+3. Control heights differ in one row (buttons about 26 px, chosen box about 32 px). Use `--tl-control-h`.
+4. A vertical scrollbar shows in the right pane although the content fits. Find the 1-2 px overflow.
+5. The focus ring on *Expand / Collapse tree* looks like a pale ghost box. Use one focus style for all buttons.
+
+---
+
+## 4. Strategy that keeps regressions near zero
+
+### 4.1 Opt-in layer: `html.tl-ui`
+
+- One new stylesheet `gui/themes/adminlte4/css/tl-ui.css`, **separate from `testlink.css`**. It contains only rules that start with `html.tl-ui ...`.
+- A page opts in by getting the class `tl-ui` on `<html>`. Pages that did not opt in render exactly as today.
+- `html.tl-ui` adds 0,1,1 of specificity, which beats the legacy element rules (for example `input[type=button]` at 0,1,1 + the class) **without `!important`**.
+
+### 4.2 Element-level normalisation (the big saver)
+
+Examples of what the layer will contain, so templates need no edit:
+
+```css
+/* every legacy button gets the same look, whatever class it has (or not) */
+html.tl-ui :is(input[type=button], input[type=submit], input[type=reset], button):not(.btn) { ...btn-outline-secondary look... }
+html.tl-ui .btn.btn-primary.btn-xs { ...compact primary... }           /* the 217 BUTTON_CLASS buttons */
+html.tl-ui select:not(.form-select):not([class*="chosen"]) { ...form-select look... }
+html.tl-ui input[type=text]:not(.form-control) { ...form-control look... }
+```
+
+**Exclusion zones** (third-party widgets that bring their own look and must not be touched): ExtJS (`.x-*`), TinyMCE (`.mce-*`), CKEditor (`.cke*`), DataTables chrome (`.dataTables_*`), Wunderbaum (`.wunderbaum`, `.wb-*`), `chosen` internals, jQuery UI. Each is listed on the style guide page and checked in every phase.
+
+### 4.3 Switches and rollback levers
+
+| Lever | Scope | How |
+|---|---|---|
+| **Per page** | one template | remove `uiv2="yes"` from its `{include file="inc_head.tpl"...}` (or the `<html>` class in standalone templates) |
+| **Global kill switch** | whole app | config flag `$tlCfg->gui->tl_ui_enabled = false;` in `custom_config.inc.php`. `inc_head.tpl` then never links `tl-ui.css` and never adds the class |
+| **Per phase** | one phase | `git revert` of that phase's branch. Each phase touches few files |
+| **Cache** | stale CSS | `tl-ui.css?v=N`, N bumped on every change, as the `$css` variable already does |
+
+### 4.4 Rules for everyone writing CSS or templates from now on
+
+1. New styles go to `tl-ui.css` under `html.tl-ui`. **Never edit the generated part of `testlink.css` again** (Phase 1).
+2. No new inline `style=`; no new `<font>`, `bgcolor`, `align=`.
+3. Buttons: only the classes of section 3.2. Colours only from tokens.
+4. No `!important`, except to beat an inline style that cannot be removed yet (documented in a comment).
+
+---
+
+## 5. Phases
+
+Legend: Risk L / M / H = chance of a visible side effect. Each phase uses branch `2.0.0-<date>-ui-pNN-<name>`.
+
+### Foundation (no visible change to users)
+
+#### Phase 0. Safety net and baseline  (Risk: none)
+- **Do**
+  1. Create the umbrella branch list and a `docs/ui-consistency/` folder for reports.
+  2. Extend the existing Playwright tooling into one script, `tools/ui-matrix.js`: login, open a **page list** (start from the 15 pages of `phase3-verify.js`, add the pages of section 8), capture a screenshot at 1440x900 and 1000x800, record console errors, failed requests (404), horizontal overflow, and elements that overlap the table header / toolbar.
+  3. Capture the **baseline** for every page *today* (this is the "before" for all later phases). Store under `docs/ui-consistency/baseline/`.
+  4. Reuse `tools/png-diff.js` for the comparison and `docs/adminlte4-smoke-checklist.md` as the functional contract.
+- **Verify**: the matrix runs twice with identical results (flaky pages, such as the event viewer, are marked "known non-deterministic", as in the Phase 4 report).
+- **Rollback**: delete the folder. Nothing in the app changed.
+
+#### Phase 1. Make `testlink.css` safe  (Risk: L)
+- **Problem**: finding F1, the generator can erase hand edits.
+- **Do**
+  1. Add a header comment to `testlink.css`: *"Generated once by tools/build-adminlte4-css.js; now hand-maintained. Do not regenerate."*
+  2. Change the generator so it **refuses to run** (prints the message and exits non-zero), or move it to `tools/obsolete/`.
+  3. Record the decision in `docs/adminlte4-pinned-versions.md` or a new `docs/ui-consistency/README.md`.
+- **Verify**: `git diff` shows comment-only changes. The baseline matrix is identical.
+- **Rollback**: revert one commit.
+
+#### Phase 2. Design tokens and the Style Guide page  (Risk: none, nothing links them yet)
+- **Do**
+  1. Create `gui/themes/adminlte4/css/tl-ui.css` with a `:root` block of the tokens of section 3.1 (CSS variables) and nothing else yet.
+  2. Create `docs/ui-style-guide.html`: one static page that links AdminLTE, `testlink.css` and `tl-ui.css`, sets `<html class="tl-ui">` and shows **every component** in every state: headings h1-h3, links, all button variants and sizes, disabled, input / select / textarea / checkbox / radio, chosen, fieldset, card, panel, tabs, tables (plain, `tableruler`, DataTables, with sticky header, with row icons), messages, badges for results, icons, a tree, and one block per third-party widget (the exclusion zones).
+  3. Write `docs/UI_STYLE_GUIDE.md`: the tokens and the do / don't rules (section 3 and 4.4).
+- **Why**: the style guide page is the cheapest regression test in the project. One screenshot covers all components, and each later phase compares it.
+- **Verify**: the page renders without errors; the screenshot is stored as the "golden" for components.
+- **Rollback**: delete two files.
+
+#### Phase 3. Opt-in plumbing and the pilot  (Risk: L)
+- **Do**
+  1. Add the config flag `$tlCfg->gui->tl_ui_enabled = true;` (default) and assign `$tlUiEnabled` in `lib/functions/tlsmarty.inc.php` (one line, as was done for `$css`).
+  2. In `include/inc_head.tpl`, add:
+     ```smarty
+     {if $tlUiEnabled && $uiv2 == "yes"}
+       <link rel="stylesheet" href="{$basehref}gui/themes/adminlte4/css/tl-ui.css?v=1">
+       <script>document.documentElement.classList.add('tl-ui');</script>
+     {/if}
+     ```
+     Same two lines in the standalone shells that do not use `inc_head.tpl` (`mainPage.tpl`, `frmInner.tpl`, `workbench.tpl`, `navBar.tpl`, `login`).
+  3. **Pilot**: opt in the Assign Test Case Execution pair (`tc_exec_assignment_flat.tpl`, `planTCNavigator.tpl`). Move its scoped CSS block (`.tl-assign-exec`, `.tl-nav-pane`) from `testlink.css` into `tl-ui.css`, generalised, and keep only truly page-specific rules. Fix the five items of section 3.3.
+- **Verify**: the page looks the same as the golden screenshot (section 3). All other pages: **zero pixel difference** versus baseline (nothing else is opted in). Kill switch off: the pilot page returns to its previous state.
+- **Rollback**: set the flag to false, or revert.
+
+### Component phases (each is tested on the style guide + 4 pilot pages: Assign Exec, Plan view, Platforms view, Users edit)
+
+Common exit criteria for Phases 4-10: (a) the style guide page shows the component exactly as specified; (b) the 4 pilot pages show no regression and no new console error; (c) **every page that is not opted in is pixel-identical to baseline**; (d) the exclusion zones on the style guide are unchanged.
+
+#### Phase 4. Typography  (Risk: M, text reflow)
+- Set one font stack and the sizes of 3.1 on `html.tl-ui body`; headings h1-h3; links; `small`, `code`, `pre`; label weight. Remove the dependency on `Trebuchet MS` inside `tl-ui`.
+- Watch for: text that wraps differently in narrow columns, fixed-width inputs (`size=`), and tables with `width` in px.
+- Optional later: vendor "Source Sans 3" locally (decision D2).
+
+#### Phase 5. Buttons  (Risk: M, highest visibility)
+- Implement section 3.2 for all four dialects with the element-level selectors of 4.2: `btn btn-primary btn-xs` becomes the compact primary; unclassed `input[type=button|submit|reset]` and `<button>` become the neutral look; `.btn-outline-danger` for destructive. One focus style. One disabled style. Icon + text spacing. Button groups (`groupBtn`) get a consistent gap.
+- Decide, per button, only by **meaning** (primary / neutral / destructive) where the default is wrong. Do that in the feature phases (section 8), not here.
+- Verify contrast: text / background >= 4.5:1 for every variant (axe-core in the matrix).
+
+#### Phase 6. Form controls  (Risk: M)
+- Inputs, selects, textareas, checkboxes, radios, file inputs, date pickers, fieldset / legend, `chosen` (single + multi, placeholder, focus ring), form tables (`table.common` label / field rows), validation message look, required marker.
+- Row alignment: label and control on one baseline (removes the legacy 4 px margin).
+
+#### Phase 7. Containers and page header  (Risk: M)
+- `workBack` becomes the card; `fieldset.groupBtn` and `div.tree` boxes; panels with header (including the **CSS-only** restyle of ExtJS `x-panel`, as on the reference page); tabbed menus; page title block (h1 + optional subtitle + actions on the right).
+- Replace fixed-height / `position: fixed` header hacks with normal flow (the `#header-wrap` pattern; `planAddTC.tpl` still uses it).
+
+#### Phase 8. Tables, row actions and icons  (Risk: M)
+- One table look for `tableruler`, `simple`, `common`, `exec history`, and DataTables (keep DataTables' own controls, restyle the surrounding chrome only).
+- Row actions: a 16 px icon button pattern (`.tl-icon-btn`) for the 72 `clickable` images; keep the PNGs, fix size, alignment, hover and `title`.
+- Result status colours stay **unchanged** (semantic); only their shape (badge or cell) is aligned.
+- Optional, separate decision (D3): swap PNG icons for FontAwesome through a mapping table.
+
+#### Phase 9. Messages and feedback  (Risk: L-M)
+- One look for `info / success / warning / error` blocks (37 legacy divs) and the `inc_update.tpl` result message; align toasts with the toast of `PLAN_adminlte4_ajax_toggles.md` and dialogs with `PLAN_adminlte4_native_dialogs.md`. No behaviour change.
+
+#### Phase 10. Shared navigators and trees  (Risk: H, used by many pages)
+- `inc_filter_panel.tpl` (23 inline styles), `inc_tree_control.tpl`, `execNavigator.tpl`, `tcTree.tpl`, `reqSpecListTree.tpl`, `planTCNavigator.tpl`: apply the container, form and button layers; remove inline styles; keep Wunderbaum / ExtJS behaviour untouched.
+- Because these files are shared, each consumer page is part of the verification list (section 8, area F3).
+
+### Feature rollout (each phase = opt in the pages of one area, then fix what is page-specific)
+
+Every rollout phase follows the **recipe** of section 6. Order: from lowest risk and highest similarity to highest risk and complexity.
+
+| Phase | Area (templates) | Why this order |
+|---|---|---|
+| **11** | Plan management: `plan/*` (19) | Already half migrated (assign, toggles, toasts); good first real rollout |
+| **12** | Simple admin CRUD: `project` 3, `platforms` 6, `keywords` 5, `cfields` 7, `issuetrackers` 4, `codetrackers` 2, `usermanagement` 9, `events` 2 (38) | Same structure (list + edit form): the biggest consistency win for the least risk |
+| **13** | Search and navigation shells: `search` 3, `searchForm.tpl`, `content.tpl`, `mainPage.tpl`, `workAreaSimple` | Entry points everybody sees |
+| **14** | Requirements `requirements/*` (34) | Many forms and compare views (inline-style heavy), no execution logic |
+| **15** | Results and reports `results/*` (32) | Read-only, but print layouts and charts: check print CSS and exports |
+| **16** | Login, feedback, attachments: `login` 5, `feedback` 7, `attachments` 3 | Small, visible, self-contained |
+| **17** | Execution `execute/*` (23) | Highest use and complex (`exec_show_tc_exec.inc.tpl` = 41 inline styles, status colours, bug links) |
+| **18** | Test specification `testcases/*` (53) | Largest area: editors (TinyMCE / CKEditor), trees, step tables, `tcViewViewer.inc.tpl` = 33 inline styles |
+
+#### Phase 11 outcome (2026-12-19, DONE)
+
+Opted in: every page template of `gui/templates/adminlte4/plan/` (14): `planView`, `buildView`, `planMilestonesView`, `planMilestonesEdit`, `planAddTC` / `planUpdateTC` / `planTCNavigator` (navigators), `planEdit`, `buildEdit`, `planExport`, `planImport`, `planUrgency`, `tc_exec_unassign_all`, `newest_tcversions`. (The `.inc.tpl` / JS includes carry no `inc_head` and need no flag.)
+
+- Matrix runs: `docs/ui-consistency/p11-baseline` (before), `p11-preview` (opt-in, no fixes), `p11-verify` (after the buildEdit fix).
+- Every opted-in page: legacy-skin buttons 0, no new console errors / 404 / PHP errors, no horizontal overflow (1000 and 1440).
+- Page-specific fix (the only one needed): the `#create_build` form table overflowed by 37px at 1000px. Cause: the build-name input at `size=100` (~645px min-content) in a 690px form box next to the 260px aside. Fix: `html.tl-ui form#create_build input[type=text] { width: 18rem; max-width: 100% }` (new "PAGE-SPECIFIED FIXES" section of `tl-ui.css`). A `table-layout: fixed` on that form was tested and rejected: it splits the columns evenly and the input still sticks out of its cell.
+- Non-plan diffs in the matrix are all pre-existing or dynamic: live clock timestamps (reqOverview, metricsDash, userInfo), 1-unit antialiasing jitter, and the planEdit overflow (present in the pre-rollout baseline too, sw=1447/1007: pre-existing, tracked for Phase 12, not caused by the layer).
+- Matrix scope note: the matrix covers the list pages and the create forms; `planExport`, `planImport`, `planUrgency`, `tc_exec_unassign_all`, `newest_tcversions` and `planMilestonesEdit` are opted in but not in the page list yet (they are covered by the shared layers and get a matrix row when their area is re-verified).
+
+### Closing phases
+
+#### Phase 19. Global switch  (Risk: H, but all pages already verified)
+- Make `tl-ui` the default: `inc_head.tpl` and the shells add the class always (the `uiv2` attribute is ignored). Keep the config kill switch for one release.
+- Verify: full matrix, full smoke checklist, all three browsers (Chrome, Edge, Firefox).
+
+#### Phase 20. Legacy cleanup  (Risk: M)
+- Remove from `testlink.css` the Dashio-derived rules that the layer replaced (lines 32-1229 are the candidates), one section per commit, each with a full matrix run. Remove `Trebuchet MS`, the `navbar.gif` skin, ExtJS look rules that no longer apply. Remove the per-page scoped classes (`.tl-assign-exec` and so on) and the `uiv2` attribute.
+- Merge `tl-ui.css` into the theme CSS if wanted, **by hand, not by generator**.
+
+#### Phase 21. Guardrails  (Risk: none)
+- `tools/ui-lint.js` (runs in the matrix and before each commit): fails on a new inline `style=`, `<font>`, `bgcolor`, `align=`, an `<input type=button>` outside the allowed classes, `!important` in `tl-ui.css`, a hex colour outside the token file. Report the **trend** (792 inline styles today).
+- Keep the style guide page and its golden screenshot in the repo; update them with every component change.
+- Add the pull-request checklist of section 6.
+
+---
+
+## 6. The migration recipe for one page (used in phases 11-18)
+
+1. **Baseline**: capture "before" screenshots (1440 and 1000 px) and the console / network log.
+2. **Opt in**: add `uiv2="yes"` to its `inc_head.tpl` include (or the shell equivalent).
+3. **Look**: compare with the style guide. Fix page-specific differences in the template, **in this order**: (a) delete layout hacks (fixed heights, `<p>&nbsp;` spacers, `<br>` for spacing); (b) replace inline styles by tokens / utility classes (`d-flex gap-2 mb-3`, `fs-6 fw-semibold`...); (c) fix button **meaning** (primary / neutral / destructive); (d) add a real `<label>` where a control only has an icon or a title.
+4. **Do not change** ids, names, `onclick` code, form actions or hidden fields.
+5. **Verify**: screenshots (expected differences only in styled areas), no new console error, no 404, no horizontal overflow, no overlapping elements, relevant smoke-checklist items, keyboard tab order, axe contrast.
+6. **Responsive**: 1000 px and 1440 px; toolbars wrap, tables scroll inside their box, no clipped controls.
+7. **Commit** with the page list in the message; keep the "after" screenshots in `docs/ui-consistency/`.
+
+**Definition of done for a page**: no inline style left that duplicates a token, no legacy button / input skin visible, the same fonts, spacing, colours and focus style as the style guide, and the smoke checklist items for that page pass.
+
+---
+
+## 7. Verification toolkit
+
+| Check | Tool | When |
+|---|---|---|
+| Style guide screenshot diff (all components) | Playwright + `png-diff.js` | every phase |
+| Page matrix screenshots (before / after) | `tools/ui-matrix.js` (new, built from the existing capture scripts) | every phase, 2 widths |
+| Console errors, failed requests | same script | every phase |
+| Overflow and overlap detector (element boxes versus table header and toolbar) | same script | every phase (this would have caught the original assign-exec bug) |
+| Contrast and basic accessibility | `@axe-core/playwright` | phases 5-9 and each rollout |
+| Functional contract | `docs/adminlte4-smoke-checklist.md` | each rollout phase (relevant sections) and phase 19 |
+| Not-opted-in pages are pixel-identical | matrix on the whole list | phases 3-10 |
+| Lint trend | `tools/ui-lint.js` | from phase 21, and as a report from phase 0 |
+
+Reports are written to `docs/ui-consistency/phase-NN-report.md` in the same format as the existing `adminlte4-phase4-verify-report.md`.
+
+---
+
+## 8. Page inventory and verification list per area
+
+| Area | Key templates | Notes for verification |
+|---|---|---|
+| F1 Plan | `plan/tc_exec_assignment_flat`, `planView`, `buildView`, `planEdit`, `planAddTC`, `planTCNavigator`, `planUrgency`, `planUpdateTC`, `planMilestones*` | toggles (AJAX), toasts, tree pane, platforms, bulk assign |
+| F2 Admin CRUD | `project/*`, `platforms/*`, `keywords/*`, `cfields/*`, `issuetrackers/*`, `codetrackers/*`, `usermanagement/*`, `events/*` | DataTables, delete confirmation, import / export forms, user role matrix |
+| F3 Shells and navigators | `searchForm`, `search/*`, `include/inc_filter_panel`, `inc_tree_control`, `execute/execNavigator`, `testcases/tcTree`, `requirements/reqSpecListTree` | shared: verify every consumer page |
+| F4 Requirements | `requirements/*` | compare views (26 / 24 inline styles), editors, relations |
+| F5 Results | `results/*` | print preview, export, charts, status colours |
+| F6 Login / feedback / attachments | `login/*`, `feedback/*`, `attachments/*` | login card (already hand-fixed), upload dialogs |
+| F7 Execution | `execute/*` | status colours, bug dialog, history, steps, attachments, keyboard flow |
+| F8 Test specification | `testcases/*` | TinyMCE / CKEditor, step tables, tree drag and drop, copy / move dialogs |
+
+---
+
+## 9. Risks
+
+| Risk | Likelihood | Impact | Mitigation |
+|---|---|---|---|
+| Hand edits of `testlink.css` erased by the stale generator (F1) | High if nobody is told | High | Phase 1, first thing |
+| Element-level selectors reach a third-party widget | Medium | Medium | Exclusion zones on the style guide; `:not()` guards; matrix includes pages with each widget |
+| Text reflow after the font change breaks narrow layouts | Medium | Low-Medium | Phase 4 alone; screenshots at 1000 px |
+| Shared includes (`inc_filter_panel`, `inc_head`) change many pages at once | Medium | High | Opt-in flag; phase 10 verified on every consumer page |
+| Removing an inline style removes a behaviour (for example `display:none` toggled by script) | Medium | Medium | Recipe step 4: grep the id / class in JS before touching a `style=`; keep inline `display` that scripts toggle |
+| Stale browser cache | High | Low | `?v=N` bump on every CSS change (rule in 4.3) |
+| Reports / print layouts degrade | Medium | Medium | Phase 15 includes print preview; `tl-ui` rules wrapped in `@media screen` where needed |
+| Scope creep ("while we are here") | High | Medium | One concern per phase; anything else goes to the backlog list in `docs/ui-consistency/README.md` |
+
+**Rollback summary**: per page (remove the flag), global (config switch), per phase (git revert). Until Phase 19 the legacy styles are still in place, so a rollback never depends on restoring old CSS.
+
+---
+
+## 10. Decisions to confirm (recommended default in bold)
+
+| # | Decision | Options | Recommendation |
+|---|---|---|---|
+| D1 | Base font | **system / Bootstrap stack (what already renders)**, or Trebuchet MS | System stack: consistent with AdminLTE, no files to ship |
+| D2 | Ship "Source Sans 3" locally? | **Not now**, or vendor it | Revisit after Phase 19 |
+| D3 | Icons | **Keep PNG icons, normalise size** now; FontAwesome swap later | Smaller blast radius |
+| D4 | Table header | **Solid primary with white text (as on the reference page)**, or light gray | Keep the reference |
+| D5 | Control height | **32 px default / 26 px compact**, or keep 26 px everywhere | Matches inputs and buttons in one row |
+| D6 | Print / report pages | **Include (Phase 15), screen-only restyle**, or exclude | Include, print CSS untouched |
+| D7 | Dark mode | **Out of scope**, or tokens ready for it | Tokens use Bootstrap variables, so it stays possible later |
+| D8 | Browsers to test | **Chrome + Edge + Firefox (latest)** | `:is()`, `:where()`, `:has()` need these versions or newer |
+
+---
+
+## 11. Out of scope
+
+1. The `dashio` theme and the shared `input_dimensions.conf`.
+2. Replacing ExtJS, `chosen`, DataTables, TinyMCE / CKEditor, Wunderbaum with other libraries.
+3. Changing the iframe architecture of the shell.
+4. Any PHP, database or language-file change (the only PHP touch is the one-line `$tlUiEnabled` assign in Phase 3).
+5. Result status colours (kept as they are).
+
+---
+
+## 12. Appendix A: first lines of `tl-ui.css` (shape only)
+
+```css
+/* tl-ui.css - consistent UI layer. Rules start with html.tl-ui. No !important. */
+:root {
+  --tl-font: var(--bs-font-sans-serif);
+  --tl-fs-base: .875rem;  --tl-fs-sm: .8125rem;
+  --tl-radius: .25rem;    --tl-radius-lg: .5rem;
+  --tl-control-h: 2rem;   --tl-control-h-compact: 1.625rem;
+  --tl-gap: .5rem;
+  --tl-surface-page: #f4f6f9;  --tl-surface-card: #fff;
+  --tl-border: var(--bs-border-color);
+  --tl-panel-head: var(--bs-tertiary-bg);
+  --tl-table-head: var(--bs-primary);
+}
+html.tl-ui body { font-family: var(--tl-font); font-size: var(--tl-fs-base); }
+html.tl-ui h1, html.tl-ui h1.title { font-size: 1.25rem; font-weight: 600; border-bottom: 2px solid var(--bs-primary); }
+html.tl-ui :is(input[type=button], input[type=submit], input[type=reset], button):not(.btn) { /* neutral button */ }
+html.tl-ui .btn { background-image: none; background-color: var(--bs-btn-bg); /* ... */ }
+```
+
+## 13. Appendix B: current state of the reference page, for comparison
+
+Reference screenshot of 2026-12-18 22:39 (right pane: toolbar in normal flow, readable buttons, sticky blue table header; left pane: panels, tree box). The five items of section 3.3 are the only known gaps.

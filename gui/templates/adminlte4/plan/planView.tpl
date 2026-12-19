@@ -241,6 +241,9 @@ var del_action=fRoot+'{$gui->actions->deleteAction}';
 
 {if $gui->doViewReload == true}
   <script type="text/javascript">
+  // Only meaningful inside the framed layout (navBar frame). In standalone/frameless
+  // usage there is no parent to refresh, so skip (avoids console errors).
+  if (window.parent !== window) {
   // remove query string to avoid reload of home page,
   // instead of reload only navbar
   //DEBUG -alert(parent.titlebar.location.href);
@@ -249,6 +252,7 @@ var del_action=fRoot+'{$gui->actions->deleteAction}';
   var hn = href_pieces[0] + '?tproject_id={$gui->tproject_id}';
   //DEBUG alert('planView.tpl -> ' + hn);
   parent.titlebar.location = hn;
+  }
   </script>
 {/if}
 

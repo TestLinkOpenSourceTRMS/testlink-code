@@ -186,7 +186,9 @@ var del_action=fRoot+'{$deleteAction}';
 
 {if $gui->doViewReload == true}
   <script type="text/javascript">
-  
+  // Only meaningful inside the framed layout (navBar frame). In standalone/frameless
+  // usage there is no parent to refresh, so skip (avoids console errors).
+  if (window.parent !== window) {
   // According to amount of test projects the user has found while accessing
   // the project edit feature TO CREATE a test project
   // the type and target of refresh will change
@@ -221,6 +223,7 @@ var del_action=fRoot+'{$deleteAction}';
 
     parent.location = hn;
   {/if}
+  }
   </script>
 {/if}
 

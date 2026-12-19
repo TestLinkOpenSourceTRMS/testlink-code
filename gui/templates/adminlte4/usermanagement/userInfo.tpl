@@ -253,7 +253,7 @@ function refreshLastUpdate (last_update) {
 </div>
 {if $update_title_bar == 1}
 <script type="text/javascript">
-parent.titlebar.location.reload();
+if (window.parent !== window) { parent.titlebar.location.reload(); }
 </script>
 {/if}
 

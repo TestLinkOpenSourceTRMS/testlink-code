@@ -102,6 +102,11 @@ const PAGES = [
   { name: 'codeTrackerEdit_create',  area: 'F2', scope: 'project', url: 'lib/codetrackers/codeTrackerEdit.php?doAction=create', probe: true },
   { name: 'rolesView',               area: 'F2', scope: 'project', url: 'lib/usermanagement/rolesView.php', probe: true },
   { name: 'rolesEdit_create',        area: 'F2', scope: 'project', url: 'lib/usermanagement/rolesEdit.php?doAction=create', probe: true },
+  // --- Phase 14: requirements forms and compare view (inline-style heavy) ---
+  { name: 'reqSpecView',            area: 'F4', scope: 'project', url: 'lib/requirements/reqSpecView.php?req_spec_id=23', probe: true },
+  { name: 'reqView',                area: 'F4', scope: 'project', url: 'lib/requirements/reqView.php?requirement_id=25', probe: true },
+  { name: 'reqEdit_create',         area: 'F4', scope: 'project', url: 'lib/requirements/reqEdit.php?doAction=create&req_spec_id=23', probe: true },
+  { name: 'reqCompareVersions',     area: 'F4', scope: 'project', url: 'lib/requirements/reqCompareVersions.php?requirement_id=25', probe: true },
 ];
 
 const abs = (u) => /^https?:/i.test(u) ? u : BASE + u.replace(/^\/+/, '');

@@ -45,7 +45,7 @@ html, body {
 }
 body, body.testlink {
 	background-color: #f4f6f9;
-	font-family: 	'Trebuchet MS', Arial, Verdana, sans-serif;
+	font-family: 	var(--bs-font-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif);
 	font-size: 		small;
 	margin:			0px;
 	padding:		0px;

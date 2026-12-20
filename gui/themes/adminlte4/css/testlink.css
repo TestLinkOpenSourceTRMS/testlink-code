@@ -528,9 +528,6 @@ div.blocked {
 	background:		#00008B; /* darkblue */
 }
 
-div.not_run {
-	background:		black;
-}
 
 div.backup_exist {
 	color: 			black;
@@ -831,10 +828,6 @@ div.login_form.medium {
 	width: 			98%;
 }
 
-.exec_testsuite_details {
-  border: 			thin solid black;
-  padding: 			5px;
-}
 
 .exec_tcstep_note
 {

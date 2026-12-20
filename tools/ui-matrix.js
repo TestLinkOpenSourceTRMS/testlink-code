@@ -140,8 +140,8 @@ const PAGES = [
   // 4 executions are seeded for tcversion 22 (one per status p/f/b/p) so the
   // history tables and the notes / edit forms render with data (exec id 4 = the
   // newest, used for execNotes / editExecution).
-  { name: 'execSetResults_exec',  area: 'F7', scope: 'plan', url: 'lib/execute/execSetResults.php?version_id=22&level=testcase&id=4&tplan_id=2&setting_build=1&setting_platform=0&caller=tree', probe: true },
-  { name: 'execHistory_tc',       area: 'F7', scope: 'plan', url: 'lib/execute/execHistory.php?tcase_id=4&tproject_id=1', probe: true },
+  { name: 'execSetResults_exec',  area: 'F7', scope: 'plan', url: 'lib/execute/execSetResults.php?version_id=22&level=testcase&id=21&tplan_id=2&build_id=1&platform_id=0&caller=tree', probe: true },
+  { name: 'execHistory_tc',       area: 'F7', scope: 'plan', url: 'lib/execute/execHistory.php?tcase_id=21&tproject_id=1', probe: true },
   { name: 'execNotes_exec',       area: 'F7', scope: 'plan', url: 'lib/execute/execNotes.php?do=view&exec_id=4', probe: true },
   { name: 'editExecution_exec',   area: 'F7', scope: 'plan', url: 'lib/execute/editExecution.php?do=edit&exec_id=4&tcversion_id=22&tplan_id=2', probe: true },
   { name: 'bugAdd_exec',          area: 'F7', scope: 'plan', url: 'lib/execute/bugAdd.php?user_action=add&tcversion_id=22&tplan_id=2&tproject_id=1', probe: true },
@@ -370,11 +370,15 @@ function summaryMd(run) {
                 viewports: VIEWPORTS.map(v => v.key), tproject_id: null, tplan_id: null, pages: [] };
 
   // --- login page (not authenticated) ---
-  if (!ONLY || ONLY.includes('login')) {
+  // Phase 20 close-out: the note states of the login page (session expired, first login, lost password)
+  // show message boxes that the plain page does not; they are rows of their own
+  const LOGIN_VARIANTS = [['login', ''], ['loginExpired', '&note=expired'], ['loginFirst', '&note=first'], ['loginLost', '&note=lost']];
+  for (const [lname, lq] of LOGIN_VARIANTS) {
+    if (ONLY && !ONLY.includes(lname) && !(lname !== 'login' && ONLY.includes('login'))) continue;
     for (const vp of VIEWPORTS) {
       const ctx = await mkCtx(vp); const page = await ctx.newPage();
-      const r = await capture(page, { name: 'login', area: 'F6' }, BASE + 'login.php?lang=en', vp);
-      run.pages.push(r); console.log(`[${r.status}] login @${vp.key}`);
+      const r = await capture(page, { name: lname, area: 'F6' }, BASE + 'login.php?lang=en' + lq, vp);
+      run.pages.push(r); console.log(`[${r.status}] ${lname} @${vp.key}`);
       await ctx.close();
     }
   }

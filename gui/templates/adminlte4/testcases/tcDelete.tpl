@@ -10,7 +10,7 @@ delete test case in test specification
 {lang_get var="labels"
           s='btn_yes_iw2del,btn_no,th_version,th_linked_to_tplan,title_delete_testcases,
              th_executed,question_del_tc,platform,question_del_tc_version,btn_yes_iw2del_version'}
-{include file="inc_head.tpl" uiv2="yes"}
+{include file="inc_head.tpl"}
 
 <body>
 <h1 class="title">{$gui->main_descr|escape}</h1>

@@ -10,7 +10,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
                           tcversion_executed_keyword_assignment_blocked'}
 
 
-{include file="inc_head.tpl" openHead='yes' uiv2="yes"}
+{include file="inc_head.tpl" openHead='yes'}
 <script language="JavaScript" src="gui/javascript/OptionTransfer.js" type="text/javascript"></script>
 <script language="JavaScript" src="gui/javascript/expandAndCollapseFunctions.js" type="text/javascript"></script>
 

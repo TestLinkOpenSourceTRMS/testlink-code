@@ -20,7 +20,7 @@ Purpose: smarty template - View defined roles
 {lang_get s='warning_delete_role' var="warning_msg"}
 {lang_get s='delete' var="del_msgbox_title"}
 
-{include file="inc_head.tpl" openHead="yes" jsValidate="yes" enableTableSorting="yes" uiv2="yes"}
+{include file="inc_head.tpl" openHead="yes" jsValidate="yes" enableTableSorting="yes"}
 {include file="inc_del_onclick.tpl"}
 {include file="bootstrap.inc.tpl"}
 

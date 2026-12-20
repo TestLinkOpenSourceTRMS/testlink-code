@@ -5,7 +5,7 @@ Purpose: smarty template - template for show execution notes
 
 CHECK NEEDED - Probably this code is OBSOLETE and not used anymore.
 *}
-{include file="inc_head.tpl" editorType=$editorType uiv2="yes"}
+{include file="inc_head.tpl" editorType=$editorType}
 <body>
 <h1 class="title">{lang_get s='title_execution_notes'}</h1>
 <div class="workBack">

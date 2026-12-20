@@ -23,7 +23,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
 {lang_get s='warning_delete_milestone' var="warning_msg" }
 {lang_get s='delete' var="del_msgbox_title" }
 
-{include file="inc_head.tpl" openHead="yes" jsValidate="yes" uiv2="yes"}
+{include file="inc_head.tpl" openHead="yes" jsValidate="yes"}
 {include file="inc_del_onclick.tpl"}
 
 <script type="text/javascript">

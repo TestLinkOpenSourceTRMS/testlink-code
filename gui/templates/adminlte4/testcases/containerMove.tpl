@@ -15,7 +15,7 @@ Purpose: smarty template - form for move/copy container in test specification
              copy_copy_requirement_assignments,
              btn_move,btn_cp,as_first_testsuite,as_last_testsuite"}
 
-{include file="inc_head.tpl" uiv2="yes" openHead="yes"}
+{include file="inc_head.tpl" openHead="yes"}
 <script type="text/javascript">
 jQuery( document ).ready(function() {
 jQuery(".chosen-select").chosen({ width: "50%", search_contains: true });

@@ -12,7 +12,7 @@ show Test Results and Metrics
              info_resultsTC_report,elapsed_seconds,export_as_spreadsheet,
              send_spreadsheet_by_email,info_neverRunByPP_report"}
 
-{include file="inc_head.tpl" uiv2="yes" openHead="yes"}
+{include file="inc_head.tpl" openHead="yes"}
 {foreach from=$gui->tableSet key=idx item=matrix name="initializer"}
   {if $smarty.foreach.initializer.first}
     {$matrix->renderCommonGlobals()}

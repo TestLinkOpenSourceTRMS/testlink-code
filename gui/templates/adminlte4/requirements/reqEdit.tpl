@@ -16,7 +16,7 @@ Purpose: smarty template - create / edit a req
              warning_unsaved,stay_here_req'}
              
 
-{include file="inc_head.tpl" openHead="yes" jsValidate="yes" editorType=$gui->editorType uiv2="yes"}
+{include file="inc_head.tpl" openHead="yes" jsValidate="yes" editorType=$gui->editorType}
 {include file="inc_del_onclick.tpl"}
 <script language="javascript" src="gui/javascript/ext_extensions.js" type="text/javascript"></script>
 

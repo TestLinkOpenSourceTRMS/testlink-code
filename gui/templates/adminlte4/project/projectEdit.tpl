@@ -26,7 +26,7 @@
   testproject_code_tracker_integration,code_tracker,testproject_reqmgr_integration,reqmgrsystem,
   no_rms_defined,no_issuetracker_defined,no_codetracker_defined,testproject_prefix_hint'}
 
-{include file="inc_head.tpl" openHead="yes" jsValidate="yes" editorType=$editorType uiv2="yes"}
+{include file="inc_head.tpl" openHead="yes" jsValidate="yes" editorType=$editorType}
 {include file="inc_del_onclick.tpl"}
 
 <script type="text/javascript">

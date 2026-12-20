@@ -8,7 +8,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
 {config_load file="input_dimensions.conf" section=$cfg_section}
 
 {* Here head tag will be opened *}
-{include file="inc_head.tpl" jsValidate="yes" openHead="yes" uiv2="yes"}
+{include file="inc_head.tpl" jsValidate="yes" openHead="yes"}
   {include file="inc_del_onclick.tpl"}
 
   {lang_get var='labels'

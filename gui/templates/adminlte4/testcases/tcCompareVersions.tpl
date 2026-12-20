@@ -8,7 +8,7 @@ Revisions:
 20110107 - asimon - added daisydiff (html diff engine which handles tags well)
 *}
 
-{include file="inc_head.tpl" uiv2="yes" openHead='yes' jsValidate="yes"}
+{include file="inc_head.tpl" openHead='yes' jsValidate="yes"}
 {include file="inc_del_onclick.tpl"}
 {config_load file="input_dimensions.conf"}
 

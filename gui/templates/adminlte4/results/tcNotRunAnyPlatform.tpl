@@ -7,7 +7,7 @@
           s="title,date,printed_by,title_test_suite_name,platform,title_test_case_title,
              version,generated_by_TestLink_on, priority,info_tcNotRunAnyPlatform"}
 
-{include file="inc_head.tpl" uiv2="yes" openHead="yes"}
+{include file="inc_head.tpl" openHead="yes"}
 {foreach from=$gui->tableSet key=idx item=matrix name="initializer"}
   {if $smarty.foreach.initializer.first}
     {$matrix->renderCommonGlobals()}

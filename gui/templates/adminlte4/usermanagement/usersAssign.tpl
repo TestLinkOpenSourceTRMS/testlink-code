@@ -14,7 +14,7 @@ comments inside the cells creates bad behaviour!!!
              filter_all,search_user_hint,btn_filter,prev_page,next_page,
              users_shown_of'}
 
-{include file="inc_head.tpl" jsValidate="yes" openHead="yes" uiv2="yes"}
+{include file="inc_head.tpl" jsValidate="yes" openHead="yes"}
 {include file="inc_ext_js.tpl" css_only=1}
 
 {include file="bootstrap.inc.tpl"}

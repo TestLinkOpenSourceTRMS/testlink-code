@@ -7,7 +7,7 @@ Purpose: smarty template - view test case in test specification
 {$cfg_section=$smarty.template|basename|replace:".tpl":"" }
 {config_load file="input_dimensions.conf" section=$cfg_section}
 
-{include file="inc_head.tpl" uiv2="yes" openHead='yes'}
+{include file="inc_head.tpl" openHead='yes'}
 
 {foreach from=$gui->tableSet key=idx item=matrix name="initializer"}
   {$tableID="table_$idx"}

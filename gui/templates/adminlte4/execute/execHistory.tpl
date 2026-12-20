@@ -9,7 +9,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
              edit_execution,display_only_active_test_plans,access_test_steps_exec'}
 
 
-{include file="inc_head.tpl" openHead='yes' uiv2="yes"}
+{include file="inc_head.tpl" openHead='yes'}
 {include file="inc_ext_js.tpl"}
 
 {*  Initialize note panels. 

@@ -21,7 +21,7 @@ Purpose: smarty template - show Test Results and Metrics
          info_report_milestones_prio, info_report_milestones_no_prio, info_res_by_kw,send_test_report,
          info_gen_test_rep,title_res_by_kw_on_plat,title_res_by_prio_on_plat,test_suite,title_res_by_tl_testsuite_on_plat,title_res_by_prio,title_res_by_tl_testsuite,title_res_build,title_res_by_build_on_plat,export_as_spreadsheet'}
 
-{include file="inc_head.tpl" uiv2="yes"}
+{include file="inc_head.tpl"}
 
 {if $gui->showPlatforms}
   {$platforms = $gui->platformSet}

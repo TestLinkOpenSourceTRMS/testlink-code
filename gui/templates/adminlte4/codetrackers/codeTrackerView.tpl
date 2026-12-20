@@ -3,7 +3,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
 @filesource codeTrackerView.tpl
 
 *}
-{include file="inc_head.tpl" jsValidate="yes" openHead="yes" enableTableSorting="yes" uiv2="yes"}
+{include file="inc_head.tpl" jsValidate="yes" openHead="yes" enableTableSorting="yes"}
 {include file="inc_del_onclick.tpl"}
 
 

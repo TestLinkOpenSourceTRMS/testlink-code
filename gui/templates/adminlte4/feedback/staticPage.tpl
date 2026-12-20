@@ -5,7 +5,7 @@
  * @internal revisions
  *  20100501 - franciscom - BUGID 3410: Smarty 3.0 compatibility
  *}
-{include file="inc_head.tpl" uiv2="yes"}
+{include file="inc_head.tpl"}
 <body>
 
 {if $gui->pageTitle != ""}

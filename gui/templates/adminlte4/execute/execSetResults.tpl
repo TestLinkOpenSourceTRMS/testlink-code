@@ -119,7 +119,7 @@ file_upload_ko,pleaseOpenTSuite'}
 
 {$exportAction="lib/execute/execExport.php?tplan_id="}
 
-{include file="inc_head.tpl" popup='yes' openHead='yes' jsValidate="yes" editorType=$gui->editorType uiv2="yes"}
+{include file="inc_head.tpl" popup='yes' openHead='yes' jsValidate="yes" editorType=$gui->editorType}
 
 {include file="{$tplConfig['execSetResultsJS.inc']}"}
 

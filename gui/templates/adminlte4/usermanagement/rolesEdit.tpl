@@ -13,7 +13,7 @@ Purpose: smarty template - create/edit user role
              th_reqmgrsystem_rights,th_execution_rights,th_codetracker_rights,
              th_rolename,th_tp_rights,btn_cancel'}
 
-{include file="inc_head.tpl" openHead="yes" jsValidate="yes" editorType=$gui->editorType uiv2="yes"}
+{include file="inc_head.tpl" openHead="yes" jsValidate="yes" editorType=$gui->editorType}
 {include file="inc_del_onclick.tpl"}
 {include file="inc_jsCheckboxes.tpl"}
 

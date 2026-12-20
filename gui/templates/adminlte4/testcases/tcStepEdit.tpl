@@ -31,7 +31,7 @@ Purpose: create/edit test case step
              btn_create,btn_cp,btn_copy_step,btn_save,cancel,warning_unsaved,step_number,execution_type_short_descr,
              title_created,version,by,summary,preconditions,title_last_mod"}
 
-{include file="inc_head.tpl" uiv2="yes" openHead='yes' jsValidate="yes" editorType=$gui->editorType}
+{include file="inc_head.tpl" openHead='yes' jsValidate="yes" editorType=$gui->editorType}
 {include file="inc_del_onclick.tpl"}
 
 <script type="text/javascript" src="gui/javascript/ext_extensions.js" language="javascript"></script>

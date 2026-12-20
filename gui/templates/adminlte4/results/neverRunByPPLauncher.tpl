@@ -9,7 +9,7 @@ GUI to ask user for filters
 
 {lang_get var='labels' 
           s='submit_query,platforms'}
-{include file="inc_head.tpl" uiv2="yes" openHead="yes"}
+{include file="inc_head.tpl" openHead="yes"}
 {include file="inc_ext_js.tpl" bResetEXTCss=1}
 
 <script>

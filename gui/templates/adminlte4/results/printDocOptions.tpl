@@ -7,7 +7,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
 {lang_get var="labels"
           s='doc_opt_title,doc_opt_guide,tr_td_show_as,check_uncheck_all_options,build,builds,onlywithuser,direct_link'}
 
-{include file="inc_head.tpl" uiv2="yes" openHead="yes"}
+{include file="inc_head.tpl" openHead="yes"}
 {include file="inc_ext_js.tpl" bResetEXTCss=1}
 {include file="inc_jsCheckboxes.tpl"}
 

@@ -7,7 +7,7 @@ Purpose: smarty template - delete containers in test specification
 {$cfg_section = $smarty.template|basename|replace:".tpl":""}
 {config_load file="input_dimensions.conf" section=$cfg_section}
 
-{include file="inc_head.tpl" uiv2="yes" openHead="yes"}
+{include file="inc_head.tpl" openHead="yes"}
 {include file="bootstrap.inc.tpl"} 
 </head>
 

@@ -14,7 +14,7 @@ rev: 20080419 - franciscom - interface refactoring
 {assign var="action_url" value="$basehref$req_module$url_args"}
 
 {assign var="tree_id" value="req_tree"}
-{include file="inc_head.tpl" openHead="Yes" uiv2="yes"}
+{include file="inc_head.tpl" openHead="Yes"}
 {include file="drag_drop.inc.tpl"}
 </head>
 

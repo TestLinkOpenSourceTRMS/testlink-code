@@ -5,7 +5,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
 
 
 *}
-{include file="inc_head.tpl" openHead='yes' editorType=$gui->editorType uiv2="yes"}
+{include file="inc_head.tpl" openHead='yes' editorType=$gui->editorType}
 {include file="inc_ext_js.tpl"}
 
 {* need by refresh on upload logic used when this template is called while executing *}

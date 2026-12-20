@@ -7,7 +7,7 @@ Purpose: smarty template - template for attachment upload dialog
           s='title_upload_attachment,enter_attachment_title,btn_upload_file,warning,enter_attachment_title,
              local_file,attachment_upload_ok,title_choose_local_file,btn_cancel,max_size_file_upload'}
 
-{include file="inc_head.tpl" jsValidate="yes" openHead="yes" uiv2="yes"}
+{include file="inc_head.tpl" jsValidate="yes" openHead="yes"}
 {include file="inc_del_onclick.tpl"}
 
 

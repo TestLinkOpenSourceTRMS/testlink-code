@@ -21,7 +21,7 @@ Purpose: generate a list of Test Cases linked to Test Plan
              update_to_version,inactive_testcase,btn_update_testplan_tcversions,
              compare,design,execution_history'}
 
-{include file="inc_head.tpl" openHead="yes" uiv2="yes"}
+{include file="inc_head.tpl" openHead="yes"}
 {include file="inc_del_onclick.tpl"}
 {include file="inc_jsCheckboxes.tpl"}
 

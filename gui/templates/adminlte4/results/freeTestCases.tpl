@@ -7,7 +7,7 @@ For a test project, list FREE test cases, i.e. not assigned to a test plan.
 
 {lang_get var="labels" 
           s='generated_by_TestLink_on, info_tc_not_assigned_to_any_tplan'}
-{include file="inc_head.tpl" uiv2="yes" openHead="yes"}
+{include file="inc_head.tpl" openHead="yes"}
 {foreach from=$gui->tableSet key=idx item=matrix name="initializer"}
   {if $smarty.foreach.initializer.first}
     {$matrix->renderCommonGlobals()}

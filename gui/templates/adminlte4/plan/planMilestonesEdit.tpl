@@ -21,7 +21,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
 {$createAction = "$managerURL&doAction=create&tplan_id="}
 
 
-{include file="inc_head.tpl" jsValidate="yes" openHead="yes" uiv2="yes"}
+{include file="inc_head.tpl" jsValidate="yes" openHead="yes"}
 {include file="inc_ext_js.tpl" bResetEXTCss=1}
 {include file="inc_del_onclick.tpl"}
 

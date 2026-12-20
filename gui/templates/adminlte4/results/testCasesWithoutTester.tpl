@@ -10,7 +10,7 @@ Purpose: For a test plan, list test cases that has no tester assigned
           s='no_uncovered_testcases,testproject_has_no_reqspec,
              testproject_has_no_requirements,generated_by_TestLink_on,
              testCasesWithoutTester_info'}
-{include file="inc_head.tpl" uiv2="yes" openHead="yes"}
+{include file="inc_head.tpl" openHead="yes"}
 {foreach from=$gui->tableSet key=idx item=matrix name="initializer"}
   {if $smarty.foreach.initializer.first}
     {$matrix->renderCommonGlobals()}

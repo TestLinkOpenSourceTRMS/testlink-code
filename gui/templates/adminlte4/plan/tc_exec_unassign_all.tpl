@@ -9,7 +9,7 @@ rev :
 
 {lang_get var="labels" s='btn_remove_all_tester_assignments'}
 
-{include file="inc_head.tpl" openHead='yes' uiv2="yes"}
+{include file="inc_head.tpl" openHead='yes'}
 
 {assign var="ext_location" value=$smarty.const.TL_EXTJS_RELATIVE_PATH}
 <link rel="stylesheet" type="text/css" href="{$basehref}{$ext_location}/css/ext-all.css" />

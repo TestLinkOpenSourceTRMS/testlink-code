@@ -106,8 +106,8 @@ purpose in Phase 2 is the "before" picture; later phases make it converge on thi
    (`{include file="inc_head.tpl" openHead="yes"}`) gets the layer: `inc_head.tpl` links
    `css/tl-ui.css?v=N` and adds the class `tl-ui` to `<html>` (before the body is drawn, so there
    is no flash). The main shell (`mainPage.tpl`) and the login page do the same on their own.
-   The `uiv2="yes"` attribute that the templates still pass (Phases 3-18) is ignored and goes
-   away in Phase 20; a new page does not need it.
+   There is no per-page attribute: the opt-in attribute of Phases 3-18 (`uiv2="yes"`) was
+   ignored in Phase 19 and removed from the templates in Phase 20.
 2. Check the page with `node tools/ui-matrix.js` (add a row for it) and compare with
    `node tools/ui-compare.js baseline <run>`.
 3. The rollback is global: set `$tlCfg->gui->tl_ui_enabled = false;` in `custom_config.inc.php`
@@ -141,7 +141,7 @@ of the layer, not only the old look.
 
 ## Buttons (Phase 5)
 
-All rules live in `gui/themes/adminlte4/css/tl-ui.css`, are scoped to `html.tl-ui`, and only apply to pages that opt in (`uiv2="yes"`). Pages that have not opted in are unchanged.
+All rules live in `gui/themes/adminlte4/css/tl-ui.css`, are scoped to `html.tl-ui`, which `inc_head.tpl` adds to every page while `$tlCfg->gui->tl_ui_enabled` is true (since Phase 19; before that only pages with `uiv2="yes"` had it).
 
 ### Why: four button dialects exist in the templates
 
@@ -172,7 +172,7 @@ Knowledge is power: the legacy skin (a gradient image, 9pt font, a 4px top margi
 
 ## Form controls (Phase 6)
 
-All rules live in `gui/themes/adminlte4/css/tl-ui.css`, are scoped to `html.tl-ui`, and only apply to pages that opt in (`uiv2="yes"`). Pages that have not opted in are unchanged.
+All rules live in `gui/themes/adminlte4/css/tl-ui.css`, are scoped to `html.tl-ui`, which `inc_head.tpl` adds to every page while `$tlCfg->gui->tl_ui_enabled` is true (since Phase 19; before that only pages with `uiv2="yes"` had it).
 
 ### What is covered
 

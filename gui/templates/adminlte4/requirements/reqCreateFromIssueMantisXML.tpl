@@ -15,7 +15,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
 {$cfg_section=$smarty.template|basename|replace:".tpl":""}
 {config_load file="input_dimensions.conf" section=$cfg_section}
 
-{include file="inc_head.tpl" openHead="yes" uiv2="yes"}
+{include file="inc_head.tpl" openHead="yes"}
 {include file="inc_del_onclick.tpl"}
 </head>
 <body>

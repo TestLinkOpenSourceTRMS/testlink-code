@@ -16,7 +16,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
 {assign var="cfg_section" value=$smarty.template|basename|replace:".tpl":""}
 {config_load file="input_dimensions.conf" section=$cfg_section}
 
-{include file="inc_head.tpl" uiv2="yes"}
+{include file="inc_head.tpl"}
 {include file="inc_ext_js.tpl" bResetEXTCss=1}
 
 <body>

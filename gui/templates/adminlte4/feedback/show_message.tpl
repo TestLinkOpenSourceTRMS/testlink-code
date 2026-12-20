@@ -7,7 +7,7 @@ rev :
      20100908 - asimon - BUGID 3757: tree always refreshed when deleting requirements
 *}
 
-{include file="inc_head.tpl" uiv2="yes"}
+{include file="inc_head.tpl"}
 
 <body>
 <h1 class="title">{$gui->main_descr|escape}</h1> 

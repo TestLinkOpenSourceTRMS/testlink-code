@@ -7,7 +7,7 @@ rev: 20081122 - franciscom - added new message when charts can not be displayed
                 due to missing PHP extension
 
 *}
-{include file="inc_head.tpl" uiv2="yes"}
+{include file="inc_head.tpl"}
 
 <body>
 <h1 class="title">{lang_get s='graphical_reports'}</h1>

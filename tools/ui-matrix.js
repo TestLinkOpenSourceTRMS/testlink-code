@@ -20,6 +20,11 @@
 //   --user / --pass       default admin / admin
 //   --ui-css <path>       with --force-tl-ui: stylesheet to inject, relative to the base URL
 //                         (default gui/themes/adminlte4/css/tl-ui.css); lets you compare two versions
+//   --audit-css <substr>  rule-level audit of the stylesheet whose URL contains <substr> (e.g. testlink.css):
+//                         for every style rule, on every frame of every page, remove the rule in the browser,
+//                         compare the computed style of the elements it matches, restore it. Writes audit.json
+//                         (per rule: elements matched, how often removing it changed something, on which pages).
+//                         Used by Phase 20 to find legacy rules that no longer contribute anything.
 //   --force-tl-ui         preview: inject tl-ui.css and the html.tl-ui class into EVERY page and frame
 //                         (shows how a page would look when opted in, without touching its template)
 //
@@ -43,6 +48,17 @@ const PASS = args.pass || 'admin';
 const LABEL = args.label || ('run-' + new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19));
 const OUT_ROOT = path.join(__dirname, '..', args.out || path.join('docs', 'ui-consistency'));
 const OUT = path.join(OUT_ROOT, LABEL);
+const AUDIT = args['audit-css'] && args['audit-css'] !== true ? String(args['audit-css']) : null;
+const auditAgg = {};      // key "<sheet base url>#<rule index>" -> { sel, m, ch, un, seen, ex }
+function mergeAudit(pageName, rows) {
+  for (const [key, sel, matched, changed] of rows) {
+    const a = auditAgg[key] || (auditAgg[key] = { sel, m: 0, ch: 0, un: 0, seen: 0, ex: [] });
+    a.seen++;
+    if (matched < 0) { a.un++; continue; }
+    a.m += matched;
+    if (changed) { a.ch++; if (a.ex.length < 4 && !a.ex.includes(pageName)) a.ex.push(pageName); }
+  }
+}
 const VIEWPORTS = (args.viewports || '1440x900,1000x800').split(',').map(s => {
   const [w, h] = s.split('x').map(Number); return { w, h, key: w + 'x' + h };
 });
@@ -214,6 +230,51 @@ function attachRecorder(page, res) {
   return () => { page.off('console', onConsole); page.off('pageerror', onPageErr); page.off('response', onResp); page.off('requestfailed', onReqFail); };
 }
 
+// Runs inside the page (frame.evaluate). For every style rule of the sheets whose URL contains <substr>:
+// [key, selector, matchedElements (-1 = untestable: pseudo-class / pseudo-element / invalid), changed (0/1)].
+function auditRulesInFrame(substr) {
+  const sheets = [];
+  const walk = (ss) => {
+    try {
+      if (ss.href && ss.href.indexOf(substr) !== -1) sheets.push(ss);
+      for (const r of ss.cssRules) if (r.type === 3 && r.styleSheet) walk(r.styleSheet);
+    } catch (e) { /* cross-origin sheet */ }
+  };
+  for (const ss of document.styleSheets) walk(ss);
+  const groups = {};
+  for (const ss of sheets) { const base = ss.href.split('?')[0]; (groups[base] = groups[base] || []).push(ss); }
+  const UNTEST = /::|:(hover|focus|focus-visible|focus-within|active|visited|link|target|before|after|checked|disabled|enabled|first-line|first-letter|selection|placeholder|-webkit|-moz|-ms)/i;
+  const out = [];
+  for (const base of Object.keys(groups)) {
+    const copies = groups[base];
+    const n = copies[0].cssRules.length;
+    for (let i = 0; i < n; i++) {
+      const r = copies[0].cssRules[i];
+      if (!r || r.type !== 1) continue;
+      const key = base + '#' + i, sel = r.selectorText;
+      if (UNTEST.test(sel)) { out.push([key, sel, -1, 0]); continue; }
+      let els;
+      try { els = document.querySelectorAll(sel); } catch (e) { out.push([key, sel, -1, 0]); continue; }
+      if (!els.length) { out.push([key, sel, 0, 0]); continue; }
+      const props = [];
+      for (let k = 0; k < r.style.length; k++) props.push(r.style[k]);
+      const list = Array.prototype.slice.call(els, 0, 150);
+      const read = () => list.map(e => { const cs = getComputedStyle(e); return props.map(pn => cs.getPropertyValue(pn)); });
+      const before = read();
+      const same = copies.map(c => c.cssRules[i]).filter(x => x && x.type === 1 && x.selectorText === sel);
+      const saved = same.map(x => x.style.cssText);
+      same.forEach(x => { x.style.cssText = ''; });
+      const after = read();
+      same.forEach((x, k) => { x.style.cssText = saved[k]; });
+      let changed = 0;
+      for (let a = 0; a < before.length && !changed; a++)
+        for (let b = 0; b < props.length; b++) if (before[a][b] !== after[a][b]) { changed = 1; break; }
+      out.push([key, sel, els.length, changed]);
+    }
+  }
+  return out;
+}
+
 async function capture(page, item, url, vp) {
   const res = { name: item.name, area: item.area, url, viewport: vp.key, probe: !!item.probe,
                 nondeterministic: !!item.nondeterministic, status: null, finalUrl: null,
@@ -239,6 +300,7 @@ async function capture(page, item, url, vp) {
     for (const f of page.frames()) {
       if (!f.url() || f.url() === 'about:blank') continue;
       try { res.frames.push(await f.evaluate(frameMetrics)); } catch (e) { /* detached frame */ }
+      if (AUDIT) { try { mergeAudit(item.name, await f.evaluate(auditRulesInFrame, AUDIT)); } catch (e) { /* ignore */ } }
     }
   } catch (e) { res.error = String(e).split('\n')[0]; }
   detach();
@@ -364,6 +426,7 @@ function summaryMd(run) {
   }
   await browser.close();
   fs.writeFileSync(path.join(OUT, 'matrix.json'), JSON.stringify(run, null, 2));
+  if (AUDIT) fs.writeFileSync(path.join(OUT, 'audit.json'), JSON.stringify({ substr: AUDIT, capturedAt: run.capturedAt, rules: auditAgg }));
   fs.writeFileSync(path.join(OUT, 'summary.md'), summaryMd(run));
   console.log(`\nDONE: ${run.pages.length} captures -> ${path.relative(path.join(__dirname, '..'), OUT)}`);
 })().catch(e => { console.error('FATAL', e); process.exit(1); });

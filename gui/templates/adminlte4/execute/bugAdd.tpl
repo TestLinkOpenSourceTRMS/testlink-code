@@ -2,7 +2,7 @@
 TestLink Open Source Project - http://testlink.sourceforge.net/ 
 @filesource bugAdd.tpl
 *}
-{include file="inc_head.tpl" uiv2="yes"}
+{include file="inc_head.tpl"}
 
 {$cfg_section=$smarty.template|basename|replace:".tpl":""}
 {config_load file="input_dimensions.conf" section=$cfg_section}

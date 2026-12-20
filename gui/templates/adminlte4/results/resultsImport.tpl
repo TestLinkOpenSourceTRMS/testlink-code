@@ -9,7 +9,7 @@ resultsImport.tpl
              bug_copy_from_latest_exec,
              title_imp_tc_data,local_file,max_size_cvs_file1,max_size_cvs_file2'}
 
-{include file="inc_head.tpl" uiv2="yes" openHead="yes"}
+{include file="inc_head.tpl" openHead="yes"}
 {include file="bootstrap.inc.tpl"} 
 </head>
 

@@ -8,7 +8,7 @@ Lists results and progress by tester per build in a grouping ExtJS table.
 {lang_get var="labels"
          s="generated_by_TestLink_on,hlp_results_by_tester_per_build_table,show_closed_builds_btn"}
 
-{include file="inc_head.tpl" uiv2="yes" openHead="yes"}
+{include file="inc_head.tpl" openHead="yes"}
 
 {foreach from=$gui->tableSet key=idx item=matrix name="initializer"}
 	{$tableID="table_$idx"}

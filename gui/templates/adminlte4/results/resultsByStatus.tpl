@@ -13,7 +13,7 @@ show Test Results by Status
           info_blocked_tc_report,info_notrun_tc_report,
           export_as_spreadsheet,send_spreadsheet_by_email'}
 
-{include file="inc_head.tpl" uiv2="yes" openHead="yes"}
+{include file="inc_head.tpl" openHead="yes"}
 {foreach from=$gui->tableSet key=idx item=matrix name="initializer"}
   {$tableID=$matrix->tableID}
   {if $smarty.foreach.initializer.first}

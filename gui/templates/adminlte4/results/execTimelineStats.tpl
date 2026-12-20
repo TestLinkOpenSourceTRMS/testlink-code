@@ -23,7 +23,7 @@ Purpose: smarty template - show Test Results and Metrics
          export_as_spreadsheet,title_res_by_l1l2_testsuite,
          metrics_by_l1l2_testsuite'}
 
-{include file="inc_head.tpl" uiv2="yes"}
+{include file="inc_head.tpl"}
 
 {if $gui->showPlatforms}
   {$platforms = $gui->platformSet}

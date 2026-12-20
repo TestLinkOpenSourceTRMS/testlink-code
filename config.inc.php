@@ -184,8 +184,7 @@ $tlCfg->gui->ux = 'tl-classic';
 /**
  * adminlte4 theme: consistent UI layer (css/tl-ui.css).
  * true  = every page that includes inc_head.tpl (and the main shell and the login page)
- *         uses the layer. This is the default since Phase 19; the uiv2="yes" attribute
- *         of the page templates is ignored.
+ *         uses the layer. This is the default since Phase 19.
  * false = global kill switch: tl-ui.css is never linked, every page renders as before.
  * Override in custom_config.inc.php. See docs/UI_STYLE_GUIDE.md
  */

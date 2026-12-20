@@ -29,7 +29,7 @@ Purpose: view requirement with version management
              img_title_relation_frozen,file_upload_ko'}
 
 
-{include file="inc_head.tpl" openHead='yes' jsValidate="yes" uiv2="yes"} 
+{include file="inc_head.tpl" openHead='yes' jsValidate="yes"} 
 {include file="inc_del_onclick.tpl"}
 
 {config_load file="input_dimensions.conf"}

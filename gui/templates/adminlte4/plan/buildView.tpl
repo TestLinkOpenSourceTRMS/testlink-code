@@ -28,7 +28,7 @@ Purpose: smarty template - Show existing builds
              builds_description,sort_table_by_column,th_id,release_date,
              inactive_click_to_change,active_click_to_change,click_to_set_open,click_to_set_closed'}
 
-{include file="inc_head.tpl" openHead="yes" jsValidate="yes" uiv2="yes"}
+{include file="inc_head.tpl" openHead="yes" jsValidate="yes"}
 {include file="inc_del_onclick.tpl"}
 {$tlAjax = (!isset($smarty.const.TL_AJAX_TOGGLES) || $smarty.const.TL_AJAX_TOGGLES)}
 {if $tlAjax}

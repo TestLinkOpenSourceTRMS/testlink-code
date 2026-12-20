@@ -12,7 +12,7 @@ Purpose: smarty template - move/copy test case
     choose_container,as_first_testcase,as_last_testcase,btn_mv,btn_cp,
     copy_new_name,copy_only_latest_version"}
 
-{include file="inc_head.tpl" uiv2="yes"}
+{include file="inc_head.tpl"}
 
 <body>
 <h1 class="title">{$labels.test_case}{$smarty.const.TITLE_SEP}{$gui->name|escape}</h1>

@@ -7,7 +7,7 @@ rev:
 20111106 - kinow - first version
 *}
 
-{include file="inc_head.tpl" uiv2="yes" openHead='yes'}
+{include file="inc_head.tpl" openHead='yes'}
 
 {foreach from=$gui->tableSet key=idx item=matrix name="initializer"}
 	{assign var="tableID" value="table_$idx"}

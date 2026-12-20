@@ -12,7 +12,7 @@ Purpose: smarty template - edit test specification: test case
           s="warning,warning_empty_tc_title,btn_save,warning_estimated_execution_duration_format,
              version,title_edit_tc,cancel,warning_unsaved"}
 
-{include file="inc_head.tpl" uiv2="yes" openHead='yes' jsValidate="yes" editorType=$gui->editorType}
+{include file="inc_head.tpl" openHead='yes' jsValidate="yes" editorType=$gui->editorType}
 
 {include file="inc_del_onclick.tpl"}
 <script language="JavaScript" src="gui/javascript/OptionTransfer.js" type="text/javascript"></script>

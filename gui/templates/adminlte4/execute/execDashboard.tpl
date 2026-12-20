@@ -12,7 +12,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
 {$cfg_section=$smarty.template|basename|replace:".tpl":""}
 {config_load file="input_dimensions.conf" section=$cfg_section}
 
-{include file="inc_head.tpl" popup='yes' openHead='yes' uiv2="yes"}
+{include file="inc_head.tpl" popup='yes' openHead='yes'}
 {if #ROUND_EXEC_HISTORY# || #ROUND_TC_TITLE# || #ROUND_TC_SPEC#}
   {$round_enabled=1}
   <script language="JavaScript" src="{$basehref}gui/niftycube/niftycube.js" type="text/javascript"></script>

@@ -10,7 +10,7 @@ GUI to ask user for filters, due to excesive amount of data
 
 {lang_get var='labels' 
           s='active_builds,all_active_builds,release_date_start,release_date_end,date,hour,submit_query,show_calender'}
-{include file="inc_head.tpl" uiv2="yes" openHead="yes"}
+{include file="inc_head.tpl" openHead="yes"}
 {include file="inc_ext_js.tpl" bResetEXTCss=1}
 
 <script>

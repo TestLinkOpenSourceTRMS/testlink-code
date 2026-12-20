@@ -16,7 +16,7 @@ Purpose: view requirement with version + revision - READ ONLY
   {$my_style="background:#059; color:white; margin:0px 0px 4px 0px;padding:3px;"}
 {/if}
 
-{include file="inc_head.tpl" openHead='yes' jsValidate="yes" uiv2="yes"}
+{include file="inc_head.tpl" openHead='yes' jsValidate="yes"}
 {include file="inc_ext_js.tpl"}
 
 <script type="text/javascript">

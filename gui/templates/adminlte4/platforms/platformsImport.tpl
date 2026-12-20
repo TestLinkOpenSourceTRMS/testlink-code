@@ -16,7 +16,7 @@ Purpose: smarty template - manage import of platforms
 
 
 
-{include file="inc_head.tpl" openHead="yes" jsValidate="yes" uiv2="yes"}
+{include file="inc_head.tpl" openHead="yes" jsValidate="yes"}
 {include file="inc_del_onclick.tpl"}
 {include file="bootstrap.inc.tpl"}
 

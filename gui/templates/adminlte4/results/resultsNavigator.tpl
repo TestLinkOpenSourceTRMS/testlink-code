@@ -8,7 +8,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
 {lang_get var="labels"
           s="title_nav_results,title_report_type,btn_print,test_plan,show_inactive_tplans"}
 
-{include file="inc_head.tpl" uiv2="yes" openHead="yes"}
+{include file="inc_head.tpl" openHead="yes"}
 
 <script type="text/javascript">
 function reportPrint() {

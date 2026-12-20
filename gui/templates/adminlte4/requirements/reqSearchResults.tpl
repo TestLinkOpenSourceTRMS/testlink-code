@@ -4,7 +4,7 @@ Purpose: show results for requirement search.
 
 *}
 
-{include file="inc_head.tpl" openHead='yes' uiv2="yes"}
+{include file="inc_head.tpl" openHead='yes'}
 {foreach from=$gui->tableSet key=idx item=matrix name="initializer"}
   {$tableID="$matrix->tableID"}
   {if $smarty.foreach.initializer.first}

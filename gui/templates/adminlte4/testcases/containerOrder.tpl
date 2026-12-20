@@ -2,7 +2,7 @@
 containerOrder.tpl
 Purpose: smarty template - reorder container contents
 *}
-{include file="inc_head.tpl" uiv2="yes"}
+{include file="inc_head.tpl"}
 
 <body>
 {config_load file="input_dimensions.conf" section="containerOrder"} {* Constant definitions *}

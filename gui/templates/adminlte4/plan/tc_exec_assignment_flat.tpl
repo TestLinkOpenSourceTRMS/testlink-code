@@ -17,7 +17,7 @@ generate the list of TC that can be removed from a Test Plan
      check_uncheck_all_tc,execution,design,execution_history,btn_apply_assign,
      btn_save_assign,btn_remove_assignments,remove,btn_send_link,btn_remove_all_users,user_bulk_action,no_user_selected"}
 
-{include file="inc_head.tpl" openHead="yes" uiv2="yes"}
+{include file="inc_head.tpl" openHead="yes"}
 {include file="inc_jsCheckboxes.tpl"}
 {include file="inc_del_onclick.tpl"}
 

@@ -19,7 +19,7 @@ Form for requirement search.
              show_calender,clear_date,log_message,'}
 
 
-{include file="inc_head.tpl" openHead="yes" jsValidate="yes" uiv2="yes"}
+{include file="inc_head.tpl" openHead="yes" jsValidate="yes"}
 {include file="inc_ext_js.tpl" bResetEXTCss=1}
 </head>
 <body>

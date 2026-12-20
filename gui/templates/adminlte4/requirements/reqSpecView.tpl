@@ -67,7 +67,7 @@ Purpose: view a requirement specification
 {lang_get s='warning_freeze_spec' var="freeze_warning_msg" }
 {lang_get s='freeze' var="freeze_msgbox_title" }
 
-{include file="inc_head.tpl" openHead="yes" jsValidate="yes" uiv2="yes"}
+{include file="inc_head.tpl" openHead="yes" jsValidate="yes"}
 {include file="inc_del_onclick.tpl"}
 {include file="requirements/include/reqSpecViewJS.inc.tpl"}
 

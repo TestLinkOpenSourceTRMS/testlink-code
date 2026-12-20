@@ -8,7 +8,7 @@ rev :
 20101006 - asimon - BUGID 3854
 *}
 
-{include file="inc_head.tpl" uiv2="yes"}
+{include file="inc_head.tpl"}
 {lang_get s='container' var='parent'}
 {lang_get var="labels"
           s="cont_move_first,sorry_further,title_move_cp,cont_copy_first,defined_exclam,

@@ -13,7 +13,7 @@ Edit test specification: containers
              btn_save,tc_keywords,cancel,warning,
              warning_unsaved'}
 
-{include file="inc_head.tpl" uiv2="yes" openHead='yes' jsValidate="yes" editorType=$editorType}
+{include file="inc_head.tpl" openHead='yes' jsValidate="yes" editorType=$editorType}
 {include file="inc_del_onclick.tpl"}
 
 <script language="javascript" src="gui/javascript/ext_extensions.js" type="text/javascript"></script>

@@ -6,7 +6,7 @@ Revisions:
 	20080722 - havlatm - layout update
 	20051015 - fm - BUGID 181 - data -> categoryID
 *}
-{include file="inc_head.tpl" uiv2="yes"}
+{include file="inc_head.tpl"}
 
 <body>
 <h1 class="title">{lang_get s='title_change_tc_order'}</h1>

@@ -15,7 +15,7 @@ Purpose: show form for search through test cases in test specification
              custom_field_value,btn_find,requirement_document_id,show_calender,clear_date'}
 
 
-{include file="inc_head.tpl" uiv2="yes" openHead="yes" jsValidate="yes"}
+{include file="inc_head.tpl" openHead="yes" jsValidate="yes"}
 {include file="inc_ext_js.tpl" bResetEXTCss=1}
 </head>
 <body>

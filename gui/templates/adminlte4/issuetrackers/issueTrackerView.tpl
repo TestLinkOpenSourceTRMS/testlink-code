@@ -3,7 +3,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
 @filesource issueTrackerView.tpl
 
 *}
-{include file="inc_head.tpl" jsValidate="yes" openHead="yes" enableTableSorting="yes" uiv2="yes"}
+{include file="inc_head.tpl" jsValidate="yes" openHead="yes" enableTableSorting="yes"}
 {include file="inc_del_onclick.tpl"}
 
 {$cfg_section=$smarty.template|basename|replace:".tpl":""}

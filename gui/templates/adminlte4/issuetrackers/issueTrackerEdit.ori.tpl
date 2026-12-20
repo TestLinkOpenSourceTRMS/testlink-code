@@ -15,7 +15,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
              show_event_history,th_issuetracker,th_issuetracker_type,config,btn_cancel,show_hide,
              issuetracker_show_cfg_example,issuetracker_cfg_example,used_on_testproject,btn_check_connection,issueTracker_connection_ok,issueTracker_connection_ko'}
 
-{include file="inc_head.tpl" jsValidate="yes" openHead="yes" uiv2="yes"}
+{include file="inc_head.tpl" jsValidate="yes" openHead="yes"}
 {include file="inc_del_onclick.tpl"}
 
 <script type="text/javascript">

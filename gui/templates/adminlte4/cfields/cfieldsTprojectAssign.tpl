@@ -4,7 +4,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
 Purpose: management Custom fields assignment to a test project
 
 *}
-{include file="inc_head.tpl" openHead="yes" uiv2="yes"}
+{include file="inc_head.tpl" openHead="yes"}
 {include file="inc_jsCheckboxes.tpl"}
 </head>
 

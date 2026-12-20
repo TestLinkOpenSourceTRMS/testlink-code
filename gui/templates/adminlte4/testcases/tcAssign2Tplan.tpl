@@ -11,7 +11,7 @@ Purpose: manage assignment of A test case version to N test plans
              cancel,warning,version,btn_add,testplan_usage,no_test_plans,design,
              execution_history'}
 
-{include file="inc_head.tpl" uiv2="yes" openHead="yes"}
+{include file="inc_head.tpl" openHead="yes"}
 {include file="inc_jsCheckboxes.tpl"}
 {include file="inc_del_onclick.tpl"}
 

@@ -51,25 +51,6 @@ body, body.testlink {
 	padding:		0px;
 	height:100%;
 }
-iframe {
- border:none;
-}
-iframe.sideBarFrame {
-	width:100%;
-	height:calc(100% - 57px);
-}
-iframe.contentFrame-small {
-	border: none;
-	height:calc(100% - 5px);
-	width: calc(100% - 150px);
-	padding-left: 2px;
-}
-iframe.contentFrame-large {
-	border: none;
-	height:calc(100% - 5px);
-	width: calc(100% - 50px);
-	padding-left: 2px;
-}
 iframe.treeframe {
 	width:calc(99% - 70%);
 	height:calc(100% - 35px);
@@ -85,21 +66,12 @@ iframe.workframe {
 .sidebar.compact.sidebar-small{
 	width:50px !important;
 }
-span.menu-text-shown{
-	display:block;
-}
-span.menu-text-hidden{
-	display:none;
-}
 div.white-space{
 	height:20px;
 	background-color:whitesmoke;
 }
 table.table{
 	margin:0px;
-}
-ul.nav.nav-tabs.padding-18{
-	padding-top:5px;
 }
 .x-tree-node{
 	font-size:13px!important;
@@ -114,50 +86,11 @@ body.fixedheader {
 	padding-top:	0; /* IE 6 does not understand fixed */
 }
 
-img {
-	border: 		none;
-}
-
-pre
-{
-	font-family : 	Arial, Helvetica, sans-serif;
-}
-
-span, div {
-	margin: 		0px;
-	padding:		0px;
-}
 
 /* h1.title - To avoid problems with ext js css */
-/* 20080529 - franciscom - font-size reduced */
-h1, h1.title {
-	background:		#0d6efd;
-	border: 		1px solid black;
-	color:			white;
-	margin:			0px 0px 4px 0px;
-	padding: 		3px;
-	text-align: 	left;
-	font-size:		85%;
-	font-weight:    bold;
-}
 
 
-h2 {
-	font-size:		110%;
-	font-weight:    bold;
-}
-
-h3, h3.testlink {
-	font-size:		105%;
-	margin-bottom:	2px;
-	padding: 		2px;
-}
-
-form
-{
-	margin: 		0px;
-	padding: 		0px;
-} 
+ 
 
 /* 20100225 - eloff - BUGID 3217 - Ext removes bullets from all lists, re-add bullets to our lists */
 .workBack ol {
@@ -185,10 +118,6 @@ a:hover   {
 }
 
 /* ***** Menu bar specific ******************************************* */
-div.menu_title {
-	margin-left:	135px;
-	padding:		3px;
-}
 
 div.menu_bar {
 	background: 	#CDE;
@@ -198,12 +127,6 @@ div.menu_bar {
 	padding: 		1px 5px;
 	margin:			0px 3px;
 	
-}
-
-select.menu_combo {
-	border-style:	none;
-	font-size:	 	smaller;
-	font-weight:    bold;
 }
 
 
@@ -216,7 +139,6 @@ div.testproject_title{
 	font-size:		110%;
 	padding: 		2px;
 }
-
 
 
 /* **** general classes ************************************* */
@@ -240,15 +162,6 @@ On chrome seems not work
 	z-index:  999;
 }
 
-/* background for working area (tables and forms) */
-div.workBack {
-	text-align: 	left;
-	margin: 		3px;
-	background: 	#CDE;
-	padding: 		3px 3px 50px 3px;
-	border-style:	groove;
-	border-width:	thin;
-}
 
 /* .label is used to magnify label for active objects */
 .bold, .label {
@@ -259,29 +172,9 @@ div.workBack {
 	font-style: 	italic;
 }
 
-.onright {
-	float: 			right;
-}
-
-span.form_label {
-	font-weight:    bold;
-	width:			200px; 
-	float:			left;
-}
 
 /* **** Navigation, menu and buttons ************************************* */
 
-/* for tree menu */
-div.tree {
-	padding: 		3px;
-	border: 		1px solid #808080;
-	margin:			3px;
-	overflow: 		auto; /* BUGID: SF1243287 */
-}
-
-div.groupBtn {
-	padding:		5px;
-}
 
 div.vertical_menu {
 	font-size:      90%;
@@ -373,21 +266,6 @@ textarea:focus {
 	border: 1px solid #123;
 }
 
-fieldset.groupBtn {
-	border: 0;
-	margin-left: 5px;
-	padding: 0 0 0.5em 1em;
-}
-
-fieldset.groupBtn h2 {
-	font-size: 10pt;
-	display: block;
-	margin: 0 0 0 -1em;
-	padding: 0;
-}
-fieldset.groupBtn form {
-	display: inline;
-}
 
 /* ***** Help ***************************************************************************
  * This allows link help from text e.g. instruction
@@ -446,21 +324,10 @@ span.help
 }
 
 
-.error, .tab-error {
-	color:			#B22222; /* firebrick (red) */
-}
-
-.warning, .tab-warning {
-	color:			#FF6600; /* safety orange */
-}
-
 .success, .tab-success {
 	color:			#006400; /* darkgreen */
 }
 
-.info, div.user_feedback{
-	color:			black;
-}
 
 div.messages {
 	background-color:	#0d6efd;
@@ -509,7 +376,6 @@ span.unselected a, span.unselected a:visited {
 }
 
 
-
 /***** Tables ***************************************************************************
 *
 * Standard table classes:
@@ -547,11 +413,6 @@ table.common td, table.simple td, table.simple_tableruler td, th{
 	vertical-align: top;
 }
 
-/* Margin fix for paragraphs in steps table */
-table.common td p:first-child, table.simple td p:first-child,
-simple_tableruler td p:first-child{
-	margin-top: 0;
-}
 
 table.common caption, table.smallGrey caption {
 	background:     #CCC;
@@ -569,12 +430,6 @@ table.simple, table.simple_tableruler {
 	width:			99%;
 }
 
-table.simple caption, table.simple_tableruler caption{
-	background:     #CCC;
-	border: 		thin solid black;
-	border-bottom-style: none;
-	font-weight:    bold;
-}
 
 table.simple_tableruler tr:hover{
     background-color: #CDDEF3 !important;
@@ -638,19 +493,11 @@ table.exec_history th {
 }
 
 
-/* >>>> Martin: @TODO REMOVE! do not use tables to structure page <<<<<<< */
-table.notesBox td
-{
-	vertical-align: top;
-}
 td.checkbox_cell{
 	width: 			1px;
 }
 td.tcase_id_cell{
 	width: 			25px;
-}
-table.srs_view td {
-	border: 		1px solid black;
 }
 
 table.test_exec {
@@ -659,7 +506,6 @@ table.test_exec {
 	padding: 		12px;
 	width: 			100%;
 }
-
 
 
 /* ***** Execution & Results ********************************************************* */
@@ -933,11 +779,6 @@ div.login_form.medium {
 */
 
 
-.big_button{
-	width: 80px; height : 30px; 
-}
-
-
 .custom_field_container {
   border: thin solid white;
   padding: 5px;
@@ -1002,14 +843,6 @@ div.login_form.medium {
 }
 
 
-/* 20071227 - franciscom - to avoid problems
-   with third party css
-*/
-input.tl-input{
-  margin:2px;
-  padding:2px;
-}
-
 table.mainTable-x th {
   overflow:hidden;
   color:#15428b;
@@ -1026,10 +859,6 @@ th.testlink, td.testlink, tr.testlink td {
   margin: 1px;
 }
 
-.clickable
-{
-	cursor:pointer;
-}
 
 /* 
 @since 1.9.6
@@ -1099,7 +928,6 @@ th.testlink, td.testlink, tr.testlink td {
   background-color: seashell !important;
   color: black;
 }
-
 
 
 /** Fix for buttons in date picker */
@@ -1189,9 +1017,6 @@ th.testlink, td.testlink, tr.testlink td {
   width: 100%;
 }
 
-.table th, .table tr, .table td {
-   height: 10px;
-}
 
 .table .thead-dark th {
   color: #fff;
@@ -1209,11 +1034,6 @@ p.text-border {
 	background: white;
 	padding : 10px;
 }
-div.form-border {
-	border: 1px solid black;
-	background: white;
-	padding : 10px;
-}
 .yellow {
 	color : yellow;
 }
@@ -1226,14 +1046,7 @@ div.form-border {
 	font-style: normal;
 }
 
-#footerIMG{
-	float :right;
-	padding-right: 20px;
-}
 
-#footerTXT{
-	float :left;
-}
 /* ----- END ------------------------------------------------------------------------- */
 
 /* ---------------- AdminLTE 4 CHROME (Phase 3) ---------------- */

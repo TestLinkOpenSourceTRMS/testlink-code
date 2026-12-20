@@ -411,6 +411,16 @@ Opted in: every **live document** of `gui/templates/adminlte4/testcases/` that c
 - NOT fixable here: `lib/general/show_help.php` needs `TL_HELP_RPATH` and a folder of help pages; the constant is defined nowhere, the repo has no help pages, and its only caller (`open_help_window()` in `testlink_library.js`) is called by no template or script. It is dead code of an old TestLink version, not a theme problem, and there is nothing to restore it from.
 
 
+##### Flat controls (2026-12-20, branch `2.0.0-20261220-ui-p23-flat-controls`)
+
+- Decision: go flat. The last legacy skin, `navbar.gif` (an opaque white-to-gray gradient), is gone from `testlink.css`.
+- `div.menu_bar`: the `navbar.gif` background-image is removed; the bar is a solid `var(--bs-secondary-bg)`.
+- `input[type=button|submit|reset]` and `button` (the non-`.btn` legacy buttons): `background: url(navbar.gif)` replaced by `var(--bs-secondary-bg)`. The hover, active and focus states used to slide the gradient with `background-position`; they now use `var(--bs-border-color)` as a solid colour.
+- Text inputs, selects and textareas were already flat (`#f8f8f8`, `#fff` on focus), so they did not change.
+- Check: matrix `p23-verify` vs `p22-verify` at 1440x900: 55 identical, 13 different + 1 non-deterministic. The known live-content pages account for most; `keywordsView`, `platformsView`, `platformsEdit_create` and `showMetrics_feat` differ by a few pixels only (checked by eye on `keywordsView`). `styleguide`: `legacySkinButtons` 4 to 0 (the legacy-button row now has the flat colour); the golden screenshots changed in one 264x17 px box and were refreshed with `--update`.
+- Lint: no rule went up against the baseline.
+- Left in place on purpose: the explanatory comments that mention `navbar.gif` (they document why the old rules existed).
+
 ---
 
 ## 6. The migration recipe for one page (used in phases 11-18)

@@ -120,8 +120,8 @@ a:hover   {
 /* ***** Menu bar specific ******************************************* */
 
 div.menu_bar {
-	background: 	#CDE;
-	background-image: url(../images/navbar.gif);
+	/* flat: solid colour instead of the legacy navbar.gif gradient */
+	background: 	var(--bs-secondary-bg, #e9ecef);
 	border-style:	groove;
 	border-width:	thin;
 	padding: 		1px 5px;
@@ -217,8 +217,7 @@ input[type="text"],
 select,
 textarea,
 button {
-   background: url(../images/navbar.gif);
-   background-position: 0 0;
+   background: var(--bs-secondary-bg, #e9ecef);   /* flat (was the navbar.gif gradient) */
    border: 1px solid #888;
    margin: 4px 0 0 0;
    font-size: 9pt;
@@ -242,7 +241,7 @@ input[type="reset"]:hover,
 input[type="submit"]:hover,
 input[type="button"]:hover,
 button:hover {
-   background-position: 0 -3px;
+   background: var(--bs-border-color, #dee2e6);
    border-color: #444;
 }
 
@@ -254,7 +253,7 @@ input[type="submit"]:focus,
 input[type="button"]:focus,
 button:active,
 button:focus {
-   background-position: 0 -10px;
+   background: var(--bs-border-color, #dee2e6);
    border: 1px solid #123;
 }
 

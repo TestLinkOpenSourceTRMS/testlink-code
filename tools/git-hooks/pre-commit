@@ -1,0 +1,27 @@
+#!/bin/sh
+# Pre-commit guardrails for the AdminLTE 4 theme (Phase 21 of docs/PLAN_adminlte4_ui_consistency.md).
+#
+# Install once per clone (the hook is not active until you do):
+#   git config core.hooksPath tools/git-hooks
+# Remove it again:
+#   git config --unset core.hooksPath
+#
+# It only does something when the commit touches the theme, so other commits are not slowed down.
+# Skip it once, on purpose: git commit --no-verify
+
+changed=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '^(gui/templates/adminlte4/|gui/themes/adminlte4/|docs/ui-style-guide\.html)' || true)
+[ -z "$changed" ] && exit 0
+
+echo "ui guardrails: the commit touches the AdminLTE 4 theme"
+
+node tools/ui-lint.js || {
+  echo ""
+  echo "ui-lint failed: a legacy pattern went up. Fix it, or if you REMOVED findings run: node tools/ui-lint.js --update-baseline"
+  exit 1
+}
+
+if echo "$changed" | grep -qE '^gui/themes/adminlte4/css/tl-ui\.css|^docs/ui-style-guide\.html'; then
+  node tools/ui-styleguide-check.js || exit 1
+fi
+
+exit 0

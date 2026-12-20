@@ -28,7 +28,8 @@
 //   --force-tl-ui         preview: inject tl-ui.css and the html.tl-ui class into EVERY page and frame
 //                         (shows how a page would look when opted in, without touching its template)
 //
-// Output: <out>/<label>/<WxH>/<page>.png, matrix.json, summary.md
+// Output: <out>/<label>/<WxH>/<page>.png, matrix.json, summary.md, lint.json
+//         (lint.json and one line of summary.md: result of tools/ui-lint.js against its baseline, Phase 21)
 // Exit code: 0 when the run finished (flags are reported, not fatal); 1 on login failure.
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -328,6 +329,10 @@ function summaryMd(run) {
     if (p.viewport === run.viewports[0] && !p.unresolved) { tot.legacy += p.legacySkinButtons; tot.uncl += p.unclassedButtons; tot.inl += p.inlineStyles; }
   }
   L.push('', `**Trend counters** (first viewport, resolved pages): legacy-skin buttons = ${tot.legacy}, unclassed buttons = ${tot.uncl}, inline styles = ${tot.inl}`);
+  if (run.lint) {
+    const t = run.lint.totals;
+    L.push('', `**Lint (tools/ui-lint.js, source of the templates and tl-ui.css):** ` + Object.keys(t).map(k => `${k} = ${t[k]}`).join(', ') + ` | ${run.lint.up.length ? 'FAIL, ' + run.lint.up.length + ' count(s) above the baseline' : 'no count above the baseline'}`);
+  }
   const fonts = {};
   run.pages.filter(p => p.viewport === run.viewports[0]).forEach(p => p.frames.forEach(f => { const k = f.bodyFont + ' ' + f.bodyFontSize; fonts[k] = (fonts[k] || 0) + 1; }));
   L.push('', '**Body fonts seen (frames):** ' + Object.entries(fonts).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} x${v}`).join(', '));
@@ -429,6 +434,12 @@ function summaryMd(run) {
     }
   }
   await browser.close();
+  try {
+    const L = require('./ui-lint.js').run();
+    run.lint = { totals: L.cur.totals, up: L.cmp.up, down: L.cmp.down, baseline: !!L.base };
+    fs.writeFileSync(path.join(OUT, 'lint.json'), JSON.stringify(run.lint, null, 2));
+    if (L.cmp.up.length) console.log('LINT: ' + L.cmp.up.length + ' count(s) above the baseline (node tools/ui-lint.js)');
+  } catch (e) { console.error('lint failed: ' + (e && e.message ? e.message : e)); }
   fs.writeFileSync(path.join(OUT, 'matrix.json'), JSON.stringify(run, null, 2));
   if (AUDIT) fs.writeFileSync(path.join(OUT, 'audit.json'), JSON.stringify({ substr: AUDIT, capturedAt: run.capturedAt, rules: auditAgg }));
   fs.writeFileSync(path.join(OUT, 'summary.md'), summaryMd(run));

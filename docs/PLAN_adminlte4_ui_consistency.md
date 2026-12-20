@@ -2,7 +2,7 @@
 
 - Project: `tl20-git` (TestLink 2.0, theme `adminlte4`, templates in `gui/templates/adminlte4`)
 - Date: 2026-12-18
-- Status: **IN PROGRESS.** Phases 0-19 done (the layer is now the default for every page); Phase 20 (legacy cleanup) done in part: `uiv2` removed, 38 provably unused rules removed from `testlink.css`, the rest needs more page coverage; Phase 21 (guardrails) remaining; Phase 19 still owes the manual smoke checklist and the Edge / Firefox pass (see its outcome).
+- Status: **IN PROGRESS.** Phases 0-19 done (the layer is now the default for every page); Phase 20 (legacy cleanup) done in part: `uiv2` removed, 38 provably unused rules removed from `testlink.css`, the rest needs more page coverage; Phase 21 (guardrails) done; Phase 19 still owes the manual smoke checklist and the Edge / Firefox pass (see its outcome).
 - Reference ("golden") page: **Assign Test Case Execution** after the fixes of `docs/PLAN_adminlte4_assign_exec_ux.md` (screenshot of 2026-12-18 22:39).
 - Scope: the `adminlte4` theme only. The `dashio` theme and `gui/templates/conf/input_dimensions.conf` (shared with dashio) are **not** changed.
 - Hard rule: **no regressions.** Every phase is small, ships alone, can be switched off, and is verified before the next one starts.
@@ -387,10 +387,21 @@ Opted in: every **live document** of `gui/templates/adminlte4/testcases/` that c
 - Carried over: the "Actions" header of `pluginView` is left-aligned over a right-aligned `[Install]` link (seen in Phase 19, not fixed). Phase 19 still owes the manual smoke checklist and the Edge / Firefox pass.
 - Tooling added: `tools/ui-matrix.js --audit-css <substr>` (writes `audit.json`) and `tools/css-audit-report.js`.
 
-#### Phase 21. Guardrails  (Risk: none)
+#### Phase 21. Guardrails  (Risk: none) (DONE 2026-12-20, see outcome below)
 - `tools/ui-lint.js` (runs in the matrix and before each commit): fails on a new inline `style=`, `<font>`, `bgcolor`, `align=`, an `<input type=button>` outside the allowed classes, `!important` in `tl-ui.css`, a hex colour outside the token file. Report the **trend** (792 inline styles today).
 - Keep the style guide page and its golden screenshot in the repo; update them with every component change.
 - Add the pull-request checklist of section 6.
+
+##### Phase 21 outcome (2026-12-20)
+
+- `tools/ui-lint.js` counts, per rule and per file: `inline-style` (`style=""` in the adminlte4 templates), `font-tag`, `bgcolor`, `align-attr`, `plain-button` (`<input type=button|submit|reset>` with no `btn` class; a class built by Smarty, `{$x}` or `{#X#}`, gets the benefit of the doubt), and in `tl-ui.css` `important` and `hex-colour` (outside the `:root` token block). Smarty and HTML comments and CSS comments are ignored. It compares the counts with `docs/ui-consistency/lint-baseline.json` and **fails (exit 1) when any count goes up in any file**, so a change can remove legacy markup but not add it. `--report` lists the files, `--list <rule>` the lines, `--update-baseline` writes the baseline and adds the totals to its `history` (the trend); it is for the commit that removes findings.
+- Baseline today: inline-style 490, font-tag 0, bgcolor 3, align-attr 99, plain-button 106, important 2, hex-colour 36 (159 files with findings). The "792 inline styles" of the plan was counted on the rendered pages by the matrix; the lint counts the source, so the two numbers are not comparable. The matrix keeps its own counters.
+- Checked: the baseline passes (exit 0); a template with a `style=`, a `<font>`, a `bgcolor`, an `align=` and a plain button fails with five findings (exit 1) and passes again once removed.
+- In the matrix: `tools/ui-matrix.js` runs the lint at the end of every run, writes `lint.json` next to `matrix.json` and adds a "Lint" line to `summary.md`. Checked on a two-page run.
+- Before each commit: `tools/git-hooks/pre-commit` runs the lint, and the style guide check, whenever the commit touches `gui/templates/adminlte4/`, `gui/themes/adminlte4/` or `docs/ui-style-guide.html`. A hook is not versioned by git, so it is **not active until you run once per clone: `git config core.hooksPath tools/git-hooks`**. Nothing was installed on this machine. Checked by running the script with a seeded violation staged (exit 1) and with nothing relevant staged (exit 0).
+- Style guide and golden screenshot: `docs/ui-style-guide.html` was already in the repo. `tools/ui-styleguide-check.js` screenshots it (1440x900 and 1000x800, full page, no server needed) and compares with `docs/ui-consistency/golden/styleguide-<WxH>.png`; any differing pixel fails. `--update` rewrites the golden files, in the commit that changes a component, a token or the page. Checked: two runs give 0 differing pixels; changing `--tl-radius` in `tl-ui.css` fails with about 23,000 differing pixels and the restored file passes.
+- Pull-request checklist: `docs/UI_PR_CHECKLIST.md`, the recipe of section 6 adapted to the state after Phase 19 (no per-page opt-in) with the two guardrails added. There is no `.github/` folder in the repo, so it is not a template that GitHub applies by itself; copy it into the pull request description, or put it in `.github/pull_request_template.md` if you want it applied to every pull request.
+- Not done: the checks do not run on a server (there is no CI in the repo), only by hand, in the matrix and in the optional hook. `hex-colour` covers `tl-ui.css` only, not the templates or the legacy `testlink.css`.
 
 ---
 

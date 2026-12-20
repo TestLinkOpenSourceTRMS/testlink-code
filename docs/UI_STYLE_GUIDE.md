@@ -314,3 +314,15 @@ Known leftover: `inc_filter_panel.tpl` line 549 has a typing error (`" "style=` 
 Known leftover 2: the Expand / Collapse tree buttons take their class from {#BUTTON_CLASS#}, which only some navigator templates load (input_dimensions.conf). Where it is not loaded (requirements and add-test-cases trees) the two buttons render as plain grey buttons, not primary blue as in the pilot. Fixing it means loading the config in those templates, which changes how they look today, so it goes with their own opt-in phase.
 
 The four navigators opt in with their feature: add-test-cases tree with Plan management (11), requirements tree (14), execution tree (17), test specification tree (18). Until then `node tools/ui-matrix.js --label x --force-tl-ui` previews them.
+
+## Guardrails (Phase 21)
+
+Three checks keep the migration from sliding back. Run them before you commit a change to the theme; the PR checklist (`docs/UI_PR_CHECKLIST.md`) lists them.
+
+| Check | Command | Fails when |
+|---|---|---|
+| Legacy patterns | `node tools/ui-lint.js` | any count goes up against `docs/ui-consistency/lint-baseline.json`: a new inline `style=`, `<font>`, `bgcolor=`, `align=`, a button without a `btn` class, `!important` or a hex colour outside the tokens in `tl-ui.css` |
+| Style guide | `node tools/ui-styleguide-check.js` | the page `docs/ui-style-guide.html` no longer matches `docs/ui-consistency/golden/` |
+| Pages | `node tools/ui-matrix.js` and `node tools/ui-compare.js` | a page changes where you did not mean it to (needs Apache and MySQL) |
+
+If you **removed** legacy markup, run `node tools/ui-lint.js --update-baseline` in the same commit so the lower count becomes the limit. If you changed a component on purpose, run `node tools/ui-styleguide-check.js --update` and commit the PNGs with it. To run the first two automatically before every commit: `git config core.hooksPath tools/git-hooks` (once per clone).

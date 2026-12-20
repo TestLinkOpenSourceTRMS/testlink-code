@@ -1,0 +1,576 @@
+{
+ "note": "Written by tools/ui-lint.js --update-baseline. A count may only go down; see the header of the tool.",
+ "history": [
+  {
+   "date": "2026-12-20",
+   "totals": {
+    "inline-style": 490,
+    "font-tag": 0,
+    "bgcolor": 3,
+    "align-attr": 99,
+    "plain-button": 106,
+    "important": 2,
+    "hex-colour": 36
+   }
+  }
+ ],
+ "files": {
+  "gui/templates/adminlte4/attachments/attachment404.tpl": {
+   "inline-style": 1,
+   "align-attr": 1,
+   "plain-button": 1
+  },
+  "gui/templates/adminlte4/attachments/attachmentdelete.tpl": {
+   "inline-style": 1,
+   "align-attr": 1,
+   "plain-button": 1
+  },
+  "gui/templates/adminlte4/attachments/attachmentupload.tpl": {
+   "plain-button": 2
+  },
+  "gui/templates/adminlte4/cfields/cfieldsEdit.tpl": {
+   "inline-style": 3
+  },
+  "gui/templates/adminlte4/cfields/cfieldsTprojectAssign.tpl": {
+   "inline-style": 2,
+   "align-attr": 2
+  },
+  "gui/templates/adminlte4/cfields/cfieldsView.tpl": {
+   "inline-style": 1,
+   "align-attr": 1
+  },
+  "gui/templates/adminlte4/codetrackers/codeTrackerEdit.tpl": {
+   "inline-style": 4
+  },
+  "gui/templates/adminlte4/codetrackers/codeTrackerView.tpl": {
+   "inline-style": 1
+  },
+  "gui/templates/adminlte4/content.tpl": {
+   "inline-style": 2,
+   "align-attr": 4
+  },
+  "gui/templates/adminlte4/events/eventviewer.tpl": {
+   "inline-style": 7
+  },
+  "gui/templates/adminlte4/execute/bugAdd.tpl": {
+   "plain-button": 4
+  },
+  "gui/templates/adminlte4/execute/bugDelete.tpl": {
+   "align-attr": 1,
+   "plain-button": 1
+  },
+  "gui/templates/adminlte4/execute/editExecution.tpl": {
+   "plain-button": 2
+  },
+  "gui/templates/adminlte4/execute/execDashboard.tpl": {
+   "inline-style": 1
+  },
+  "gui/templates/adminlte4/execute/execExport.tpl": {
+   "plain-button": 2
+  },
+  "gui/templates/adminlte4/execute/execHistory.tpl": {
+   "align-attr": 2
+  },
+  "gui/templates/adminlte4/execute/execNotes.tpl": {
+   "align-attr": 1,
+   "plain-button": 2
+  },
+  "gui/templates/adminlte4/execute/execSetResults.tpl": {
+   "inline-style": 1,
+   "plain-button": 2
+  },
+  "gui/templates/adminlte4/execute/include/execSetResultsBulk.inc.tpl": {
+   "bgcolor": 1,
+   "plain-button": 2
+  },
+  "gui/templates/adminlte4/execute/include/exec_controls.inc.tpl": {
+   "inline-style": 2,
+   "plain-button": 1
+  },
+  "gui/templates/adminlte4/execute/include/exec_img_controls.inc.tpl": {
+   "inline-style": 3,
+   "plain-button": 3
+  },
+  "gui/templates/adminlte4/execute/include/exec_show_tc_exec.inc.tpl": {
+   "align-attr": 7
+  },
+  "gui/templates/adminlte4/execute/include/issueTrackerMetadata.inc.tpl": {
+   "inline-style": 2
+  },
+  "gui/templates/adminlte4/execute/include/issue_inputs_on_step.inc.tpl": {
+   "inline-style": 2
+  },
+  "gui/templates/adminlte4/feedback/error.tpl": {
+   "inline-style": 1
+  },
+  "gui/templates/adminlte4/feedback/error_icon.tpl": {
+   "inline-style": 1
+  },
+  "gui/templates/adminlte4/feedback/infoWindow.tpl": {
+   "plain-button": 1
+  },
+  "gui/templates/adminlte4/frmInner.tpl": {
+   "inline-style": 1
+  },
+  "gui/templates/adminlte4/include/DataTablesColumnFiltering.inc.tpl": {
+   "inline-style": 1
+  },
+  "gui/templates/adminlte4/include/attachments.inc.tpl": {
+   "inline-style": 11
+  },
+  "gui/templates/adminlte4/include/attachments_simple.inc.tpl": {
+   "inline-style": 1
+  },
+  "gui/templates/adminlte4/include/inc_attachments.tpl": {
+   "inline-style": 3,
+   "plain-button": 1
+  },
+  "gui/templates/adminlte4/include/inc_ext_table.tpl": {
+   "inline-style": 1
+  },
+  "gui/templates/adminlte4/include/inc_filter_panel.tpl": {
+   "plain-button": 1
+  },
+  "gui/templates/adminlte4/include/inc_help.tpl": {
+   "inline-style": 1
+  },
+  "gui/templates/adminlte4/include/inc_res_by_prio.tpl": {
+   "inline-style": 1
+  },
+  "gui/templates/adminlte4/include/inc_res_by_ts.tpl": {
+   "inline-style": 1
+  },
+  "gui/templates/adminlte4/include/inc_show_bug_table.tpl": {
+   "inline-style": 11
+  },
+  "gui/templates/adminlte4/include/inc_show_hide_mgmt.tpl": {
+   "inline-style": 2
+  },
+  "gui/templates/adminlte4/include/opt_transfer.inc.tpl": {
+   "inline-style": 5,
+   "align-attr": 3
+  },
+  "gui/templates/adminlte4/include/showScriptsTable.inc.tpl": {
+   "inline-style": 6
+  },
+  "gui/templates/adminlte4/include/tree_control_add_tc_navigator.inc.tpl": {
+   "plain-button": 3
+  },
+  "gui/templates/adminlte4/issuetrackers/issueTrackerEdit.new.tpl": {
+   "inline-style": 3
+  },
+  "gui/templates/adminlte4/issuetrackers/issueTrackerEdit.ori.tpl": {
+   "inline-style": 3
+  },
+  "gui/templates/adminlte4/issuetrackers/issueTrackerEdit.tpl": {
+   "inline-style": 4
+  },
+  "gui/templates/adminlte4/issuetrackers/issueTrackerView.tpl": {
+   "inline-style": 1
+  },
+  "gui/templates/adminlte4/keywords/keywordsAssign.tpl": {
+   "inline-style": 1
+  },
+  "gui/templates/adminlte4/keywords/keywordsEdit.tpl": {
+   "inline-style": 2
+  },
+  "gui/templates/adminlte4/login/firstLogin-model-marcobiedermann.tpl": {
+   "plain-button": 1
+  },
+  "gui/templates/adminlte4/login/login-adminlte4.tpl": {
+   "inline-style": 10
+  },
+  "gui/templates/adminlte4/login/login-dashio.tpl": {
+   "inline-style": 3
+  },
+  "gui/templates/adminlte4/login/login-model-marcobiedermann.tpl": {
+   "inline-style": 3,
+   "plain-button": 1
+  },
+  "gui/templates/adminlte4/login/lostPassword-model-marcobiedermann.tpl": {
+   "plain-button": 1
+  },
+  "gui/templates/adminlte4/main.tpl": {
+   "inline-style": 3
+  },
+  "gui/templates/adminlte4/mainPage.tpl": {
+   "inline-style": 4
+  },
+  "gui/templates/adminlte4/plan/buildEdit.tpl": {
+   "inline-style": 15
+  },
+  "gui/templates/adminlte4/plan/buildView.tpl": {
+   "inline-style": 2
+  },
+  "gui/templates/adminlte4/plan/inc_controls_planEdit.tpl": {
+   "inline-style": 1,
+   "align-attr": 9
+  },
+  "gui/templates/adminlte4/plan/newest_tcversions.tpl": {
+   "align-attr": 3
+  },
+  "gui/templates/adminlte4/plan/planAddTC.tpl": {
+   "inline-style": 11,
+   "align-attr": 5,
+   "plain-button": 1
+  },
+  "gui/templates/adminlte4/plan/planEdit.tpl": {
+   "inline-style": 2
+  },
+  "gui/templates/adminlte4/plan/planExport.tpl": {
+   "plain-button": 2
+  },
+  "gui/templates/adminlte4/plan/planImport.tpl": {
+   "plain-button": 2
+  },
+  "gui/templates/adminlte4/plan/planMilestonesEdit.tpl": {
+   "inline-style": 11
+  },
+  "gui/templates/adminlte4/plan/planMilestonesView.tpl": {
+   "inline-style": 6
+  },
+  "gui/templates/adminlte4/plan/planTCNavigator.tpl": {
+   "inline-style": 1
+  },
+  "gui/templates/adminlte4/plan/planUpdateTC.tpl": {
+   "inline-style": 9,
+   "align-attr": 3
+  },
+  "gui/templates/adminlte4/plan/planUrgency.tpl": {
+   "inline-style": 11
+  },
+  "gui/templates/adminlte4/plan/planView.tpl": {
+   "inline-style": 10,
+   "align-attr": 3
+  },
+  "gui/templates/adminlte4/plan/tc_exec_assignment_flat.tpl": {
+   "inline-style": 5,
+   "align-attr": 5
+  },
+  "gui/templates/adminlte4/plan/tc_exec_unassign_all.tpl": {
+   "plain-button": 1
+  },
+  "gui/templates/adminlte4/platforms/platformsAssign.tpl": {
+   "inline-style": 1
+  },
+  "gui/templates/adminlte4/platforms/platformsEdit.tpl": {
+   "inline-style": 5
+  },
+  "gui/templates/adminlte4/platforms/platformsView.tpl": {
+   "inline-style": 1
+  },
+  "gui/templates/adminlte4/plugins/pluginView.tpl": {
+   "align-attr": 2
+  },
+  "gui/templates/adminlte4/project/fix_tplans.tpl": {
+   "inline-style": 1,
+   "bgcolor": 1,
+   "plain-button": 1
+  },
+  "gui/templates/adminlte4/project/projectEdit.tpl": {
+   "inline-style": 4
+  },
+  "gui/templates/adminlte4/project/projectView.tpl": {
+   "inline-style": 3
+  },
+  "gui/templates/adminlte4/requirements/include/reqImportViewer.inc.tpl": {
+   "inline-style": 3,
+   "align-attr": 2
+  },
+  "gui/templates/adminlte4/requirements/include/reqSpecViewButtons.inc.tpl": {
+   "inline-style": 2
+  },
+  "gui/templates/adminlte4/requirements/reqBulkMon.tpl": {
+   "inline-style": 2,
+   "plain-button": 3
+  },
+  "gui/templates/adminlte4/requirements/reqCompareVersions.tpl": {
+   "inline-style": 26
+  },
+  "gui/templates/adminlte4/requirements/reqCopy.tpl": {
+   "inline-style": 1
+  },
+  "gui/templates/adminlte4/requirements/reqCreateFromIssueMantisXML.tpl": {
+   "plain-button": 2
+  },
+  "gui/templates/adminlte4/requirements/reqCreateTestCases.tpl": {
+   "inline-style": 10,
+   "align-attr": 3,
+   "plain-button": 1
+  },
+  "gui/templates/adminlte4/requirements/reqEdit.tpl": {
+   "inline-style": 1
+  },
+  "gui/templates/adminlte4/requirements/reqImport.tpl": {
+   "inline-style": 1
+  },
+  "gui/templates/adminlte4/requirements/reqMonitorOverview.tpl": {
+   "inline-style": 1
+  },
+  "gui/templates/adminlte4/requirements/reqOverview.tpl": {
+   "inline-style": 1
+  },
+  "gui/templates/adminlte4/requirements/reqReorder.tpl": {
+   "inline-style": 1,
+   "plain-button": 1
+  },
+  "gui/templates/adminlte4/requirements/reqSearchForm.tpl": {
+   "inline-style": 7,
+   "plain-button": 1
+  },
+  "gui/templates/adminlte4/requirements/reqSpecCompareRevisions.tpl": {
+   "inline-style": 24,
+   "plain-button": 4
+  },
+  "gui/templates/adminlte4/requirements/reqSpecCopy.tpl": {
+   "plain-button": 1
+  },
+  "gui/templates/adminlte4/requirements/reqSpecEdit.tpl": {
+   "inline-style": 1
+  },
+  "gui/templates/adminlte4/requirements/reqSpecReorder.tpl": {
+   "inline-style": 1,
+   "plain-button": 1
+  },
+  "gui/templates/adminlte4/requirements/reqSpecSearchForm.tpl": {
+   "inline-style": 3,
+   "plain-button": 1
+  },
+  "gui/templates/adminlte4/requirements/reqSpecView.tpl": {
+   "inline-style": 2
+  },
+  "gui/templates/adminlte4/requirements/reqSpecViewRevision.tpl": {
+   "inline-style": 1,
+   "plain-button": 1
+  },
+  "gui/templates/adminlte4/requirements/reqTcAssign.tpl": {
+   "inline-style": 2,
+   "align-attr": 2,
+   "plain-button": 4
+  },
+  "gui/templates/adminlte4/requirements/reqTcBulkAssignment.tpl": {
+   "inline-style": 1,
+   "align-attr": 1,
+   "plain-button": 1
+  },
+  "gui/templates/adminlte4/requirements/reqViewRevisionViewer.tpl": {
+   "inline-style": 1,
+   "plain-button": 1
+  },
+  "gui/templates/adminlte4/requirements/reqViewVersions.tpl": {
+   "inline-style": 8,
+   "align-attr": 1,
+   "plain-button": 1
+  },
+  "gui/templates/adminlte4/requirements/reqViewVersionsViewer.tpl": {
+   "inline-style": 9,
+   "align-attr": 2
+  },
+  "gui/templates/adminlte4/results/execTimelineStats.tpl": {
+   "inline-style": 1
+  },
+  "gui/templates/adminlte4/results/metricsDashboard.tpl": {
+   "inline-style": 1
+  },
+  "gui/templates/adminlte4/results/neverRunByPP.tpl": {
+   "inline-style": 3
+  },
+  "gui/templates/adminlte4/results/neverRunByPPLauncher.tpl": {
+   "inline-style": 1,
+   "plain-button": 1
+  },
+  "gui/templates/adminlte4/results/printDocOptions.tpl": {
+   "inline-style": 7,
+   "plain-button": 1
+  },
+  "gui/templates/adminlte4/results/resultsBugs.tpl": {
+   "inline-style": 1
+  },
+  "gui/templates/adminlte4/results/resultsByStatus.tpl": {
+   "inline-style": 1
+  },
+  "gui/templates/adminlte4/results/resultsByTSuite.tpl": {
+   "inline-style": 1
+  },
+  "gui/templates/adminlte4/results/resultsByTesterPerBuild.tpl": {
+   "inline-style": 1
+  },
+  "gui/templates/adminlte4/results/resultsMoreBuilds.tpl": {
+   "inline-style": 11
+  },
+  "gui/templates/adminlte4/results/resultsMoreBuildsGUI.tpl": {
+   "inline-style": 3,
+   "align-attr": 5,
+   "plain-button": 1
+  },
+  "gui/templates/adminlte4/results/resultsNavigator.tpl": {
+   "inline-style": 6
+  },
+  "gui/templates/adminlte4/results/resultsReqs.tpl": {
+   "inline-style": 1,
+   "plain-button": 1
+  },
+  "gui/templates/adminlte4/results/resultsTC.tpl": {
+   "inline-style": 2
+  },
+  "gui/templates/adminlte4/results/resultsTCFlatLauncher.tpl": {
+   "inline-style": 1,
+   "plain-button": 1
+  },
+  "gui/templates/adminlte4/results/resultsTCLauncher.tpl": {
+   "inline-style": 1,
+   "plain-button": 1
+  },
+  "gui/templates/adminlte4/results/tcCreatedPerUserOnTestProjectGUI.inc.tpl": {
+   "inline-style": 2,
+   "align-attr": 5
+  },
+  "gui/templates/adminlte4/results/tcNotRunAnyPlatform.tpl": {
+   "inline-style": 1
+  },
+  "gui/templates/adminlte4/results/testCasesWithCF.tpl": {
+   "inline-style": 1
+  },
+  "gui/templates/adminlte4/results/testCasesWithoutTester.tpl": {
+   "inline-style": 1
+  },
+  "gui/templates/adminlte4/results/testPlanWithCF.tpl": {
+   "inline-style": 1
+  },
+  "gui/templates/adminlte4/results/uncoveredTestCases.tpl": {
+   "inline-style": 4
+  },
+  "gui/templates/adminlte4/searchForm.tpl": {
+   "inline-style": 7,
+   "plain-button": 1
+  },
+  "gui/templates/adminlte4/search/searchForm.tpl": {
+   "inline-style": 7
+  },
+  "gui/templates/adminlte4/search/searchGUI.inc.tpl": {
+   "inline-style": 19
+  },
+  "gui/templates/adminlte4/testcases/containerDeleteTC.tpl": {
+   "align-attr": 2,
+   "plain-button": 1
+  },
+  "gui/templates/adminlte4/testcases/containerNew.tpl": {
+   "inline-style": 1
+  },
+  "gui/templates/adminlte4/testcases/containerOrder.tpl": {
+   "inline-style": 2,
+   "plain-button": 2
+  },
+  "gui/templates/adminlte4/testcases/include/aliens.inc.tpl": {
+   "inline-style": 5,
+   "plain-button": 1
+  },
+  "gui/templates/adminlte4/testcases/include/attributesLinearForViewer.inc.tpl": {
+   "inline-style": 1
+  },
+  "gui/templates/adminlte4/testcases/include/containerViewTestSuiteTextButtons.inc.tpl": {
+   "inline-style": 2
+  },
+  "gui/templates/adminlte4/testcases/include/relations.inc.tpl": {
+   "inline-style": 4,
+   "align-attr": 2
+  },
+  "gui/templates/adminlte4/testcases/include/steps_horizontal.inc.tpl": {
+   "inline-style": 4,
+   "align-attr": 3
+  },
+  "gui/templates/adminlte4/testcases/include/steps_vertical.inc.tpl": {
+   "inline-style": 4,
+   "align-attr": 1
+  },
+  "gui/templates/adminlte4/testcases/include/tcViewViewer.inc.tpl": {
+   "inline-style": 3,
+   "align-attr": 4
+  },
+  "gui/templates/adminlte4/testcases/include/tcbody.inc.tpl": {
+   "inline-style": 3
+  },
+  "gui/templates/adminlte4/testcases/include/testprojectView.inc.tpl": {
+   "inline-style": 1
+  },
+  "gui/templates/adminlte4/testcases/scriptAdd.tpl": {
+   "inline-style": 4,
+   "plain-button": 2
+  },
+  "gui/templates/adminlte4/testcases/scriptDelete.tpl": {
+   "inline-style": 1,
+   "align-attr": 1,
+   "plain-button": 1
+  },
+  "gui/templates/adminlte4/testcases/tcAssign2Tplan.tpl": {
+   "plain-button": 2
+  },
+  "gui/templates/adminlte4/testcases/tcCompareVersions.tpl": {
+   "inline-style": 2
+  },
+  "gui/templates/adminlte4/testcases/tcDelete.tpl": {
+   "align-attr": 5,
+   "plain-button": 4
+  },
+  "gui/templates/adminlte4/testcases/tcEdit.tpl": {
+   "align-attr": 1
+  },
+  "gui/templates/adminlte4/testcases/tcReorder.tpl": {
+   "plain-button": 1
+  },
+  "gui/templates/adminlte4/testcases/tcSearchForm.tpl": {
+   "inline-style": 2,
+   "plain-button": 1
+  },
+  "gui/templates/adminlte4/testcases/tcStepEdit.tpl": {
+   "align-attr": 2,
+   "plain-button": 15
+  },
+  "gui/templates/adminlte4/testcases/tcView.tpl": {
+   "inline-style": 1
+  },
+  "gui/templates/adminlte4/testcases/tcView_viewer.tpl": {
+   "inline-style": 3,
+   "align-attr": 4
+  },
+  "gui/templates/adminlte4/usermanagement/rolesEdit.tpl": {
+   "inline-style": 1,
+   "plain-button": 2
+  },
+  "gui/templates/adminlte4/usermanagement/rolesView.tpl": {
+   "inline-style": 3,
+   "plain-button": 2
+  },
+  "gui/templates/adminlte4/usermanagement/userInfo.tpl": {
+   "inline-style": 1
+  },
+  "gui/templates/adminlte4/usermanagement/usersAssign.tpl": {
+   "inline-style": 11,
+   "bgcolor": 1,
+   "plain-button": 1
+  },
+  "gui/templates/adminlte4/usermanagement/usersEdit.tpl": {
+   "inline-style": 15,
+   "plain-button": 2
+  },
+  "gui/templates/adminlte4/usermanagement/usersView.tpl": {
+   "inline-style": 5
+  },
+  "gui/templates/adminlte4/workbench.tpl": {
+   "inline-style": 1
+  },
+  "gui/themes/adminlte4/css/tl-ui.css": {
+   "important": 2,
+   "hex-colour": 36
+  }
+ },
+ "totals": {
+  "inline-style": 490,
+  "font-tag": 0,
+  "bgcolor": 3,
+  "align-attr": 99,
+  "plain-button": 106,
+  "important": 2,
+  "hex-colour": 36
+ }
+}

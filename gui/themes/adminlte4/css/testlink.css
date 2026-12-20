@@ -1296,6 +1296,27 @@ html.tl4-sb-collapsed #main-content {
   box-shadow: 0 2px 15px rgba(0,0,0,0.2);
 }
 
+/* The consistency layer sets "html.tl-ui body { display: flow-root; min-height: 100% }"
+   (no phantom scrollbar on workbench pages). That is more specific than .login-page
+   and took the centering away (card in the top-left corner). Give the login body
+   its flex centering and full viewport height back. */
+html.tl-ui body.login-page {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* "Lost Password?": a solid yellow button (btn-warning) that keeps the same colours on
+   hover and when pressed. The layer applies the Bootstrap hover/active variables to
+   every .btn; here they are set equal to the normal ones. */
+#tl_lost_password {
+  --bs-btn-hover-bg: var(--bs-btn-bg);
+  --bs-btn-hover-border-color: var(--bs-btn-border-color);
+  --bs-btn-hover-color: var(--bs-btn-color);
+  --bs-btn-active-bg: var(--bs-btn-bg);
+  --bs-btn-active-border-color: var(--bs-btn-border-color);
+  --bs-btn-active-color: var(--bs-btn-color);
+}
+
 /* ---------- workbench / frmInner ---------- */
 
 /* The workbench body is a flex row: sidebar + tree + workframe */

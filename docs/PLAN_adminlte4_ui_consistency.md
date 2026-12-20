@@ -429,6 +429,38 @@ Opted in: every **live document** of `gui/templates/adminlte4/testcases/` that c
 - CSS: a "Search page" block at the end of `testlink.css` (`.tl-search-field`, `.tl-sf-label`, `.tl-toggle-all`), no hex colours and no `!important`.
 - Not changed: the same toggle icon in `testcases/include/tcSearchGUI.inc.tpl` and the requirement search form; they were not part of the request.
 
+##### Plan: login page (2026-12-20, branch `2.0.0-20261220-ui-p25-login-page`, DONE)
+
+Request: (1) center the login card again, as in the origin; (2) give the "Lost Password?" button a background colour that does not change on mouse over.
+
+**Finding 1: why the card is in the top-left corner**
+- Origin (`baseline/1440x900/login.png`): a 380 px card centered on the page, footer at the bottom. Today (`p23-verify/1440x900/login.png`): the card sits in the top-left corner.
+- `testlink.css` still centers it: `.login-page { min-height: 100vh; display: flex; align-items: center; justify-content: center }`.
+- Cause: since Phase 19 the consistency layer is on for every page, including the login page (`login-adminlte4.tpl` adds `html.tl-ui`). Its rule `html.tl-ui body { display: flow-root; height: auto; min-height: 100% }` (`tl-ui.css`, "no phantom scrollbar") is more specific than `.login-page` and wins, so the body is no longer a flex container and `min-height` is no longer the viewport height. The Phase 19 matrix compared pages for errors and overflow, not for position, so this was not flagged.
+
+**Finding 2: the Lost Password button**
+- Today it is `btn btn-outline-warning` (yellow outline, transparent background). Bootstrap fills it yellow on hover, and the `tl-ui` hover rule (`tl-ui.css` line 208) applies the hover variables to every `.btn`.
+
+**Steps**
+1. Branch `2.0.0-20261220-ui-p25-login-page` from p24 (done). Capture the baseline: `--only login,loginExpired,loginFirst,loginLost`.
+2. Centering: add one scoped rule to the login block of `testlink.css`: `html.tl-ui body.login-page { display: flex; min-height: 100vh; }` (same specificity as the layer rule, and later in the load order, since `testlink.css` loads before `tl-ui.css`, so use the full `html.tl-ui body.login-page` selector to be sure). No change to `tl-ui.css`, so every other page keeps the no-phantom-scrollbar fix.
+3. Lost Password button: in `login-adminlte4.tpl` change `btn-outline-warning` to `btn-warning` (solid yellow background, dark text from Bootstrap). In `testlink.css` pin the states: `#tl_lost_password { --bs-btn-hover-bg: var(--bs-btn-bg); --bs-btn-hover-border-color: var(--bs-btn-border-color); --bs-btn-hover-color: var(--bs-btn-color); --bs-btn-active-bg: var(--bs-btn-bg); --bs-btn-active-border-color: var(--bs-btn-border-color); --bs-btn-active-color: var(--bs-btn-color); }`. Setting the variables, not `!important`, keeps the lint at 0 new findings; the pointer cursor and the keyboard focus ring stay.
+4. Verify: matrix on the four login pages (the other three use the same body class if they share the template; the capture shows it), then a full run vs `p23-verify` to prove no other page moved; a hover capture of the button (Playwright `hover()`, before and after, 0 differing pixels); lint; golden check (unaffected).
+5. Record the outcome here and wait for "commit".
+
+**Optional, needs your decision**
+- The origin buttons were larger: the "Log in" button was about 38 px high with 1 rem text; the layer sets 32 px and a smaller font on every `.btn`. Centering does not depend on it. Restoring the origin size is one more scoped rule (`.login-page .btn { height: auto; font-size: 1rem; line-height: 1.5; padding: .375rem .75rem }`). I would include it if "as was in the origin" also covers the size.
+- "New User?" stays outlined; only Lost Password was asked for.
+
+**Risk**: low. Two scoped rules and one class change, all limited to `body.login-page` / `#tl_lost_password`.
+
+**Outcome (implemented as planned; the button size was NOT changed, as requested)**
+- `testlink.css`: `html.tl-ui body.login-page { display: flex; min-height: 100vh }` and an `#tl_lost_password` block that sets the hover and active variables equal to the normal ones. `login-adminlte4.tpl`: `btn-outline-warning` to `btn-warning`.
+- Centering: the card box is x=530, w=380 at 1440 px, so 530 px on each side (origin: centered).
+- Button: computed background, text and border are `rgb(255,193,7)`, `rgb(0,0,0)`, `rgb(255,193,7)` at rest, on hover and while pressed; the hover screenshot is byte-identical to the normal one; the cursor is still a pointer.
+- Matrix `p25-login` (4 login pages) and `p25-verify` (full run) vs `p23-verify`: 52 identical, 16 different + 1 non-deterministic. Expected: the four login pages and `fullTextSearch` (previous branch). Others: the known live-content pages and 1-level antialiasing at box corners (`planAddTC_feat`, `keywordsView`, `platformsView`: 18 to 24 pixels); no metric changed.
+- Lint: no rule went up against the baseline.
+
 ---
 
 ## 6. The migration recipe for one page (used in phases 11-18)

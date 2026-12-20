@@ -124,7 +124,7 @@ login template.
               {* the configured authentication method don't allow
                  users to reset his/her password *}
               {if $gui->external_password_mgmt eq 0 && $tlCfg->demoMode eq 0}
-                <a class="btn btn-outline-warning"
+                <a class="btn btn-warning"
                    href="lostPassword.php?viewer=new" id="tl_lost_password">
                   <i class="fas fa-key me-1"></i>{$labels.lost_password_q}
                 </a>

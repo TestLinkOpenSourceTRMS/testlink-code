@@ -1,0 +1,1 @@
+Couldn't find the requested file /dist/l10n/en.js in flatpickr.

@@ -1,0 +1,33 @@
+Flatpickr 4.6.13
+=================
+
+Name:       Flatpickr
+Version:    4.6.13
+License:    MIT (https://github.com/flatpickr/flatpickr/blob/master/LICENSE)
+Source:     https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/
+           (official npm package "flatpickr", release 4.6.13)
+Fetched:    2026-12-20
+Purpose:    Standard date picker for the AdminLTE 4 theme (per AdminLTE 4
+           "Recommended Integrations" docs, which pin flatpickr 4.6.13).
+           Replaces the ExtJS Ext.DatePicker in the adminlte4 template tree.
+Note:       Only the files needed by TestLink are vendored: the minified core
+           (css + js) plus the l10n modules for the TestLink locales.
+
+SHA256 (file path in this tree, then hash):
+  flatpickr.min.css  1b34a42552c96f10e4dfaaa4a367276b03868aacff63c1ac42ffe331352bc754
+  flatpickr.min.js   1eeab1cb779471a0b0aaa93dd91c2eb1aa537d696f01ab05ea9dabc55e8525a1
+  l10n/cs.js         5c770cb5fac5ea3cfbfb03aeba78a49a07dddad4fdcfd5b0ef1fe8273ac039f1
+  l10n/de.js         8bcf8bfb7d68b2c8b99d2082257c5ef523c8c1afc62c94f6aa9aeb6fb77b9338
+  l10n/en.js         30144ef366d20b74e08ea616d8086c5cc5dee7bc2f825ad37c0be965675cc3f5
+  l10n/es.js         1b96fff57937da386abf4186e9970d6a53d0fa587f00d1062c7615e812e4b08c
+  l10n/fi.js         965231184968ac12f4806b8cce6fbba610c18252e1693d11e435cba6ca43b02b
+  l10n/fr.js         fb1a43cc967f071b4c16b2c276e9638437259914bc1abd96dd4a4a0313010bd8
+  l10n/id.js         72f1c2a479adf44a8a7ec05e0c73ae8c8951e7067c5b2decf7475ad4bdec1a47
+  l10n/it.js         81a595a9f9082bab542e85364f5298ae0cdbbadc64d97bd0d2b5634d646dfe61
+  l10n/ja.js         bace34d0f03cfb0a64800918c272a7eee7896e4934d14bb001caab1ea2c6409c
+  l10n/ko.js         a9c2b216bb196d2edd04d5d3ee239b2d0af7cdada4e6014e2cdf3eeb26331d0b
+  l10n/nl.js         edee9d23376fc8cf57d50a18e70923201b7ae3c7c2ab7e9ec0401d4e257b8788
+  l10n/pl.js         adb21d8effd9fee8fc9870b8df7d669e7eb130da3559a572d8eba1d679f81a40
+  l10n/pt.js         753a13f0d84085e8e72f46866c7bfd04feaefb5bbbbe0bf640f52992e0d4870b
+  l10n/ru.js         e1043834bf163481f328858bd4b39cb267e276a2a285d076790799047b014f9d
+  l10n/zh.js         8629568c4e6c9536864189e9434195416ab5b2d63c9793a3779f12a5b34d9955

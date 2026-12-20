@@ -147,6 +147,12 @@ class TLSmarty extends Smarty {
     $this->assign('adminlteHome', $this->adminlteHome);
     $this->assign('adminlteHomeURL', $basehref . $this->adminlteHome);
 
+    // Flatpickr (the AdminLTE 4 recommended/standard date picker) pinned vendor,
+    // additive: only the adminlte4 theme's inc_datepicker.tpl references it.
+    $this->flatpickrHome = 'third_party/flatpickr/4.6.13/dist/';
+    $this->assign('flatpickrHome', $this->flatpickrHome);
+    $this->assign('flatpickrHomeURL', $basehref . $this->flatpickrHome);
+
     //$this->assign('fontawesomeHomeURL', $basehref . $this->dashioHome . 'lib/fontawesome-4.7.0');
     $this->assign('fontawesomeHomeURL', $basehref . $this->dashioHome . 'lib/fontawesome-free-6.2.0-web');
 

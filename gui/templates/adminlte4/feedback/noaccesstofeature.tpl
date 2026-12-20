@@ -1,7 +1,7 @@
 {* 
 TestLink Open Source Project - http://testlink.sourceforge.net/
 *}
-{include file="inc_head.tpl"}
+{include file="inc_head.tpl" uiv2="yes"}
 
 <body>
 <h1 class="title"></h1>

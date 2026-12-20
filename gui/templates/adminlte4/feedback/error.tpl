@@ -4,7 +4,7 @@ Purpose: smarty template - error page
 *} {lang_get var='labels'
 s='login_name,password,btn_login,new_user_q,lost_password_q'}
 {config_load file="input_dimensions.conf" section="login"} {include
-file="inc_head.tpl" title="TestLink - Login" openHead='yes'}
+file="inc_head.tpl" title="TestLink - Login" openHead='yes' uiv2="yes"}
 
 <script language="JavaScript"
 	src="{$basehref}gui/niftycube/niftycube.js" type="text/javascript"></script>

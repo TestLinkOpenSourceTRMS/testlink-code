@@ -99,6 +99,14 @@ const PAGES = [
   { name: 'resultsGeneral',   area: 'F5', scope: 'plan', url: 'lib/results/resultsGeneral.php?tproject_id=1&tplan_id=2&format=0', probe: true },
   // --- Phase 15: results reports (table-dense pages) ---
   { name: 'resultsBugs',            area: 'F5', scope: 'plan', url: 'lib/results/resultsBugs.php', probe: true },
+  // --- Phase 16: login, feedback, attachments (small, self-contained pages) ---
+  { name: 'firstLogin',             area: 'F6', scope: 'project', url: 'firstLogin.php?viewer=new', probe: true },
+  { name: 'lostPassword',           area: 'F6', scope: 'project', url: 'lostPassword.php?viewer=new', probe: true },
+  { name: 'staticPage',             area: 'F6', scope: 'project', url: 'lib/general/staticPage.php?key=showMetrics', probe: true },
+  { name: 'noaccesstofeature',      area: 'F6', scope: 'project', url: 'lib/general/staticPage.php?key=noaccess', probe: true },
+  { name: 'attachment404',          area: 'F6', scope: 'project', url: 'lib/attachments/attachmentdownload.php?id=999999', probe: true },
+  { name: 'attachmentdelete',       area: 'F6', scope: 'project', url: 'lib/attachments/attachmentdelete.php?id=0', probe: true },
+  { name: 'attachmentupload',       area: 'F6', scope: 'project', url: 'lib/attachments/attachmentupload.php?id=1&tableName=executions', probe: true },
   // --- Phase 12: simple admin CRUD (create forms and the remaining assign pages) ---
   { name: 'issueTrackerEdit_create', area: 'F2', scope: 'project', url: 'lib/issuetrackers/issueTrackerEdit.php?doAction=create', probe: true },
   { name: 'codeTrackerEdit_create',  area: 'F2', scope: 'project', url: 'lib/codetrackers/codeTrackerEdit.php?doAction=create', probe: true },

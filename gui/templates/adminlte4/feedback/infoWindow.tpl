@@ -8,7 +8,7 @@
 {* Revisions:
 *}
 
-{include file="inc_head.tpl"}
+{include file="inc_head.tpl" uiv2="yes"}
 <body>
 <h1 class="title">{$title|escape|default:"Info"}</h1>
 <div class="groupBtn">

@@ -33,6 +33,13 @@ login template.
   <link rel="stylesheet" href="{$fontawesomeHomeURL}/css/all.min.css">
   {* login page background sizing (see gui/themes/adminlte4/css/testlink.css)*}
   <link rel="stylesheet" href="{$basehref}gui/themes/adminlte4/css/testlink.css?v=1">
+  {* Consistent UI layer (Phase 16): opt in while the global switch is on. The
+     card keeps its own brand layout; this layer only aligns the form controls
+     and buttons with the rest of the admin UI. *}
+  {if $tlUiEnabled|default:false}
+  <link rel="stylesheet" href="{$basehref}gui/themes/adminlte4/css/tl-ui.css?v=28">
+  <script type="text/javascript">document.documentElement.classList.add('tl-ui');</script>
+  {/if}
 </head>
 
 {* login.php() normalizes the background into $gui->loginBgName (a bare file

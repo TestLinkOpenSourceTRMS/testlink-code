@@ -33,9 +33,10 @@ editorType: used to understand if code for tinymce need to be loaded
 	<style media="all" type="text/css">@import "{$custom_css}";</style>
 	{/if}
 
-	{* Consistent UI layer: only for pages that opt in (include ... uiv2="yes") and
-	   only while the global switch $tlCfg->gui->tl_ui_enabled is true. *}
-	{if $tlUiEnabled|default:false && ($uiv2|default:'') == 'yes'}
+	{* Consistent UI layer (Phase 19: the default for every page that includes this head).
+	   The only switch is the global flag $tlCfg->gui->tl_ui_enabled; the uiv2="yes"
+	   attribute that the page templates still pass is ignored (removed in Phase 20). *}
+	{if $tlUiEnabled|default:false}
 	<link rel="stylesheet" href="{$basehref}gui/themes/adminlte4/css/tl-ui.css?v=33">
 	<script type="text/javascript">document.documentElement.classList.add('tl-ui');</script>
 	{/if}

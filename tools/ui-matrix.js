@@ -140,6 +140,8 @@ const PAGES = [
   { name: 'tcCreate_create',      area: 'F8', scope: 'project', url: 'lib/testcases/tcEdit.php?doAction=create&containerID=3', probe: true },
   { name: 'tcCompareVersions_cmp',area: 'F8', scope: 'project', url: 'lib/testcases/tcCompareVersions.php?testcase_id=15', probe: true },
   { name: 'tcPrint_print',        area: 'F8', scope: 'project', url: 'lib/testcases/tcPrint.php?testcase_id=21&tcversion_id=22', probe: true },
+  // --- Phase 19: global switch. pluginView is the one live page that was never opted in (no uiv2), so the switch changes it ---
+  { name: 'pluginView',          area: 'F9', scope: 'project', url: 'lib/plugins/pluginView.php', probe: true },
 ];
 
 const abs = (u) => /^https?:/i.test(u) ? u : BASE + u.replace(/^\/+/, '');

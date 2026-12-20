@@ -37,7 +37,7 @@ login template.
      card keeps its own brand layout; this layer only aligns the form controls
      and buttons with the rest of the admin UI. *}
   {if $tlUiEnabled|default:false}
-  <link rel="stylesheet" href="{$basehref}gui/themes/adminlte4/css/tl-ui.css?v=28">
+  <link rel="stylesheet" href="{$basehref}gui/themes/adminlte4/css/tl-ui.css?v=33">
   <script type="text/javascript">document.documentElement.classList.add('tl-ui');</script>
   {/if}
 </head>

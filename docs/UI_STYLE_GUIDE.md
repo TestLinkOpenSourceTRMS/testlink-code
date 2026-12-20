@@ -100,18 +100,21 @@ Capture it with `node tools/ui-matrix.js --label <phase> --only styleguide`
 Until a phase says otherwise, the page shows the **current** look of each component. Its
 purpose in Phase 2 is the "before" picture; later phases make it converge on this guide.
 
-## 7. How a page opts in (Phase 3)
+## 7. How a page gets the layer (Phase 3 opt-in, default since Phase 19)
 
-1. In the page template, include the head with the extra attribute:
-   `{include file="inc_head.tpl" openHead="yes" uiv2="yes"}`.
-   `inc_head.tpl` then links `css/tl-ui.css?v=N` and adds the class `tl-ui` to `<html>`
-   (before the body is drawn, so there is no flash).
-2. Check the page with `node tools/ui-pilot-probe.js` (pilot pages) or `node tools/ui-matrix.js`,
-   compare with `node tools/ui-compare.js baseline <run>`.
-3. To roll back one page: remove `uiv2="yes"`. To roll back everything: set
-   `$tlCfg->gui->tl_ui_enabled = false;` in `custom_config.inc.php` (default `true` in
-   `config.inc.php`); `tl-ui.css` is then never linked and no page gets the class.
-4. When you change `tl-ui.css`, bump `?v=N` in `inc_head.tpl`.
+1. Every page whose template includes the head
+   (`{include file="inc_head.tpl" openHead="yes"}`) gets the layer: `inc_head.tpl` links
+   `css/tl-ui.css?v=N` and adds the class `tl-ui` to `<html>` (before the body is drawn, so there
+   is no flash). The main shell (`mainPage.tpl`) and the login page do the same on their own.
+   The `uiv2="yes"` attribute that the templates still pass (Phases 3-18) is ignored and goes
+   away in Phase 20; a new page does not need it.
+2. Check the page with `node tools/ui-matrix.js` (add a row for it) and compare with
+   `node tools/ui-compare.js baseline <run>`.
+3. The rollback is global: set `$tlCfg->gui->tl_ui_enabled = false;` in `custom_config.inc.php`
+   (default `true` in `config.inc.php`); `tl-ui.css` is then never linked and no page gets the class.
+   There is no per-page opt-out any more. A document that must keep its own look (the three
+   `*-model-marcobiedermann` login pages) simply does not include `inc_head.tpl`.
+4. When you change `tl-ui.css`, bump `?v=N` in `inc_head.tpl`, `mainPage.tpl` and the login page.
 
 Pilot pages: the Assign Test Case Execution pair (`plan/tc_exec_assignment_flat.tpl` and
 `plan/planTCNavigator.tpl`). The navigator is shared by the other plan features, so their

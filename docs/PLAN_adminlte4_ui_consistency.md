@@ -2,7 +2,7 @@
 
 - Project: `tl20-git` (TestLink 2.0, theme `adminlte4`, templates in `gui/templates/adminlte4`)
 - Date: 2026-12-18
-- Status: **IN PROGRESS.** Phases 0-18 done (through the test-specification rollout); Phases 19-21 (global switch, legacy cleanup, guardrails) remaining.
+- Status: **IN PROGRESS.** Phases 0-19 done (the layer is now the default for every page); Phases 20-21 (legacy cleanup, guardrails) remaining; Phase 19 still owes the manual smoke checklist and the Edge / Firefox pass (see its outcome).
 - Reference ("golden") page: **Assign Test Case Execution** after the fixes of `docs/PLAN_adminlte4_assign_exec_ux.md` (screenshot of 2026-12-18 22:39).
 - Scope: the `adminlte4` theme only. The `dashio` theme and `gui/templates/conf/input_dimensions.conf` (shared with dashio) are **not** changed.
 - Hard rule: **no regressions.** Every phase is small, ships alone, can be switched off, and is verified before the next one starts.
@@ -353,9 +353,18 @@ Opted in: every **live document** of `gui/templates/adminlte4/testcases/` that c
 
 ### Closing phases
 
-#### Phase 19. Global switch  (Risk: H, but all pages already verified)
+#### Phase 19. Global switch  (Risk: H, but all pages already verified) (DONE 2026-12-20 except the manual checks, see outcome below)
 - Make `tl-ui` the default: `inc_head.tpl` and the shells add the class always (the `uiv2` attribute is ignored). Keep the config kill switch for one release.
 - Verify: full matrix, full smoke checklist, all three browsers (Chrome, Edge, Firefox).
+
+##### Phase 19 outcome (2026-12-20)
+
+- What changed: `inc_head.tpl` now links `tl-ui.css` and adds `html.tl-ui` whenever `$tlCfg->gui->tl_ui_enabled` is true; the `($uiv2|default:'') == 'yes'` test is gone, so the `uiv2="yes"` attribute that 150 includes still pass is ignored (it is removed in Phase 20). `mainPage.tpl` and `login-adminlte4.tpl` already did the same on their own (flag only). The comment of the flag in `config.inc.php` and section 7 of `docs/UI_STYLE_GUIDE.md` now describe the default and the global rollback (there is no per-page opt-out any more). Login cache buster `v=28` -> `v=33` (it had been left behind), matching `inc_head.tpl` and `mainPage.tpl`.
+- Which pages the switch actually changes: of the 153 `inc_head` includes of the adminlte4 templates only 3 had no `uiv2` (the root `searchForm.tpl` and `search/searchForm.tpl`, both covered by the Phase 13 notes (they are not live documents of their own), and `plugins/pluginView.tpl`, the plugin list, which was never opted in). `pluginView` is therefore the one live page whose look changes in this phase: the legacy gradient header and black row border become the shared primary table head and light row border, with the shared heading and font (before / after captured: `p19-baseline` / `p19-verify`; one residual: its "Actions" header is left-aligned over a right-aligned "[Install]" link, a small template fix for Phase 20). Not touched, on purpose: `main.tpl`, `workbench.tpl`, `workframe.tpl` (frame containers that load no `tl-ui.css`), `getExecNotes.tpl` (an Ajax fragment), `head.inc.tpl` and `inc_filter_panel_js.tpl` (partials), and the login pages `login-dashio.tpl` and the three `*-model-marcobiedermann.tpl` (their own design systems, no `inc_head`).
+- Matrix: row `pluginView` added (area `F9`, `probe: true`), 132 captures. `p19-verify` vs `p18-verify`: 108 identical, 20 different + 2 non-deterministic, no change in any metric (status, console errors, 404, PHP error, overflow, overlap, legacy-skin and unclassed buttons) on any page. The differing pages are the live-content ones already seen in Phases 13-18 (`usersView`, `usersAssign`, `cfieldsAssign`, `reqOverview`, `metricsDash`, `buildView`, `buildEdit_create`, `reqSpec_feat`, `userInfo`, `resultsGeneral`, `attachmentdelete`, `execNotes_exec`, `eventviewer`); a pixel diff of the ones that differ only in a corner shows 1-24 pixels of 1-unit antialiasing (`cfieldsAssign`, `buildEdit_create`, `buildView`, `usersAssign`, `reqSpec_feat`); `attachmentdelete` and `execNotes_exec` differ in text rendering at one spot with no metric change and were not traced further.
+- Kill switch checked: with `$tlCfg->gui->tl_ui_enabled = false` (run `p19-killswitch`: login, home, `tcViewer_view`, `pluginView`) no frame of any page carries the `tl-ui` class and `tl-ui.css` is not linked; the flag was restored to `true` afterwards. Caveat carried from the rollout phases: with the switch off a page looks like the legacy skin only where its template was not changed; the inline styles that Phases 11-18 replaced by `tl-*` classes are gone, so those pages lose that styling while the switch is off. The switch is a "get me out of trouble" option, not a way to run the old look.
+- NOT done in this phase (the plan's Phase 19 verification asks for them; they need a person or other browsers): the full `docs/adminlte4-smoke-checklist.md` pass by hand, and the Chrome / Edge / Firefox comparison. Everything above was captured with one Chromium through Playwright. Until those two are done, treat Phase 19 as verified for layout and metrics, not for behaviour.
+- Cache buster: `tl-ui.css?v=33` everywhere (`inc_head.tpl`, `mainPage.tpl`, `login-adminlte4.tpl`); `tl-ui.css` itself is unchanged in this phase.
 
 #### Phase 20. Legacy cleanup  (Risk: M)
 - Remove from `testlink.css` the Dashio-derived rules that the layer replaced (lines 32-1229 are the candidates), one section per commit, each with a full matrix run. Remove `Trebuchet MS`, the `navbar.gif` skin, ExtJS look rules that no longer apply. Remove the per-page scoped classes (`.tl-assign-exec` and so on) and the `uiv2` attribute.

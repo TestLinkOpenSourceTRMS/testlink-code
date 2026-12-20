@@ -21,7 +21,7 @@ Purpose: smarty template - show Test Results and Metrics
          info_report_milestones_prio, info_report_milestones_no_prio, info_res_by_kw,send_test_report,
          info_gen_test_rep,title_res_by_kw_on_plat,title_res_by_prio_on_plat,test_suite,title_res_by_tl_testsuite_on_plat,title_res_by_prio,title_res_by_tl_testsuite,title_res_build,title_res_by_build_on_plat,export_as_spreadsheet'}
 
-{include file="inc_head.tpl"}
+{include file="inc_head.tpl" uiv2="yes"}
 
 {if $gui->showPlatforms}
   {$platforms = $gui->platformSet}
@@ -29,10 +29,10 @@ Purpose: smarty template - show Test Results and Metrics
   {$platforms = $gui->fakePlatform}    
 {/if}
 
-<body>
+<body class="results-page">
 <h1 class="{#TITLE_CLASS#}">{$gui->title}</h1>
 
-<div style="display: flex;">
+<div class="results-actions">
 <form name="send_by_email_to_me" 
       id="send_by_email_to_me"
       action="{$gui->actionSendMail}" method="POST">
@@ -252,7 +252,7 @@ Purpose: smarty template - show Test Results and Metrics
 
 			<h2>{$labels.title_report_milestones}</h2>
 
-			<table class="simple_tableruler sortable" style="text-align: center; margin-left: 0px;">
+			<table class="tl-milestones">
 			<tr>
 				<th>{$labels.th_milestone}</th>
 				<th>{$labels.th_tc_priority_high}</th>
@@ -294,7 +294,7 @@ Purpose: smarty template - show Test Results and Metrics
 	{elseif $gui->statistics->milestones != ""}
 		<h2>{$labels.title_report_milestones}</h2>
 
-		<table class="simple_tableruler sortable" style="text-align: center; margin-left: 0px;">
+		<table class="tl-milestones">
 		<tr>
 			<th>{$labels.th_milestone}</th>
 			<th>{$labels.th_tc_total}</th>

@@ -3,7 +3,7 @@
 {* Purpose: smarty template - show Test Results of one build 
 //@TODO: schlundus, this file doesn't seems to be in use 
 *}
-{include file="inc_head.tpl"}
+{include file="inc_head.tpl" uiv2="yes"}
 <body>
 
 <h1 class="title">{$tpName|escape} {lang_get s='title_met_of_build'} {$buildName|escape}</h1>

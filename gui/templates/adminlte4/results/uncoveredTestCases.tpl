@@ -10,7 +10,7 @@ rev: 20081109 - franciscom - BUGID 512
 {lang_get var="labels" 
           s='no_uncovered_testcases,testproject_has_no_reqspec,
              testproject_has_no_requirements,generated_by_TestLink_on'}
-{include file="inc_head.tpl" openHead="yes"}
+{include file="inc_head.tpl" uiv2="yes" openHead="yes"}
 </head>
 <body>
 <h1 class="title">{$gui->pageTitle|escape}</h1>

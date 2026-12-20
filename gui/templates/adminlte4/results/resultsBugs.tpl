@@ -8,7 +8,7 @@ Purpose: smarty template - show Test Results and Metrics
              title_test_case_bugs, info_bugs_per_tc_report,
              generated_by_TestLink_on,bugs_resolved,bugs_total,tcs_with_bugs'}
 
-{include file="inc_head.tpl"}
+{include file="inc_head.tpl" uiv2="yes"}
 {foreach from=$gui->tableSet key=idx item=matrix name="initializer"}
   {$tableID="$matrix->tableID"}
   {if $smarty.foreach.initializer.first}
@@ -43,7 +43,7 @@ Purpose: smarty template - show Test Results and Metrics
 {/if}
 
 {if $gui->warning_msg == ''}
-  <table class="simple" style="text-align: center; margin-left: 0px;">
+  <table class="bug-summary">
     <tr>
       <th>{$labels.bugs_open}</th>
       <th>{$labels.bugs_resolved}</th>

@@ -40,7 +40,7 @@ Layout:
 
   {* Consistent UI layer (Phase 13): same kill switch as inc_head.tpl. *}
   {if $tlUiEnabled|default:false}
-  <link rel="stylesheet" href="{$basehref}gui/themes/adminlte4/css/tl-ui.css?v=26">
+  <link rel="stylesheet" href="{$basehref}gui/themes/adminlte4/css/tl-ui.css?v=28">
   {/if}
 </head>
 <body class="mainframe-body" style="margin:0;overflow:hidden;background:#f4f6f9;">

@@ -24,7 +24,7 @@ Purpose: smarty template - show Test Results and Metrics
          metrics_by_l1l2_testsuite,firstExec,latestExec,
          section_link_report_by_tsuite_on_plat,l1l2'}
 
-{include file="inc_head.tpl"}
+{include file="inc_head.tpl" uiv2="yes"}
 
 {if $gui->showPlatforms}
   {$platforms = $gui->platformSet}

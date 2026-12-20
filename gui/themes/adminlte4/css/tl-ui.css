@@ -1227,9 +1227,9 @@ html.tl-ui #testproject_management_list .dataTables_wrapper {
      glance.
    - .bug-summary (resultsBugs header counters): a 4-cell KPI row.
    The bug table itself is rendered by tlHTMLTable::renderBodySection()
-   (lib/functions/tlHTMLTable.class.php) with class "simple" + inline style;
-   the same .results-table rules apply there because that method is patched
-   to emit .results-table instead of .simple.
+   (lib/functions/tlHTMLTable.class.php) with class "simple"; PHP is out of scope
+   for this plan, so it gets the look from the Phase 8 table.simple rules. The
+   .bug-summary class styles only the 4-counter header table of resultsBugs.
    Inline styles the templates used to carry (text-align on every cell,
    margin-left on the tables, the color/black spans of the tpt header) are
    removed from the .tpl files of this phase, so these rules need no

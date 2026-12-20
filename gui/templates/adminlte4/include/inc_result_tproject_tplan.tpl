@@ -1,20 +1,20 @@
-{* 
+{*
 TestLink Open Source Project - http://testlink.sourceforge.net/
 @filesource inc_result_tproject_tplan.tpl
 
 *}
-<table>
+<table class="tpt-header">
 	<tr>
 		<td>{lang_get s="testproject"}</td><td>{$smarty.const.TITLE_SEP}</td>
 		<td>
-			<span style="color:black; font-weight:bold; text-decoration: underline;">{$arg_tproject_name|escape}</span>
+			<span class="tpt-name">{$arg_tproject_name|escape}</span>
 		</td>
 	</tr>
   {if $arg_tplan_name != ''}
 	<tr>
 		<td>{lang_get s="testplan"}</td><td>{$smarty.const.TITLE_SEP}</td>
-		<td> 
-			<span style="color:black; font-weight:bold; text-decoration:underline;">{$arg_tplan_name|escape}</span>
+		<td>
+			<span class="tpt-name">{$arg_tplan_name|escape}</span>
 		</td>
 	</tr>
   {/if}
@@ -27,8 +27,8 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
 		{else}
 		<td>&nbsp;</td><td>&nbsp;</td>
 		{/if}
-		<td> 
-			<span style="color:black; font-weight:bold; text-decoration:underline;">{$name|escape}</span>
+		<td>
+			<span class="tpt-name">{$name|escape}</span>
 		</td>
 	</tr>
 	{/foreach}

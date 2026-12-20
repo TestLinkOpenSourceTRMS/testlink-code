@@ -13,7 +13,7 @@ Purpose: smarty template - Report of Test Cases created per tester
 {lang_get var='labels'  s='th_user,th_start_time,th_end_time,date,hour,submit_query,show_calender'}
 
 
-{include file="inc_head.tpl" openHead='yes'}
+{include file="inc_head.tpl" uiv2="yes" openHead='yes'}
 {include file="inc_ext_js.tpl" bResetEXTCss=1}
                           
                           

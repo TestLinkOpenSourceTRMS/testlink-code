@@ -13,7 +13,7 @@ Author : Martin Havlat
              generated_by_TestLink_on, info_resultsReqs, platform, status, btn_apply,build,
              info_resultsReqsProgress, title_resultsReqsProgress, title_resultsReqs'}
 
-{include file="inc_head.tpl" openHead="yes"}
+{include file="inc_head.tpl" uiv2="yes" openHead="yes"}
 {include file="inc_ext_js.tpl" bResetEXTCss=1}
 
 {foreach from=$gui->tableSet key=idx item=matrix name="initializer"}

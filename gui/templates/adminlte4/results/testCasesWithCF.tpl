@@ -9,7 +9,7 @@ Purpose: For a test plan, list test cases with Custom Fields at Execution
           s='no_uncovered_testcases,testproject_has_no_reqspec,
              testproject_has_no_requirements,no_linked_tc_cf,generated_by_TestLink_on,
              test_case,build,th_owner,date,status,info_testCasesWithCF'}
-{include file="inc_head.tpl" openHead="yes"}
+{include file="inc_head.tpl" uiv2="yes" openHead="yes"}
 {foreach from=$gui->tableSet key=idx item=matrix name="initializer"}
   {if $smarty.foreach.initializer.first}
     {$matrix->renderCommonGlobals()}

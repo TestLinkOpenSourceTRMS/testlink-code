@@ -18,7 +18,7 @@ rev :
              th_test_case,th_platform,
              th_search_notes_string,any,caption_user_selected_query_parameters"}
 
-{include file="inc_head.tpl" openHead='yes' enableTableSorting="yes"}
+{include file="inc_head.tpl" uiv2="yes" openHead='yes' enableTableSorting="yes"}
 <script language="JavaScript" src="gui/javascript/expandAndCollapseFunctions.js" type="text/javascript"></script>
 <script language="JavaScript" type="text/javascript">
 var bAllShown = false;

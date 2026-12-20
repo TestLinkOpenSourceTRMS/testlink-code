@@ -11,7 +11,7 @@ $Id: inc_results_show_table.tpl
 {if $args_column_definition != ""}
 
 <h2>{$args_title|escape}</h2>
-<table class="simple_tableruler sortable" style="text-align: center; margin-left: 0px;">
+<table class="results-table">
 	<tr>
     {foreach item=the_column from=$args_column_definition}
       <th>{$the_column}</th>

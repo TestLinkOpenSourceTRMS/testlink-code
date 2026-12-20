@@ -17,7 +17,7 @@ show_table_with_exec_span.inc.tpl
   {$labels.latestExec}{$gui->spanByPlatform[$platId]['end']|date_format:$gsmarty_timestamp_format}<br>
   <p>
 {/if}
-<table class="simple_tableruler sortable" style="text-align: center; margin-left: 0px;">
+<table class="results-table">
 	<tr>
 		<th>{$args_first_column_header|escape}</th>
 		<th>{lang_get s='trep_total'}</th>
@@ -34,12 +34,12 @@ show_table_with_exec_span.inc.tpl
 
  {foreach item=res from=$args_column_data}
   	<tr>
-  	<td style="text-align: left;">{$res.$args_first_column_key|escape}</td>
-  	<td style="text-align: right;padding-right: 10px;">{$res.$colForTotal}</td>
+  	<td>{$res.$args_first_column_key|escape}</td>
+  	<td>{$res.$colForTotal}</td>
       {foreach item=the_column from=$res.details}
-          <td style="text-align: right;padding-right: 10px;">{$the_column.qty}</td>
+          <td>{$the_column.qty}</td>
         {if $args_show_percentage}
-          <td style="text-align: right;padding-right: 10px;">{$the_column.percentage}</td>
+          <td>{$the_column.percentage}</td>
         {/if}
       {/foreach}
   	<td>{$res.percentage_completed}</td>

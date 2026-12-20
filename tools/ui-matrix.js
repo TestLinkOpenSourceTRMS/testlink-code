@@ -96,7 +96,9 @@ const PAGES = [
   { name: 'userInfo',         area: 'F2', scope: 'project', url: 'lib/usermanagement/userInfo.php', probe: true },
   { name: 'issueTrackerView', area: 'F2', scope: 'project', url: 'lib/issuetrackers/issueTrackerView.php', probe: true },
   { name: 'codeTrackerView',  area: 'F2', scope: 'project', url: 'lib/codetrackers/codeTrackerView.php', probe: true },
-  { name: 'resultsGeneral',   area: 'F5', scope: 'plan', url: 'lib/results/resultsGeneral.php', probe: true },
+  { name: 'resultsGeneral',   area: 'F5', scope: 'plan', url: 'lib/results/resultsGeneral.php?tproject_id=1&tplan_id=2&format=0', probe: true },
+  // --- Phase 15: results reports (table-dense pages) ---
+  { name: 'resultsBugs',            area: 'F5', scope: 'plan', url: 'lib/results/resultsBugs.php', probe: true },
   // --- Phase 12: simple admin CRUD (create forms and the remaining assign pages) ---
   { name: 'issueTrackerEdit_create', area: 'F2', scope: 'project', url: 'lib/issuetrackers/issueTrackerEdit.php?doAction=create', probe: true },
   { name: 'codeTrackerEdit_create',  area: 'F2', scope: 'project', url: 'lib/codetrackers/codeTrackerEdit.php?doAction=create', probe: true },

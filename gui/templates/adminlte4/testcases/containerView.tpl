@@ -64,7 +64,7 @@ View test specification containers
 {$createTCFromIssueMantisXMLAction="$basehref$tcMantisXMLAction&tproject_id=$tproject_id&tplan_id=$tplan_id"}
 
 
-{include file="inc_head.tpl" openHead="yes"}
+{include file="inc_head.tpl" uiv2="yes" openHead="yes"}
 {$ext_location=$smarty.const.TL_EXTJS_RELATIVE_PATH}
 <link rel="stylesheet" type="text/css" href="{$basehref}{$ext_location}/css/ext-all.css" />
 

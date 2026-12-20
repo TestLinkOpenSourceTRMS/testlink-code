@@ -10,7 +10,7 @@ Purpose: smarty template - create new testcase
 {lang_get var='labels' s='btn_create,cancel,warning,title_new_tc,
                           warning_empty_tc_title,warning_unsaved,stay_here_tc,warning_estimated_execution_duration_format'}
 
-{include file="inc_head.tpl" openHead='yes' jsValidate="yes"}
+{include file="inc_head.tpl" uiv2="yes" openHead='yes' jsValidate="yes"}
 {include file="inc_del_onclick.tpl"}
 <script language="JavaScript" src="gui/javascript/OptionTransfer.js" type="text/javascript"></script>
 <script language="JavaScript" src="gui/javascript/expandAndCollapseFunctions.js" type="text/javascript"></script>
@@ -119,7 +119,7 @@ action="{$basehref}lib/testcases/tcEdit.php?containerID={$gui->containerID}"
   
    	{foreach from=$gui->steps item=step_info}
   	<tr>
-  		<td style="text-align:righ;">{$step_info.step_number}</td>
+  		<td>{$step_info.step_number}</td>
   		<td >{$step_info.actions}</td>
   		<td >{$step_info.expected_results}</td>
   		<td>{$gui->execution_types[$step_info.execution_type]}</td>

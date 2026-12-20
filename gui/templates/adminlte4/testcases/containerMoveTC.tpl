@@ -18,7 +18,7 @@ Purpose:
 
 {lang_get s='select_at_least_one_testcase' var="check_msg"}
 
-{include file="inc_head.tpl" openHead="yes"}
+{include file="inc_head.tpl" uiv2="yes" openHead="yes"}
 {include file="inc_jsCheckboxes.tpl"}
 {include file="inc_del_onclick.tpl"}
 
@@ -130,7 +130,7 @@ function check_action_precondition(container_id,action,msg) {
                          title="{$labels.design}" />
                     {$gui->tcprefix|escape}{$tcinfo.tcexternalid|escape}{$gsmarty_gui->title_separator_1}{$tcinfo.tcname|escape}
                 </td>
-                <td style="width:60%;">
+                <td class="tl-col-60">
                   {$tcinfo.summary}
                 </td>
                 <td>{$gui->domainTCStatus[$tcinfo.status]}</td>
@@ -155,7 +155,7 @@ function check_action_precondition(container_id,action,msg) {
       </span>
 
       {if $gui->tprojOpt->testPriorityEnabled}
-        <span class="labelHolder" style="margin-left:20px;">{$labels.importance}</span>
+        <span class="labelHolder tl-label-holder">{$labels.importance}</span>
         <span>
         <select name="importance" onchange="content_modified = true">
           {html_options options=$gui->domainTCImportance}
@@ -163,7 +163,7 @@ function check_action_precondition(container_id,action,msg) {
         </span>
       {/if}
 
-      <span class="labelHolder" style="margin-left:20px;">{$labels.execution_type}</span>
+      <span class="labelHolder tl-label-holder">{$labels.execution_type}</span>
       <span>
         <select name="execution_type" onchange="content_modified = true">
           {html_options options=$gui->domainTCExecType}

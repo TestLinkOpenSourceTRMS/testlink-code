@@ -14,7 +14,7 @@ Viewer for massive delete of test cases inside a test suite
 
 {lang_get s='select_at_least_one_testcase' var="check_msg"}
 
-{include file="inc_head.tpl" openHead="yes"}
+{include file="inc_head.tpl" uiv2="yes" openHead="yes"}
 {include file="inc_jsCheckboxes.tpl"}
 {include file="inc_del_onclick.tpl"}
 
@@ -113,12 +113,12 @@ function check_action_precondition(container_id,action,msg)
 	                  			{foreach from=$on_tplan_status key=tplan_id item=status_on_platform}
 	                  				{foreach from=$status_on_platform key=platform_id item=status}
 	                  			    <tr>
-	                  				    <td style="width:4%;text-align:right;">{$status.version}</td>
+	                  				    <td class="tl-col-4 tl-cell-right">{$status.version}</td>
 	                  				    <td align="left">{$status.tplan_name|escape}</td>
 	                  			      {if $gui->display_platform[$rowid]}
 	                  			        <td align="left">{$status.platform_name|escape}</td>
 	                  			      {/if}
-	                  				    <td style="width:4%;text-align:center;">{if $status.executed != ""}<img src="{$smarty.const.TL_THEME_IMG_DIR}/apply_f2_16.png" />{/if}</td>
+	                  				    <td class="tl-col-4 tl-cell-center">{if $status.executed != ""}<img src="{$smarty.const.TL_THEME_IMG_DIR}/apply_f2_16.png" />{/if}</td>
 	                  				  </tr>
 	                  			  {/foreach}
 	                  			{/foreach}

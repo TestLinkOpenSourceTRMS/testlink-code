@@ -17,7 +17,7 @@ Purpose: smarty template - create containers
           s="warning_empty_testsuite_name,title_create,tc_keywords,
              warning,btn_create_testsuite,btn_save,cancel,warning_unsaved"}
 
-{include file="inc_head.tpl" openHead='yes' jsValidate="yes"}
+{include file="inc_head.tpl" uiv2="yes" openHead='yes' jsValidate="yes"}
 {include file="inc_del_onclick.tpl"}
 {include file="{$inc}/$myJS"}
 

@@ -9,7 +9,7 @@ viewer for test case in test specification
 
 {* will be useful in future to semplify changes *}
 {$tableColspan=$gui->tableColspan} 
-{$addInfoDivStyle='style="padding: 5px 3px 4px 10px;"'}
+{$addInfoDivStyle='class="tl-info-pad"'}
 
 
 {$module='lib/testcases/'}
@@ -143,7 +143,7 @@ viewer for test case in test specification
     {if $allOpOnTCV}
       <fieldset class="groupBtn">
     	  <b>{$tcView_viewer_labels.testcase_operations}</b>
-        <form style="display: inline;" id="topControls" name="topControls"
+        <form class="tl-form-inline" id="topControls" name="topControls"
           method="post" action="{$basehref}lib/testcases/tcEdit.php">
       		<input type="hidden" name="testcase_id"
                  value="{$args_testcase.testcase_id}" />
@@ -184,7 +184,7 @@ viewer for test case in test specification
       
       	{* bulk action *}
       	{if $edit_enabled && $args_bulk_action=="yes"}
-      	  <form style="display: inline;" id="tcbulkact" name="tcbulkact" 
+      	  <form class="tl-form-inline" id="tcbulkact" name="tcbulkact" 
       			method="post" action="{$bulkOpAction}" >
       		<input type="hidden" name="tcase_id" id="tcase_id" value="{$args_testcase.testcase_id}" />
       		<input class="{#BUTTON_CLASS#}" type="submit" name="bulk_op" value="{$tcView_viewer_labels.btn_bulk}" />
@@ -194,7 +194,7 @@ viewer for test case in test specification
       	{* compare versions *}
       	<span>
       	  {if $args_testcase.version > 1}
-        		<form style="display: inline;" id="version_compare" 
+        		<form class="tl-form-inline" id="version_compare" 
                   name="version_compare" method="post" 
                   action="{$basehref}lib/testcases/tcCompareVersions.php">
         		  <input type="hidden" name="testcase_id" value="{$args_testcase.testcase_id}" />
@@ -216,7 +216,7 @@ viewer for test case in test specification
     {* START TCV SECTION *}
     <fieldset class="groupBtn">
     	<b>{$tcView_viewer_labels.testcase_version_operations}</b>
-      <form style="display: inline;" id="versionControls" 
+      <form class="tl-form-inline" id="versionControls" 
         name="versionControls" method="post" 
         action="{$basehref}lib/testcases/tcEdit.php">
       	<input type="hidden" name="testcase_id" 
@@ -293,7 +293,7 @@ viewer for test case in test specification
         {* add TC version to testplan *}
         {if $args_can_do->add2tplan == "yes" && $args_has_testplans}
         	<span>
-        	  <form style="display: inline;" id="addToTestPlans" name="addToTestPlans" method="post" action="">
+        	  <form class="tl-form-inline" id="addToTestPlans" name="addToTestPlans" method="post" action="">
         		<input type="hidden" name="testcase_id" id="versionControls_testcase_id" value="{$args_testcase.testcase_id}" />
         		<input type="hidden" name="tcversion_id" value="{$args_testcase.id}" />
         		<input class="{#BUTTON_CLASS#}" type="button" id="addTc2Tplan_{$args_testcase.id}"  name="addTc2Tplan_{$args_testcase.id}" 
@@ -303,7 +303,7 @@ viewer for test case in test specification
         {/if}
         {* Export TC version *}
       	<span>
-      	  <form style="display: inline;" id="tcexport" name="tcexport" method="post" action="{$exportTestCaseAction}" >
+      	  <form class="tl-form-inline" id="tcexport" name="tcexport" method="post" action="{$exportTestCaseAction}" >
       		<input type="hidden" name="testcase_id" value="{$args_testcase.testcase_id}" />
       		<input type="hidden" name="tcversion_id" value="{$args_testcase.id}" />
       		<input class="{#BUTTON_CLASS#}" type="submit" name="export_tc" value="{$tcView_viewer_labels.btn_export}" />
@@ -318,7 +318,7 @@ viewer for test case in test specification
 {* Print TC version *}
 <fieldset class="groupBtn">
 <span>
-  <form style="display: inline;" id="tcprint" 
+  <form class="tl-form-inline" id="tcprint" 
         name="tcprint" method="post" action="" >
     <input class="{#BUTTON_CLASS#}" type="button"
            name="tcPrinterFriendly" id="tcPrinterFriendly"
@@ -333,7 +333,7 @@ viewer for test case in test specification
     && 'editOnExec' == $gui->show_mode 
     && 'yes' == $args_can_do->updTplanTCV } 
   <span>
-    <form style="display: inline;" 
+    <form class="tl-form-inline" 
           id="updTPlan" name="updTPlan" 
           method="post"
           action="{$basehref}lib/testcases/tcEdit.php">
@@ -523,9 +523,9 @@ viewer for test case in test specification
        {$reqLinkingEnabled = 0}
   {/if}
   <div {$addInfoDivStyle}>
-    <table cellpadding="0" cellspacing="0" style="font-size:100%;">
+    <table cellpadding="0" cellspacing="0" class="tl-tbl-base">
       <tr>
-        <td colspan="{$tableColspan}" style="vertical-align:text-top;"><span><a title="{$tcView_viewer_labels.requirement_spec}" href="{$hrefReqSpecMgmt}"
+        <td colspan="{$tableColspan}" class="tl-cell-top"><span><a title="{$tcView_viewer_labels.requirement_spec}" href="{$hrefReqSpecMgmt}"
                target="mainframe" class="bold">{$tcView_viewer_labels.Requirements}</a>
 
               {if $reqLinkingEnabled && $args_testcase.isTheLatest == 1}
@@ -560,20 +560,20 @@ viewer for test case in test specification
 {if $gui->codeTrackerEnabled}
   <br>
   <div {$addInfoDivStyle}>
-    <table cellpadding="0" cellspacing="0" style="font-size:100%;">
+    <table cellpadding="0" cellspacing="0" class="tl-tbl-base">
       <tr>
-        <td colspan="{$tableColspan}" style="vertical-align:text-top;">
+        <td colspan="{$tableColspan}" class="tl-cell-top">
           <span><a title="{$tcView_viewer_labels.code_mgmt}" href="{$gui->cts->cfg->uriview}"
                target="_blank" class="bold">{$tcView_viewer_labels.code_mgmt}</a><b>: &nbsp;</b>
             <a href="javascript:open_script_add_window({$gui->tproject_id},null,{$tcversion_id},'link')">
-            <img src="{$tlImages.new_f2_16}" title="{$tcView_viewer_labels.code_link_tl_to_cts}" style="border:none" /></a>
+            <img src="{$tlImages.new_f2_16}" title="{$tcView_viewer_labels.code_link_tl_to_cts}" /></a>
               &nbsp;
           </span>
         </td>
       </tr>
       {* TestScript Links (if any) *}
       {if isset($gui->scripts[$tcversion_id]) && !is_null($gui->scripts[$tcversion_id])}
-        <tr style="background-color: #d0d0d0">
+        <tr class="tl-row-mute">
           {include file="{$tplConfig.inc_show_scripts_table}"
            scripts_map=$gui->scripts[$tcversion_id]
            can_delete=true

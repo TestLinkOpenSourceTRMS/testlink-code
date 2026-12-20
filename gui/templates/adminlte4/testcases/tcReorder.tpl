@@ -6,7 +6,7 @@ Revisions:
 	20080722 - havlatm - layout update
 	20051015 - fm - BUGID 181 - data -> categoryID
 *}
-{include file="inc_head.tpl"}
+{include file="inc_head.tpl" uiv2="yes"}
 
 <body>
 <h1 class="title">{lang_get s='title_change_tc_order'}</h1>
@@ -21,11 +21,11 @@ Revisions:
 			<input id="submit" type="submit" name="updateTCorder" value="Update" />
 		</div>	
 	
-		<table class="common" style="width: 70%">
+		<table class="common tl-tbl-70">
 			<tr>
-				<th style="width: 10%;">{lang_get s='th_id'}</th>
+				<th class="tl-col-10">{lang_get s='th_id'}</th>
 				<th>{lang_get s='th_test_case'}</th>
-				<th style="width: 15%;">{lang_get s='th_order'}</th>
+				<th class="tl-col-15">{lang_get s='th_order'}</th>
 			</tr>
 	
 			{section name=number loop=$arrTC}

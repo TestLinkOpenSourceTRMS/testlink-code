@@ -15,7 +15,7 @@ Purpose: show form for search through test cases in test specification
              custom_field_value,btn_find,requirement_document_id,show_calender,clear_date'}
 
 
-{include file="inc_head.tpl" openHead="yes" jsValidate="yes"}
+{include file="inc_head.tpl" uiv2="yes" openHead="yes" jsValidate="yes"}
 {include file="inc_ext_js.tpl" bResetEXTCss=1}
 </head>
 <body>
@@ -89,7 +89,7 @@ Purpose: show form for search through test cases in test specification
              onclick="showCal('creation_date_from-cal','creation_date_from','{$gsmarty_datepicker_format}');" >
         <img title="{$labels.clear_date}" src="{$smarty.const.TL_THEME_IMG_DIR}/trash.png"
                onclick="javascript:var x = document.getElementById('creation_date_from'); x.value = '';" >
-        <div id="creation_date_from-cal" style="position:absolute;width:240px;left:300px;z-index:1;"></div>
+        <div id="creation_date_from-cal" class="tl-search-drop"></div>
       </td>
     </tr>
     <tr>
@@ -103,7 +103,7 @@ Purpose: show form for search through test cases in test specification
              onclick="showCal('creation_date_to-cal','creation_date_to','{$gsmarty_datepicker_format}');" >
         <img title="{$labels.clear_date}" src="{$smarty.const.TL_THEME_IMG_DIR}/trash.png"
                onclick="javascript:var x = document.getElementById('creation_date_to'); x.value = '';" >
-        <div id="creation_date_to-cal" style="position:absolute;width:240px;left:300px;z-index:1;"></div>
+        <div id="creation_date_to-cal" class="tl-search-drop"></div>
       </td>
     </tr>   
     <tr>
@@ -116,7 +116,7 @@ Purpose: show form for search through test cases in test specification
              onclick="showCal('modification_date_from-cal','modification_date_from','{$gsmarty_datepicker_format}');" >
         <img title="{$labels.clear_date}" src="{$smarty.const.TL_THEME_IMG_DIR}/trash.png"
              onclick="javascript:var x = document.getElementById('modification_date_from'); x.value = '';" >
-        <div id="modification_date_from-cal" style="position:absolute;width:240px;left:300px;z-index:1;"></div>
+        <div id="modification_date_from-cal" class="tl-search-drop"></div>
       </td>
     </tr>
     <tr>
@@ -129,7 +129,7 @@ Purpose: show form for search through test cases in test specification
              onclick="showCal('modification_date_to-cal','modification_date_to','{$gsmarty_datepicker_format}');" >
         <img title="{$labels.clear_date}" src="{$smarty.const.TL_THEME_IMG_DIR}/trash.png"
              onclick="javascript:var x = document.getElementById('modification_date_to'); x.value = '';" >
-        <div id="modification_date_to-cal" style="position:absolute;width:240px;left:300px;z-index:1;"></div>
+        <div id="modification_date_to-cal" class="tl-search-drop"></div>
       </td>
     </tr>
     
@@ -200,7 +200,7 @@ Purpose: show form for search through test cases in test specification
     {/if}    
   </table>
   
-  <p style="padding-left: 20px;">
+  <p class="tl-ind-20">
     <input type="submit" name="doSearch" value="{$labels.btn_find}" />
   </p>
 </form>

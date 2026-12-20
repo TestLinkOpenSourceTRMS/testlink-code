@@ -11,7 +11,7 @@ Purpose: manage assignment of A test case version to N test plans
              cancel,warning,version,btn_add,testplan_usage,no_test_plans,design,
              execution_history'}
 
-{include file="inc_head.tpl" openHead="yes"}
+{include file="inc_head.tpl" uiv2="yes" openHead="yes"}
 {include file="inc_jsCheckboxes.tpl"}
 {include file="inc_del_onclick.tpl"}
 
@@ -66,7 +66,7 @@ function check_action_precondition(container_id,action)
                                  name="add2tplanid[{$link2tplan.id}][{$platform_id}]"
           {if !$link2tplan.draw_checkbox} checked='checked' disabled='disabled' {/if} > 
       </td>
-      <td style="width:10%;text-align:center;">{$link2tplan.version}</td>
+      <td class="tl-col-10 tl-cell-center">{$link2tplan.version}</td>
       <td>{$link2tplan.name|escape}</td>
       <td>{$link2tplan.platform|escape}</td>
       </tr>

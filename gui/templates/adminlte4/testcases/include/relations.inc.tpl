@@ -112,7 +112,7 @@ var pF_delete_relation = delete_relation;
                      size="{#TC_EXTERNAL_ID_SIZE#}" maxlength="{#TC_EXTERNAL_ID_MAXLEN#}" 
                      onclick="javascript:this.value=''" required />
               
-              <input type="submit" name="relation_submit_btn" value="{$rel_labels.btn_add}" />          
+              <input class="{#BUTTON_CLASS#}" type="submit" name="relation_submit_btn" value="{$rel_labels.btn_add}" />          
               </td>
             </tr>
   		  {/if}
@@ -178,11 +178,11 @@ var pF_delete_relation = delete_relation;
             <a href="javascript:relation_delete_confirmation({$args_relations.item.testcase_id}, {$rx.id},{$gui->tproject_id}, 
                                                               delete_rel_msgbox_title, delete_rel_msgbox_msg, 
                                                               pF_delete_relation);">
-           <img src="{$tlImages.delete}" title="{$rel_labels.img_title_delete_relation}"  style="border:none" /></a>
+           <img src="{$tlImages.delete}" title="{$rel_labels.img_title_delete_relation}"  /></a>
           </td>
 		  {else}
   		  <td align="center">
-  			<img style="border:none;" 	alt="{$cannotDelMsg}"
+  			<img 	alt="{$cannotDelMsg}"
   			   title="{$cannotDelMsg}"	src="{$tlImages.vorsicht}" />
   		  </td>
 		  {/if}

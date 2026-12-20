@@ -1554,3 +1554,148 @@ html.tl-ui table.bordered {
   border: 1px solid var(--tl-border);
   border-radius: var(--tl-radius);
 }
+
+/* ==========================================================================
+   TEST SPECIFICATION (F8: testcases/*)
+   The test-specification area: the navigator (tcTree, already in .tl-nav-wrap),
+   the test case viewer, the editor, the suite / TC control panels, the steps
+   and the compare-versions + search documents. Same discipline as the other
+   feature sections: the inline styles of the templates become these classes
+   (added on the template tags of this phase), and the functional toggle state
+   stays in the templates - the two op_area_display panels, the hidden submit
+   button, the show-hide spans and rows of tcbody / tcStepEdit / steps and the
+   search filter boxes (their JS sets the style attribute directly).
+   - .tl-icon-btn on the suite / TC control <button> (the legacy border:0
+     icon-only button; the Phase 5 reset skips .tl-icon-btn, so the icon tile
+     look of Phase 8 applies).
+   - .tl-icon-link on the clickable <i> / <img> action links (border:0 +
+     padding:1px 6px inlines): the same hover tile as img.clickable.
+   - .tl-tree-toggle on the ExtJS-tree expand / collapse buttons of scriptAdd
+     (padding:0px 0px;border:none): an icon button with no tile chrome.
+   - .tl-cell-center / .tl-cell-right / .tl-cell-left: the alignment variants
+     the compare-versions tables and the version / radio columns used to hard
+     code per tag (the Phase 8 rule forces left; the duration / status look is
+     right-aligned with tabular numerals, as in the execution section).
+   - .tl-row-mute: the muted fill the compare-versions table used to paint on
+     the scripts row (the #d0d0d0 legacy tint, one calmer token).
+   ========================================================================== */
+
+/* icon-only action links (the fa icons of the control panels and the small
+   link icons of the viewer): pointer + the shared hover tile */
+html.tl-ui .tl-icon-link {
+  cursor: pointer;
+  border-radius: var(--tl-radius);
+}
+html.tl-ui .tl-icon-link:hover {
+  background: var(--tl-panel-head);
+  box-shadow: 0 0 0 2px var(--tl-panel-head);
+}
+/* the suite / TC control panels: the icon links keep the legacy 1px/6px tile */
+html.tl-ui fieldset.groupBtn .tl-icon-link {
+  padding: 1px 6px;
+}
+/* the expand / collapse buttons of the scriptAdd file tree (legacy
+   padding:0px 0px;border:none on an <input type=submit> with an <img>) */
+html.tl-ui .tl-tree-toggle {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+/* table geometry the templates used to hard-code per table / column */
+html.tl-ui .workBack.tl-compare-wrap {
+  overflow: auto;
+}
+html.tl-ui .workBack.tl-w99 {
+  width: 99%;
+}
+html.tl-ui .workBack.tl-w97 {
+  width: 97%;
+}
+html.tl-ui .workBack.tl-w986 {
+  width: 98.6%;
+}
+html.tl-ui table.tl-tbl-70 { width: 70%; }
+html.tl-ui table.tl-tbl-97 { width: 97%; }
+html.tl-ui table.tl-tbl-small { font-size: var(--tl-fs-sm); }
+/* a table that must not inherit the 13px data-table size (the viewer / keywords /
+   platforms / code-tracker key-value tables: the legacy font-size:100% inline) */
+html.tl-ui table.tl-tbl-base { font-size: var(--tl-fs-base); }
+/* column widths */
+html.tl-ui th.tl-col-4,  html.tl-ui td.tl-col-4  { width: 4%; }
+html.tl-ui th.tl-col-10, html.tl-ui td.tl-col-10 { width: 10%; }
+html.tl-ui th.tl-col-15, html.tl-ui td.tl-col-15 { width: 15%; }
+html.tl-ui th.tl-col-20, html.tl-ui td.tl-col-20 { width: 20%; }
+html.tl-ui th.tl-col-60, html.tl-ui td.tl-col-60 { width: 60%; }
+/* the version / compare (radio) columns of the compare-versions tables */
+html.tl-ui th.tl-col-radio, html.tl-ui td.tl-col-radio { width: 4%; text-align: center; }
+/* cell alignments (the Phase 8 table rule forces left) */
+html.tl-ui :is(th, td).tl-cell-center { text-align: center; }
+html.tl-ui :is(th, td).tl-cell-right  { text-align: right; font-variant-numeric: tabular-nums; }
+html.tl-ui :is(th, td).tl-cell-top    { vertical-align: top; }
+/* the compare-versions header row (legacy background:blue;font-weight:bold;
+   color:white - the shared primary header colour, not a literal blue) */
+html.tl-ui tr.tl-tbl-head > th,
+html.tl-ui tr.tl-tbl-head > td {
+  background: var(--tl-table-head);
+  color: var(--tl-table-head-text);
+  font-weight: var(--tl-fw-heading);
+}
+/* a th that is only a spacer (the step tables' empty header cell): no label
+   look at all (the Phase 8 row-label rule would paint it) */
+html.tl-ui th.tl-th-bare {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+/* a muted table row (the compare-versions scripts row: the #d0d0d0 legacy fill) */
+html.tl-ui tr.tl-row-mute { background: var(--tl-zebra); }
+/* the test case name bar of the viewer (legacy #059 = the primary blue, white
+   text): applied on the h1 when the name is highlighted */
+html.tl-ui h1.tl-hilite-bar {
+  background: var(--tl-table-head);
+  color: var(--tl-table-head-text);
+  margin: 0 0 var(--tl-space-1);
+  padding: 3px;
+}
+
+/* the steps (the vertical / horizontal step tables of the viewer + editor) */
+html.tl-ui td.tl-step-body { padding: .5em; }
+html.tl-ui td.tl-step-gap  { padding: .5em .5em 2em; }
+/* the clickable step rows (the launchEditStep handler sits on the row) */
+html.tl-ui .tl-step-row { cursor: pointer; }
+
+/* the form-label holders (the span.labelHolder next to the form controls of
+   the editor: the legacy margin-left:20px inline; the smaller variant is the
+   10px one of the viewer attribute lines) */
+html.tl-ui .tl-label-holder { margin-left: var(--tl-space-3); vertical-align: middle; }
+html.tl-ui .tl-label-holder-sm { margin-left: var(--tl-space-2); vertical-align: middle; }
+
+/* the search GUI: the filter field set (legacy margin:8px) and the absolute
+   filter boxes (the legacy position:absolute;width:240px;left:300px;z-index:1
+   - the JS toggles their visibility, not their position) */
+html.tl-ui .tl-pad-1 { margin: var(--tl-space-2); }
+html.tl-ui .tl-search-drop {
+  position: absolute;
+  width: 240px;
+  left: 300px;
+  z-index: 1;
+}
+/* the indented list items of the search results (legacy padding-left:20px) */
+html.tl-ui .tl-ind-20 { padding-left: var(--tl-space-4); }
+
+/* the viewer info blocks (requirements / code tracker / platforms / scripts):
+   the div padding the {$addInfoDivStyle} variable used to set */
+/* the inline forms of the control panels (legacy display:inline) */
+html.tl-ui form.tl-form-inline { display: inline; }
+
+html.tl-ui .tl-info-pad { padding: 5px 3px 4px 10px; }
+
+/* the clickable list items of the scriptAdd file tree (legacy cursor:pointer) */
+html.tl-ui .tl-tree-node { cursor: pointer; }
+
+/* the commit-id input of the scriptAdd form (legacy width:300px) */
+html.tl-ui #commit_id { width: 300px; max-width: 100%; }

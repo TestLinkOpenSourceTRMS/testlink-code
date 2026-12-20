@@ -70,16 +70,16 @@ var pF_remove_platform = remove_platform;
   {$itemView =
     $gsmarty_href_platformsView|replace:'%s%':$gui->tproject_id}
 
-  <table cellpadding="0" cellspacing="0" style="font-size:100%;">
+  <table cellpadding="0" cellspacing="0" class="tl-tbl-base">
     <tr>
-      <td width="35%" style="vertical-align:top;"><a href={$itemView}>{$plat_labels.title_platforms}</a>: &nbsp;
+      <td width="35%" class="tl-cell-top"><a href={$itemView}>{$plat_labels.title_platforms}</a>: &nbsp;
       </td>
 
       {* $gui->assign_platforms && *}
       {$removeEnabled = $args_edit_enabled && 
                         $args_frozen_version == "no"}
 
-      <td style="vertical-align:top;">
+      <td class="tl-cell-top">
           {foreach item=tcplat_link_item from=$args_platforms_map}
                 {$tcplat_link_item.name|escape}
             {if $removeEnabled}
@@ -88,7 +88,7 @@ var pF_remove_platform = remove_platform;
                      '{$tcplat_link_item.name|escape:'javascript'}', 
                      remove_plat_msgbox_title, remove_plat_msgbox_msg, 
                      pF_remove_platform);">
-           <img src="{$tlImages.delete}" title="{$plat_labels.img_title_remove_platform}"  style="border:none" /></a>
+           <img src="{$tlImages.delete}" title="{$plat_labels.img_title_remove_platform}"  /></a>
            {/if}
             <br />
                 {foreachelse}
@@ -107,7 +107,7 @@ var pF_remove_platform = remove_platform;
           class="chosen-add-platforms" multiple="multiple">
           {html_options options = $gui->currentVersionFreePlatforms}
         </select>
-        <input type="submit" value="{$plat_labels.btn_add}"
+        <input class="{#BUTTON_CLASS#}" type="submit" value="{$plat_labels.btn_add}"
           onclick="doAction.value='addPlatform'">
       </td>  
 

@@ -22,7 +22,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
 	{* ----- keywords -------------------------------------- *}
   {* 
 	<tr>
-	  	<td style="width: 20%">
+	  	<td class="tl-col-20">
     		<a href={$kwView}>{$labels.keywords}</a>{$tlCfg->gui_title_separator_1}
     	</td>
     	<td>

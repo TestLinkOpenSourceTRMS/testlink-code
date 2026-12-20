@@ -31,7 +31,7 @@ Purpose: create/edit test case step
              btn_create,btn_cp,btn_copy_step,btn_save,cancel,warning_unsaved,step_number,execution_type_short_descr,
              title_created,version,by,summary,preconditions,title_last_mod"}
 
-{include file="inc_head.tpl" openHead='yes' jsValidate="yes" editorType=$gui->editorType}
+{include file="inc_head.tpl" uiv2="yes" openHead='yes' jsValidate="yes" editorType=$gui->editorType}
 {include file="inc_del_onclick.tpl"}
 
 <script type="text/javascript" src="gui/javascript/ext_extensions.js" language="javascript"></script>
@@ -98,7 +98,7 @@ var tc_editor = "{$gui->editorType}";
 <body onLoad="scrollToShowMe('{$scrollPosition}')">
 <h1 class="title">{$gui->main_descr}</h1> 
 
-<div class="workBack" style="width:98.6%;">
+<div class="workBack tl-w986">
 
 {if $gui->user_feedback != ''}
   <div>
@@ -185,7 +185,7 @@ var tc_editor = "{$gui->editorType}";
     {foreach from=$gui->tcaseSteps item=step_info}
       <tr id="step_row_{$step_info.step_number}">
       {if $step_info.step_number == $gui->step_number}
-      <td style="text-align:left;">{$gui->step_number}</td>
+      <td>{$gui->step_number}</td>
         <td>{$steps}
       <div class="groupBtn">
         <input id="do_update_step" type="submit" name="do_update_step" 
@@ -221,7 +221,7 @@ var tc_editor = "{$gui->editorType}";
           </td>
           {/if}
       {else}
-        <td style="text-align:left;" onclick="buildURL('step_number-{$step_info.id}');"><a id="step_number-{$step_info.id}" href="">{$step_info.step_number}</a></td>
+        <td onclick="buildURL('step_number-{$step_info.id}');"><a id="step_number-{$step_info.id}" href="">{$step_info.step_number}</a></td>
         <td onclick="buildURL('step_actions-{$step_info.id}');"><a id="step_actions-{$step_info.id}" href="">{$step_info.actions}</a></td>
         <td onclick="buildURL('step_expected-{$step_info.id}');"><a id="step_expected-{$step_info.id}" href="">{$step_info.expected_results}</a></td>
         {if $gui->tprojOpt->automationEnabled}
@@ -277,7 +277,7 @@ var tc_editor = "{$gui->editorType}";
         {/if}
       </tr>
       <tr>
-        <th style="background: transparent; border: none"></th>
+        <th class="tl-th-bare"></th>
         <th colspan="2">{$labels.expected_results}</th>
       </tr>
       <tr>
@@ -285,7 +285,7 @@ var tc_editor = "{$gui->editorType}";
         {if $step_info.step_number == $gui->step_number}
           <td colspan="2">{$expected_results}</td>
         {else}
-          <td colspan="2" style="padding: 0.5em 0.5em 2em 0.5em">
+          <td colspan="2" class="tl-step-gap">
           <a href="{$hrefEditStep}{$step_info.id}">{$step_info.expected_results}</a></td>
         {/if}
       </tr>
@@ -296,7 +296,7 @@ var tc_editor = "{$gui->editorType}";
     {* We have forgotten to manage layout here *}
     {if $gui->steps_results_layout == "horizontal"}
       <tr id="new_step">
-        <td style="text-align:left;">{$gui->step_number}</td>
+        <td>{$gui->step_number}</td>
         <td>{$steps}</td>
         <td>{$expected_results}</td>
           {if $gui->tprojOpt->automationEnabled}
@@ -324,12 +324,12 @@ var tc_editor = "{$gui->editorType}";
           <td colspan="2">{$steps}</td>
         </tr>
         <tr>
-          <th style="background: transparent; border: none"></th>
+          <th class="tl-th-bare"></th>
           <th colspan="2">{$labels.expected_results}</th>
         </tr>
         <tr>
           <td>&nbsp;</td>
-          <td colspan="2" style="padding: 0.5em 0.5em 2em 0.5em"> {$expected_results}</td>
+          <td colspan="2" class="tl-step-gap"> {$expected_results}</td>
         </tr>
       <tr>
     {/if}

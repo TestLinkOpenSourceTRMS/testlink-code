@@ -76,11 +76,11 @@ var pF_remove_keyword = remove_keyword;
 
   {$kwView = $gsmarty_href_keywordsView|replace:'%s%':$gui->tproject_id}
 
-  <table cellpadding="0" cellspacing="0" style="font-size:100%;">
+  <table cellpadding="0" cellspacing="0" class="tl-tbl-base">
     <tr>
-      <td width="15%" style="vertical-align:top;"><a href={$kwView}>{$kw_labels.keywords}</a>: &nbsp;
+      <td width="15%" class="tl-cell-top"><a href={$kwView}>{$kw_labels.keywords}</a>: &nbsp;
       </td>
-      <td style="vertical-align:top;">
+      <td class="tl-cell-top">
           {foreach item=kw_link_item from=$args_keywords_map}
             {if $args_edit_enabled && $gui->assign_keywords }
             <a href="javascript:keyword_remove_confirmation({$gui->item_id},
@@ -88,7 +88,7 @@ var pF_remove_keyword = remove_keyword;
                      '{$kw_link_item.keyword|escape:'javascript'}', 
                      remove_kw_msgbox_title, remove_kw_msgbox_msg, 
                      pF_remove_keyword);">
-           <img src="{$tlImages.delete}" title="{$kw_labels.img_title_remove_keyword}"  style="border:none" /></a>
+           <img src="{$tlImages.delete}" title="{$kw_labels.img_title_remove_keyword}"  /></a>
            {/if}
            {$kw_link_item.keyword|escape}
             <br />

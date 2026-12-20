@@ -10,7 +10,7 @@ delete test case in test specification
 {lang_get var="labels"
           s='btn_yes_iw2del,btn_no,th_version,th_linked_to_tplan,title_delete_testcases,
              th_executed,question_del_tc,platform,question_del_tc_version,btn_yes_iw2del_version'}
-{include file="inc_head.tpl"}
+{include file="inc_head.tpl" uiv2="yes"}
 
 <body>
 <h1 class="title">{$gui->main_descr|escape}</h1>
@@ -34,12 +34,12 @@ delete test case in test specification
 	  			{foreach from=$on_tplan_status key=tplan_id item=status_on_platform}
 	  				{foreach from=$status_on_platform key=platform_id item=status}
 	  			    <tr>
-	  				    <td style="width:4%;text-align:right;">{$status.version}</td>
+	  				    <td class="tl-col-4 tl-cell-right">{$status.version}</td>
 	  				    <td align="left">{$status.tplan_name|escape}</td>
 	  			      {if $gui->display_platform}
 	  			        <td align="left">{$status.platform_name|escape}</td>
 	  			      {/if}
-	  				    <td style="width:4%;text-align:center;">
+	  				    <td class="tl-col-4 tl-cell-center">
 	  				    {if $status.executed != ""}<img src="{$tlImages.checked}" />{/if}</td>
 	  				  </tr>
 	  			  {/foreach}

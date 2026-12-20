@@ -12,7 +12,7 @@ Purpose: smarty template - edit test specification: test case
           s="warning,warning_empty_tc_title,btn_save,warning_estimated_execution_duration_format,
              version,title_edit_tc,cancel,warning_unsaved"}
 
-{include file="inc_head.tpl" openHead='yes' jsValidate="yes" editorType=$gui->editorType}
+{include file="inc_head.tpl" uiv2="yes" openHead='yes' jsValidate="yes" editorType=$gui->editorType}
 
 {include file="inc_del_onclick.tpl"}
 <script language="JavaScript" src="gui/javascript/OptionTransfer.js" type="text/javascript"></script>
@@ -104,7 +104,7 @@ function validateForm(the_form)
 <h1 class="title">{$labels.title_edit_tc}{$smarty.const.TITLE_SEP}{$gui->tc.name|escape}
   {$smarty.const.TITLE_SEP_TYPE3}{$labels.version} {$gui->tc.version}</h1> 
 
-<div class="workBack" style="width:97%;">
+<div class="workBack tl-w97">
 
 {if $gui->has_been_executed}
     {lang_get s='warning_editing_executed_tc' var="warning_edit_msg"}

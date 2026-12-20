@@ -9,7 +9,7 @@ viewer for test case in test specification
 
 {* will be useful in future to semplify changes *}
 {$tableColspan=$gui->tableColspan} 
-{$addInfoDivStyle='style="padding: 5px 3px 4px 10px;"'}
+{$addInfoDivStyle='class="tl-info-pad"'}
 
 
 {$module='lib/testcases/'}
@@ -140,7 +140,7 @@ viewer for test case in test specification
     {if $allOpOnTCV}
       <fieldset class="groupBtn">
     	  <b>{$tcView_viewer_labels.testcase_operations}</b>
-        <form style="display: inline;" id="topControls" name="topControls" method="post" action="{$basehref}lib/testcases/tcEdit.php">
+        <form class="tl-form-inline" id="topControls" name="topControls" method="post" action="{$basehref}lib/testcases/tcEdit.php">
       		<input type="hidden" name="testcase_id" value="{$args_testcase.testcase_id}" />
       		<input type="hidden" name="tcversion_id" value="{$args_testcase.id}" />
           <input type="hidden" name="tproject_id" value="{$gui->tproject_id}" />
@@ -153,7 +153,7 @@ viewer for test case in test specification
       		{* New TC sibling *}
       		{if $args_new_sibling == "yes" }
       			<input type="hidden" name="containerID" value="{$args_testcase.testsuite_id}" />
-            <button type="submit" style="border:0;" name="new_tc" id="new_tc"
+            <button type="submit" class="tl-icon-btn" name="new_tc" id="new_tc"
                onclick="doAction.value='create';{$gui->submitCode}" value="{$tcView_viewer_labels.btn_new_sibling}">
                <i class="fas fa-plus-circle" title="{$tcView_viewer_labels.hint_new_sibling}"></i>
             </button>
@@ -161,14 +161,14 @@ viewer for test case in test specification
 
       		{* Move Copy *}
       		{if $args_can_do->copy == "yes" && $args_can_move_copy == "yes"}
-            <button style="border:0;" type="submit" name="move_copy_tc" id="move_copy_tc">
+            <button class="tl-icon-btn" type="submit" name="move_copy_tc" id="move_copy_tc">
               <i class="fas fa-copy" title="{$tcView_viewer_labels.btn_mv_cp}"></i>
             </button>
       		{/if}
       	  
       		{* Delete TC *}
       		{if $delete_enabled && $args_can_do->delete_testcase == "yes" && $args_can_delete_testcase == "yes"}
-            <button style="border:0;" type="submit" name="delete_tc" id="delete_tc" value="{$tcView_viewer_labels.btn_delete}">
+            <button class="tl-icon-btn" type="submit" name="delete_tc" id="delete_tc" value="{$tcView_viewer_labels.btn_delete}">
               <i class="fas fa-times-circle" title="{$tcView_viewer_labels.btn_delete}"></i>
             </button>
       		{/if}
@@ -176,12 +176,12 @@ viewer for test case in test specification
       
       	{* bulk action *}
       	{if $edit_enabled && $args_bulk_action=="yes"}
-      	  <form style="display: inline;" id="tcbulkact" name="tcbulkact" method="post" action="{$bulkOpAction}" >
+      	  <form class="tl-form-inline" id="tcbulkact" name="tcbulkact" method="post" action="{$bulkOpAction}" >
             <input type="hidden" name="tcase_id" id="tcase_id" value="{$args_testcase.testcase_id}" />
             <input type="hidden" name="tproject_id" value="{$gui->tproject_id}" />
             <input type="hidden" name="tplan_id" value="{$gui->tplan_id}" />
     
-            <button style="border:0;" type="submit" name="bulk_op" value="{$tcView_viewer_labels.btn_bulk}">
+            <button class="tl-icon-btn" type="submit" name="bulk_op" value="{$tcView_viewer_labels.btn_bulk}">
               <i class="fa-solid fa-envelopes-bulk" title="{$tcView_viewer_labels.btn_bulk}"></i>
             </button>
       	  </form>
@@ -190,12 +190,12 @@ viewer for test case in test specification
       	{* compare versions *}
       	<span>
       	  {if $args_testcase.version > 1}
-        		<form style="display: inline;" id="version_compare" name="version_compare" method="post" action="{$basehref}lib/testcases/tcCompareVersions.php">
+        		<form class="tl-form-inline" id="version_compare" name="version_compare" method="post" action="{$basehref}lib/testcases/tcCompareVersions.php">
         		  <input type="hidden" name="testcase_id" value="{$args_testcase.testcase_id}" />
               <input type="hidden" name="tproject_id" value="{$gui->tproject_id}" />
               <input type="hidden" name="tplan_id" value="{$gui->tplan_id}" />
 
-              <button style="border:0;" type="submit" name="compare_versions" value="{$tcView_viewer_labels.btn_compare_versions}">
+              <button class="tl-icon-btn" type="submit" name="compare_versions" value="{$tcView_viewer_labels.btn_compare_versions}">
                 <i class="fa-solid fa-code-compare" title="{$tcView_viewer_labels.btn_compare_versions}"></i>
               </button>
         		</form>
@@ -214,7 +214,7 @@ viewer for test case in test specification
     {* START TCV SECTION *}
     <fieldset class="groupBtn">
     	<b>{$tcView_viewer_labels.testcase_version_operations}</b>
-      <form style="display: inline;" id="versionControls" name="versionControls" method="post" action="{$basehref}lib/testcases/tcEdit.php">
+      <form class="tl-form-inline" id="versionControls" name="versionControls" method="post" action="{$basehref}lib/testcases/tcEdit.php">
       	<input type="hidden" name="testcase_id" id="versionControls_testcase_id" value="{$args_testcase.testcase_id}" />
       	<input type="hidden" name="tcversion_id" value="{$args_testcase.id}" />
         <input type="hidden" name="tproject_id" value="{$gui->tproject_id}" />
@@ -226,7 +226,7 @@ viewer for test case in test specification
 
       	{* Edit TC *}
       	{if $edit_enabled && $args_frozen_version=="no"}
-          <button style="border:0;" name="edit_tc" 
+          <button class="tl-icon-btn" name="edit_tc" 
             onclick="doAction.value='edit';{$gui->submitCode}" value="{$tcView_viewer_labels.btn_edit}">
             <i class="fas fa-pencil-alt" 
                title="{$tcView_viewer_labels.btn_edit}"></i>
@@ -240,13 +240,13 @@ viewer for test case in test specification
           {* new TC version *}
           {if $args_can_do->create_new_version == "yes" && $args_read_only != "yes"}
              {if $gui->new_version_source == 'this'}
-                <button style="border:0;" name="do_create_new_version" id="do_create_new_version"
+                <button class="tl-icon-btn" name="do_create_new_version" id="do_create_new_version"
                   onclick="doAction.value='do_create_new_version'" value="{$tcView_viewer_labels.btn_new_version}">
                   <i class="fas fa-plus-circle" title="{$tcView_viewer_labels.btn_new_version}"></i>
                 </button>
              {/if}
              {if $gui->new_version_source == 'latest'}
-                <button style="border:0;" name="do_create_new_version_from_latest" id="do_create_new_version_from_latest"
+                <button class="tl-icon-btn" name="do_create_new_version_from_latest" id="do_create_new_version_from_latest"
                   onclick="doAction.value='do_create_new_version_from_latest'" value="{$tcView_viewer_labels.btn_new_version_from_latest}">
                   <i class="fas fa-plus-circle" title="{$tcView_viewer_labels.btn_new_version_from_latest}"></i>
                 </button>
@@ -267,9 +267,9 @@ viewer for test case in test specification
                 {$icon="fa-solid fa-ice-cream"}
         		  {/if}
 
-             <button type="submit" style="border:0;" 
+             <button type="submit" class="tl-icon-btn" 
                 onclick="doAction.value='{$freeze_btn}';{$gui->submitCode}">
-               <i class="{$icon}" style="padding:1px 6px;" title="{lang_get s=$freeze_value}"></i>
+               <i class="{$icon} tl-icon-link" title="{lang_get s=$freeze_value}"></i>
              </button>
 
 
@@ -286,7 +286,7 @@ viewer for test case in test specification
         	{if ( $args_frozen_version=="no" || $args_can_do->delete_frozen_tcversion == "yes") && 
                $args_can_do->delete_version == "yes" && $args_can_delete_version == "yes"}
 
-            <button type="submit" style="border:0;" name="delete_tc_version" id="delete_tc_version" 
+            <button type="submit" class="tl-icon-btn" name="delete_tc_version" id="delete_tc_version" 
                     value="{$tcView_viewer_labels.btn_del_this_version}" >
               <i class="fas fa-times-circle" title="{$tcView_viewer_labels.btn_del_this_version}"></i>
             </button>
@@ -302,13 +302,13 @@ viewer for test case in test specification
         {* add TC version to testplan *}
         {if $args_can_do->add2tplan == "yes" && $args_has_testplans}
         	<span>
-        	  <form style="display: inline;" id="addToTestPlans" name="addToTestPlans" method="post" action="">
+        	  <form class="tl-form-inline" id="addToTestPlans" name="addToTestPlans" method="post" action="">
               <input type="hidden" name="testcase_id" id="versionControls_testcase_id" value="{$args_testcase.testcase_id}" />
               <input type="hidden" name="tcversion_id" value="{$args_testcase.id}" />
               <input type="hidden" name="tproject_id" value="{$gui->tproject_id}" />
               <input type="hidden" name="tplan_id" value="{$gui->tplan_id}" />
 
-              <button style="border:0;" name="addTc2Tplan_{$args_testcase.id}" id="addTc2Tplan_{$args_testcase.id}"
+              <button class="tl-icon-btn" name="addTc2Tplan_{$args_testcase.id}" id="addTc2Tplan_{$args_testcase.id}"
                 onclick="addTc2Tplan_{$args_testcase.id}" value="{$tcView_viewer_labels.btn_add_to_testplans}">
                 <i class="fa-solid fa-cube" title="{$tcView_viewer_labels.btn_add_to_testplans}"></i>
               </button>
@@ -317,28 +317,28 @@ viewer for test case in test specification
         {/if}
         {* Export TC version *}
       	<span>
-      	  <form style="display: inline;" id="tcexport" name="tcexport" method="post" action="{$exportTestCaseAction}" >
+      	  <form class="tl-form-inline" id="tcexport" name="tcexport" method="post" action="{$exportTestCaseAction}" >
             <input type="hidden" name="testcase_id" value="{$args_testcase.testcase_id}" />
             <input type="hidden" name="tcversion_id" value="{$args_testcase.id}" />
             <input type="hidden" name="tproject_id" value="{$gui->tproject_id}" />
             <input type="hidden" name="tplan_id" value="{$gui->tplan_id}" />
 
-            <button style="border:0;">
-              <i class="fas fa-file-export" style="padding:1px 6px;" name="export_tc" title="{$tcView_viewer_labels.btn_export}"></i>
+            <button class="tl-icon-btn">
+              <i class="fas fa-file-export tl-icon-link" name="export_tc" title="{$tcView_viewer_labels.btn_export}"></i>
             </button>
 
       	  </form>
 
-          <form style="display: inline;" id="tcprint" name="tcprint" method="post" action="" >
+          <form class="tl-form-inline" id="tcprint" name="tcprint" method="post" action="" >
             {* button type="button" -> to avoid automatic SUBMIT *}
-            <button type="button" style="border:0;" onclick="javascript:openPrintPreview('tc',{$args_testcase.testcase_id},{$args_testcase.id},null,'{$printTestCaseAction}');">
-              <i class="fa fa-eye" style="padding:1px 6px;" name="tcPrinterFriendly" title="{$tcView_viewer_labels.btn_print_view}"></i>
+            <button type="button" class="tl-icon-btn" onclick="javascript:openPrintPreview('tc',{$args_testcase.testcase_id},{$args_testcase.id},null,'{$printTestCaseAction}');">
+              <i class="fa fa-eye tl-icon-link" name="tcPrinterFriendly" title="{$tcView_viewer_labels.btn_print_view}"></i>
             </button>
           </form>
 
           {if 1 == $gui->candidateToUpd && '' != $gui->tplan_id && 
              'editOnExec' == $gui->show_mode && 'yes' == $args_can_do->updTplanTCV } 
-            <form style="display: inline;" id="updTPlan" name="updTPlan" method="post" action="{$basehref}lib/testcases/tcEdit.php">
+            <form class="tl-form-inline" id="updTPlan" name="updTPlan" method="post" action="{$basehref}lib/testcases/tcEdit.php">
                 <input type="hidden" name="testcase_id" id="updTPlan_testcase_id" value="{$args_testcase.testcase_id}" />
                 <input type="hidden" name="tcversion_id" value="{$args_testcase.id}" />
                 <input type="hidden" name="tplan_id" value="{$gui->tplan_id}" />
@@ -547,9 +547,9 @@ viewer for test case in test specification
        {$reqLinkingEnabled = 0}
   {/if}
   <div {$addInfoDivStyle}>
-    <table cellpadding="0" cellspacing="0" style="font-size:100%;">
+    <table cellpadding="0" cellspacing="0" class="tl-tbl-base">
       <tr>
-        <td colspan="{$tableColspan}" style="vertical-align:text-top;"><span><a title="{$tcView_viewer_labels.requirement_spec}" href="{$hrefReqSpecMgmt}"
+        <td colspan="{$tableColspan}" class="tl-cell-top"><span><a title="{$tcView_viewer_labels.requirement_spec}" href="{$hrefReqSpecMgmt}"
                target="mainframe" class="bold">{$tcView_viewer_labels.Requirements}</a>
 
               {if $reqLinkingEnabled && $args_testcase.isTheLatest == 1}
@@ -584,20 +584,20 @@ viewer for test case in test specification
 {if $gui->codeTrackerEnabled}
   <br>
   <div {$addInfoDivStyle}>
-    <table cellpadding="0" cellspacing="0" style="font-size:100%;">
+    <table cellpadding="0" cellspacing="0" class="tl-tbl-base">
       <tr>
-        <td colspan="{$tableColspan}" style="vertical-align:text-top;">
+        <td colspan="{$tableColspan}" class="tl-cell-top">
           <span><a title="{$tcView_viewer_labels.code_mgmt}" href="{$gui->cts->cfg->uriview}"
                target="_blank" class="bold">{$tcView_viewer_labels.code_mgmt}</a><b>: &nbsp;</b>
             <a href="javascript:open_script_add_window({$gui->tproject_id},null,{$tcversion_id},'link')">
-            <img src="{$tlImages.new_f2_16}" title="{$tcView_viewer_labels.code_link_tl_to_cts}" style="border:none" /></a>
+            <img src="{$tlImages.new_f2_16}" title="{$tcView_viewer_labels.code_link_tl_to_cts}" /></a>
               &nbsp;
           </span>
         </td>
       </tr>
       {* TestScript Links (if any) *}
       {if isset($gui->scripts[$tcversion_id]) && !is_null($gui->scripts[$tcversion_id])}
-        <tr style="background-color: #d0d0d0">
+        <tr class="tl-row-mute">
           {include file="{$tplConfig['showScriptsTable.inc']}"
            scripts_map=$gui->scripts[$tcversion_id]
            can_delete=true

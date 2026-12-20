@@ -21,7 +21,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
       {foreach from=$link2tplan_platform item=link2platform key=tplan_id}
         {foreach from=$link2platform item=version_info}
           <tr>
-          <td style="width:10%;text-align:center;">{$version_info.version}</td>
+          <td class="tl-col-10 tl-cell-center">{$version_info.version}</td>
           <td>{$version_info.tplan_name|escape}
               <a href="{$execFeatureAction}" target="_parent" ><img class="clickable" src="{$tlImages.execute}" 
                              title="{$qex_labels.goto_execute}" /></a>

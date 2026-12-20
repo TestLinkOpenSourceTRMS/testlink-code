@@ -130,6 +130,16 @@ const PAGES = [
   { name: 'editExecution_exec',   area: 'F7', scope: 'plan', url: 'lib/execute/editExecution.php?do=edit&exec_id=4&tcversion_id=22&tplan_id=2', probe: true },
   { name: 'bugAdd_exec',          area: 'F7', scope: 'plan', url: 'lib/execute/bugAdd.php?user_action=add&tcversion_id=22&tplan_id=2&tproject_id=1', probe: true },
   { name: 'execExport_exec',      area: 'F7', scope: 'plan', url: 'lib/execute/execExport.php?do=export&export=spreadsheet&tcversion=22', probe: true },
+  // --- Phase 18: test specification (testcases/*) ---
+  // testSpec_feat (feat: editTc, above) already captures the navigator + viewer frameset;
+  // the rows below probe the standalone documents. Live data of this dev DB:
+  // tc 21 ("20261208-17:31:44 ... TAZ") = tcversion 22, tc 15 ("TAZ") = tcversion 16,
+  // both in suite QA (id 3); suite WER (id 10) holds tc 17 ("rf") = tcversion 18.
+  { name: 'tcViewer_view',        area: 'F8', scope: 'project', url: 'lib/testcases/archiveData.php?edit=testcase&id=21&tcversion_id=22', probe: true },
+  { name: 'tcEdit_edit',          area: 'F8', scope: 'project', url: 'lib/testcases/tcEdit.php?doAction=edit&testcase_id=21&tcversion_id=22', probe: true },
+  { name: 'tcCreate_create',      area: 'F8', scope: 'project', url: 'lib/testcases/tcEdit.php?doAction=create&containerID=3', probe: true },
+  { name: 'tcCompareVersions_cmp',area: 'F8', scope: 'project', url: 'lib/testcases/tcCompareVersions.php?testcase_id=15', probe: true },
+  { name: 'tcPrint_print',        area: 'F8', scope: 'project', url: 'lib/testcases/tcPrint.php?testcase_id=21&tcversion_id=22', probe: true },
 ];
 
 const abs = (u) => /^https?:/i.test(u) ? u : BASE + u.replace(/^\/+/, '');

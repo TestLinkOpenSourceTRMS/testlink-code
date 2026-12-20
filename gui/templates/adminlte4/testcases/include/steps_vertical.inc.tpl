@@ -41,7 +41,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
   </tr>
   <tr>
     <td>&nbsp;</td>
-    <td colspan="2" {if $edit_enabled && $args_frozen_version=="no"} style="cursor:pointer;"
+    <td colspan="2" {if $edit_enabled && $args_frozen_version=="no"} class="tl-step-row"
         onclick="launchEditStep({$step_info.id})"{/if}
         style="padding: 0.5em">{if $gui->stepDesignEditorType  == 'none'}{$step_info.actions|nl2br}{else}{$step_info.actions}{/if}</td>
     {if $edit_enabled && $args_frozen_version=="no"}
@@ -61,12 +61,12 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
     {/if}
   </tr>
   <tr>
-    <th style="background: transparent; border: none"></th>
+    <th class="tl-th-bare"></th>
     <th colspan="2">{$inc_steps_labels.expected_results}</th>
   </tr>
-  <tr {if $edit_enabled && $args_frozen_version=="no"} style="cursor:pointer;"
+  <tr {if $edit_enabled && $args_frozen_version=="no"} class="tl-step-row"
       onclick="launchEditStep({$step_info.id})"{/if}>
       <td>&nbsp;</td>
-    <td colspan="2" style="padding: 0.5em 0.5em 2em 0.5em">{if $gui->stepDesignEditorType  == 'none'}{$step_info.expected_results|nl2br}{else}{$step_info.expected_results}{/if}</td>
+    <td colspan="2" class="tl-step-gap">{if $gui->stepDesignEditorType  == 'none'}{$step_info.expected_results|nl2br}{else}{$step_info.expected_results}{/if}</td>
   </tr>
   {/foreach}

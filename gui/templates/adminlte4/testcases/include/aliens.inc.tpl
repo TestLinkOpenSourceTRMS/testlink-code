@@ -144,7 +144,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
                          pF_remove_alien);">
               <img src="{$tlImages.delete}"
                 title="{$alien_labels.img_title_remove_alien}" 
-                style="border:none" /></a>
+                /></a>
             {/if}
         </td>
         <td style="padding:{$tdPad}">

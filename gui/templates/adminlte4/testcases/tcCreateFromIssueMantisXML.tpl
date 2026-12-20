@@ -12,7 +12,7 @@ Purpose: smarty template -
              duplicate_criteria,action_for_duplicates,testcase,testsuite,
              action_on_duplicated_name,warning,btn_cancel,title_imp_tc_data'}
 
-{include file="inc_head.tpl" openHead="yes"}
+{include file="inc_head.tpl" uiv2="yes" openHead="yes"}
 {include file="inc_del_onclick.tpl"}
 </head>
 <body>

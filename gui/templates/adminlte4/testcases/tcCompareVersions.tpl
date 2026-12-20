@@ -8,8 +8,9 @@ Revisions:
 20110107 - asimon - added daisydiff (html diff engine which handles tags well)
 *}
 
-{include file="inc_head.tpl" openHead='yes' jsValidate="yes"}
+{include file="inc_head.tpl" uiv2="yes" openHead='yes' jsValidate="yes"}
 {include file="inc_del_onclick.tpl"}
+{config_load file="input_dimensions.conf"}
 
 {lang_get var="labels"
           s="select_versions,title_compare_versions_tc,version,compare,modified,modified_by,
@@ -119,7 +120,7 @@ function validateForm() {
 	{foreach item=diff from=$gui->diff}
 	{assign var="diff" value=$diff}
 		
-		<div class="workBack" style="width:99%; overflow:auto;">	
+		<div class="workBack tl-w99 tl-compare-wrap">	
 		
 		<h2>{$diff.heading}</h2>
 		
@@ -140,20 +141,20 @@ function validateForm() {
 
 	<h1 class="title">{$labels.title_compare_versions_tc}</h1> 
 	
-	<div class="workBack" style="width:97%;">
+	<div class="workBack tl-w97">
 	
 	<form target="diffwindow" method="post" action="{$basehref}lib/testcases/tcCompareVersions.php" name="tc_compare_versions" 
 			onsubmit="return validateForm();" />
 	
-	<p><input type="submit" name="compare_selected_versions" value="{$labels.btn_compare_selected_versions}" /></p><br/>
+	<p><input class="{#BUTTON_CLASS#}" type="submit" name="compare_selected_versions" value="{$labels.btn_compare_selected_versions}" /></p><br/>
 		
-	<p><table border="0" cellspacing="0" cellpadding="3" style="font-size:small;" width="100%">
+	<p><table border="0" cellspacing="0" cellpadding="3" class="tl-tbl-small" width="100%">
 	
-	    <tr style="background-color:blue;font-weight:bold;color:white">
-	        <th width="12px" style="font-weight: bold; text-align: center;">{$labels.version}</td>
-	        <th width="12px" style="font-weight: bold; text-align: center;">&nbsp;{$labels.compare}</td>
-	        <th style="font-weight: bold; text-align: center;">{$labels.modified}</td>
-	        <th style="font-weight: bold; text-align: center;">{$labels.modified_by}</td>
+	    <tr class="tl-tbl-head">
+	        <th width="12px" class="tl-cell-center">{$labels.version}</td>
+	        <th width="12px" class="tl-cell-center">&nbsp;{$labels.compare}</td>
+	        <th class="tl-cell-center">{$labels.modified}</td>
+	        <th class="tl-cell-center">{$labels.modified_by}</td>
 	    </tr>
 	
 	{counter assign="mycount"}
@@ -161,8 +162,8 @@ function validateForm() {
 		{assign var="tc" value=$tc}
 	
 	   <tr>
-	        <td style="text-align: center;">{$tc.version}</td>
-	        <td style="text-align: center;"><input type="radio" name="version_left" value="{$tc.version}" 
+	        <td class="tl-cell-center">{$tc.version}</td>
+	        <td class="tl-cell-center"><input type="radio" name="version_left" value="{$tc.version}" 
 	        {if $mycount == 2}
 	        	 checked="checked"
 	        {/if}
@@ -173,11 +174,11 @@ function validateForm() {
 	        		{/if}
 	        		/></td>
 	        {if $tc.modification_ts != "0000-00-00 00:00:00"}
-	        	<td style="text-align: center;">{$tc.modification_ts}</td>
-	        	<td style="text-align: center;">{$tc.author_first_name} {$tc.author_last_name}</td>
+	        	<td class="tl-cell-center">{$tc.modification_ts}</td>
+	        	<td class="tl-cell-center">{$tc.author_first_name} {$tc.author_last_name}</td>
 	        {else}
-	        	<td style="text-align: center;">{$tc.creation_ts}</td>
-	        	<td style="text-align: center;">{$tc.author_first_name} {$tc.author_last_name}</td>
+	        	<td class="tl-cell-center">{$tc.creation_ts}</td>
+	        	<td class="tl-cell-center">{$tc.author_first_name} {$tc.author_last_name}</td>
 	        {/if}
 	        
 	    </tr>
@@ -188,7 +189,7 @@ function validateForm() {
 	
 	{* 20110107 - new diff engine *}
 	<h2>{$labels.diff_method}</h2>
-	<table border="0" cellspacing="0" cellpadding="2" style="font-size:small;" width="100%">
+	<table border="0" cellspacing="0" cellpadding="2" class="tl-tbl-small" width="100%">
 	<tr><td style="width:8px;">
 	
 	<input type="radio" id="use_html_comp" name="use_html_comp" 
@@ -201,7 +202,7 @@ function validateForm() {
 		       onclick="triggerField(this.form.context);"/> {$labels.show_all} </td></tr></table>
 	
 	<p><input type="hidden" name="testcase_id" value="{$gui->tc_id}" />
-	<input type="submit" name="compare_selected_versions" value="{$labels.btn_compare_selected_versions}" /></p>
+	<input class="{#BUTTON_CLASS#}" type="submit" name="compare_selected_versions" value="{$labels.btn_compare_selected_versions}" /></p>
 	
 	</form>
 

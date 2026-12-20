@@ -5,7 +5,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
 {$tco = $inc_tcbody_testcase}
 <table class="simple">
 	<tr>
-		<th class="bold" colspan="{$inc_tcbody_tableColspan}" style="text-align:left;">
+		<th class="bold" colspan="{$inc_tcbody_tableColspan}">
 			{$tco.tc_external_id}{$smarty.const.TITLE_SEP}{$tco.name|escape}
 			{$smarty.const.TITLE_SEP_TYPE2}{$inc_tcbody_labels.version|escape}{$tco.version}
 			&nbsp;
@@ -37,14 +37,14 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
 	  <tr><td>&nbsp;</td></tr>
 
 	<tr>
-	  <th class="bold" colspan="{$inc_tcbody_tableColspan}" style="text-align:left;">{$inc_tcbody_labels.summary}</td>
+	  <th class="bold" colspan="{$inc_tcbody_tableColspan}">{$inc_tcbody_labels.summary}</td>
 	</tr>
 	<tr>
 		<td colspan="{$inc_tcbody_tableColspan}">{if $inc_tcbody_editor_type == 'none'}{$tco.summary|nl2br}{else}{$tco.summary}{/if}<p></td>
 	</tr>
 
 	<tr>
-		<th class="bold" colspan="{$inc_tcbody_tableColspan}" style="text-align:left;">{$inc_tcbody_labels.preconditions}</td>
+		<th class="bold" colspan="{$inc_tcbody_tableColspan}">{$inc_tcbody_labels.preconditions}</td>
 	</tr>
 	<tr>
 		<td colspan="{$inc_tcbody_tableColspan}">{if $inc_tcbody_editor_type == 'none'}{$tco.preconditions|nl2br}{else}{$tco.preconditions}{/if}<p></td>

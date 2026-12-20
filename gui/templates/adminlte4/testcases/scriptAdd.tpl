@@ -5,7 +5,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
 @since 1.9.15
 
 *}
-{include file="inc_head.tpl"}
+{include file="inc_head.tpl" uiv2="yes"}
 
 {$cfg_section=$smarty.template|basename|replace:".tpl":""}
 {config_load file="input_dimensions.conf" section=$cfg_section}
@@ -52,7 +52,7 @@ function hoverListItem(listItemID,outEvent)
   {assign var=cnt value=1}
   {$fileLen=count($data)}
   {foreach from=$data key=itemName item=itemValue}
-    <li id="{$itemValue[1]}{$itemName}" class="highlightItem" style="cursor: pointer;"
+    <li id="{$itemValue[1]}{$itemName}" class="highlightItem tl-tree-node"
       onmouseover="javascript:hoverListItem('{$itemValue[1]}{$itemName}',false);"
       onmouseout="javascript:hoverListItem('{$itemValue[1]}{$itemName}',true);"
       onclick="javascript:highlightListItem('{$itemValue[1]}{$itemName}');code_path.value='{$itemValue[1]}{$itemName}'">
@@ -66,14 +66,14 @@ function hoverListItem(listItemID,outEvent)
       {$elbowImg='../../../third_party/ext-js/images/default/tree/elbow.gif'}
     {/if}
     {if $itemValue[0] == 'DIRECTORY'}
-      <button type="submit" name="expandDir" style="padding: 0px 0px;border: none;"
+      <button type="submit" name="expandDir" class="tl-tree-toggle"
       onclick="expand_item.value='{$itemValue[1]}{$itemName}';user_action.value='expand';">
         <img src='{$plusImg}' title="{$labels.expand_tree}" alt="{$labels.expand_tree}"/>
       </button>
       <img src='../../../third_party/ext-js/images/default/tree/folder.gif'/>
       {$itemName}</li>
     {else if is_array($itemValue[0])}
-      <button type="submit" name="collapseDir" style="padding: 0px 0px;border: none;"
+      <button type="submit" name="collapseDir" class="tl-tree-toggle"
       onclick="collapse_item.value='{$itemValue[1]}{$itemName}';user_action.value='collapse';">
         <img src='{$minusImg}' title="{$labels.collapse_tree}" alt="{$labels.collapse_tree}"/>
       </button>
@@ -163,7 +163,7 @@ function hoverListItem(listItemID,outEvent)
 
       {if $gui->project_key != '' && $gui->repository_name != '' && $gui->branch_name != ''}
         <p class="label">{$labels.cts_commit_id}
-          <input type="text" id="commit_id" name="commit_id" value="" style="width: 300px"/>
+          <input type="text" id="commit_id" name="commit_id" value=""/>
           <select style="width: 18px" onchange="commit_id.value=this.value;">
           <option selected value></option>
           {html_options options=$gui->codeTrackerMetaData.commits

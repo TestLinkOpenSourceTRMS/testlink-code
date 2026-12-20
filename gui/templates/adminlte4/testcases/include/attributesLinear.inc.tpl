@@ -13,7 +13,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
 </span>
 
 {if $gui->tprojOpt->testPriorityEnabled}
-  <span class="labelHolder" style="margin-left:20px;">{$labels.importance}</span>
+  <span class="labelHolder tl-label-holder">{$labels.importance}</span>
   <span>
   <select name="importance" onchange="content_modified = true">
     {html_options options=$gsmarty_option_importance selected=$gui->tc.importance}
@@ -23,7 +23,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
 
 
 {if $gui->tprojOpt->automationEnabled}
-  <span class="labelHolder" style="margin-left:20px;">{$labels.execution_type}</span>
+  <span class="labelHolder tl-label-holder">{$labels.execution_type}</span>
   <span>
   <select name="exec_type" onchange="content_modified = true">
       {html_options options=$gui->execution_types selected=$gui->tc.execution_type}
@@ -31,7 +31,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
   </span>
 {/if}
 
-<span class="labelHolder" style="margin-left:20px;">{$labels.estimated_execution_duration}</span>
+<span class="labelHolder tl-label-holder">{$labels.estimated_execution_duration}</span>
 <span>
 <input type="text" name="estimated_execution_duration" id="estimated_execution_duration"
      size="{#EXEC_DURATION_SIZE#}" maxlength="{#EXEC_DURATION_MAXLEN#}"

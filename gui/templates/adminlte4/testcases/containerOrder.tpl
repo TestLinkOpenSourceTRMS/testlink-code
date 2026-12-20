@@ -2,7 +2,7 @@
 containerOrder.tpl
 Purpose: smarty template - reorder container contents
 *}
-{include file="inc_head.tpl"}
+{include file="inc_head.tpl" uiv2="yes"}
 
 <body>
 {config_load file="input_dimensions.conf" section="containerOrder"} {* Constant definitions *}
@@ -17,12 +17,12 @@ Purpose: smarty template - reorder container contents
 	{else}
 	<form method="post" action="{$basehref}lib/testcases/containerEdit.php?containerID={$objectID}">
 	
-		<table class="common" style="width: 70%">
+		<table class="common tl-tbl-70">
 			<tr>
-				<th style="width: 10%;">{lang_get s='th_id'}</th>
+				<th class="tl-col-10">{lang_get s='th_id'}</th>
 				<th>{lang_get s='node'}</th>
 				<th>{lang_get s='th_node_type'}</th>
-				<th style="width: 15%;">{lang_get s='th_order'}</th>
+				<th class="tl-col-15">{lang_get s='th_order'}</th>
 			</tr>
 	
 			{section name=idx loop=$arraySelect}

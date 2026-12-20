@@ -1,0 +1,3 @@
+# The git hooks are shell scripts: they must keep LF line endings, even on Windows (autocrlf)
+# (the sh of Git for Windows cannot run a script with CRLF)
+tools/git-hooks/* text eol=lf

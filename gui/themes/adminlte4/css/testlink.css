@@ -1724,3 +1724,38 @@ html:not(.tl-ui) div.tl-tree-ctrl { padding: 3px; padding-left: 9px; border: 1px
 html:not(.tl-ui) #tree_div.tl-tree-box { overflow: auto; height: 100%; border: 1px solid #c3daf9; }
 html:not(.tl-ui) .tl-nav-wrap { display: contents; }   /* inert box: children lay out as before */
 html:not(.tl-ui) .tl-nav-m3 { margin: 3px; }
+
+/* ==========================================================================
+   Search page (search/searchGUI.inc.tpl)
+   ========================================================================== */
+
+/* One row = label column + field + icons. The label column has a fixed width, so
+   every field of the page starts at the same x position (the old <br> layout let
+   each input start right after its own, differently long, label). */
+.tl-search-field {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin: 0 0 .5rem;
+}
+.tl-search-field > .tl-sf-label {
+  flex: 0 0 11rem;
+}
+.tl-search-field > input[type="text"],
+.tl-search-field > select {
+  width: 12rem;
+  margin: 0;                 /* legacy: 4px top margin on every control */
+}
+.tl-search-field > img {
+  cursor: pointer;
+}
+
+/* "check / uncheck all" toggle above each checkbox group (was the toggle_all gif) */
+.tl-toggle-all {
+  cursor: pointer;
+  color: var(--bs-primary);
+  margin-right: .25rem;
+}
+.tl-toggle-all:hover {
+  color: var(--bs-link-hover-color);
+}

@@ -1,0 +1,146 @@
+{
+  "label": "p24-probe",
+  "forceTlUi": false,
+  "base": "http://localhost/tl20-git/",
+  "capturedAt": "2026-12-20T20:25:46.445Z",
+  "browser": "159.0.8154.6",
+  "viewports": [
+    "1440x900"
+  ],
+  "tproject_id": "1",
+  "tplan_id": "2",
+  "pages": [
+    {
+      "name": "home",
+      "area": "F3",
+      "url": "http://localhost/tl20-git/index.php?lang=en",
+      "viewport": "1440x900",
+      "probe": false,
+      "nondeterministic": true,
+      "status": 200,
+      "finalUrl": "http://localhost/tl20-git/index.php?lang=en",
+      "consoleErrors": [],
+      "failedRequests": [],
+      "notFound": [],
+      "uncaught": [],
+      "phpError": false,
+      "loginWall": false,
+      "frames": [
+        {
+          "path": "/tl20-git/index.php",
+          "hOverflow": false,
+          "scrollW": 1440,
+          "clientW": 1440,
+          "scrollH": 900,
+          "clientH": 900,
+          "htmlClass": "",
+          "bodyFont": "Source Sans 3",
+          "bodyFontSize": "16px",
+          "inlineStyles": 4,
+          "buttons": 0,
+          "legacySkinButtons": 0,
+          "unclassedButtons": 0,
+          "overlaps": []
+        },
+        {
+          "path": "lib/general/navBar.php",
+          "hOverflow": false,
+          "scrollW": 1440,
+          "clientW": 1440,
+          "scrollH": 50,
+          "clientH": 50,
+          "htmlClass": "",
+          "bodyFont": "Source Sans 3",
+          "bodyFontSize": "16px",
+          "inlineStyles": 6,
+          "buttons": 1,
+          "legacySkinButtons": 0,
+          "unclassedButtons": 0,
+          "overlaps": []
+        },
+        {
+          "path": "lib/general/mainPage.php",
+          "hOverflow": false,
+          "scrollW": 1440,
+          "clientW": 1440,
+          "scrollH": 802,
+          "clientH": 802,
+          "htmlClass": "tl-ui",
+          "bodyFont": "Source Sans 3",
+          "bodyFontSize": "14px",
+          "inlineStyles": 17,
+          "buttons": 0,
+          "legacySkinButtons": 0,
+          "unclassedButtons": 0,
+          "overlaps": []
+        }
+      ],
+      "screenshot": "docs/ui-consistency/p24-probe/1440x900/home.png",
+      "error": null,
+      "hOverflowFrames": [],
+      "overlapCount": 0,
+      "legacySkinButtons": 0,
+      "unclassedButtons": 0,
+      "inlineStyles": 27,
+      "unresolved": false
+    },
+    {
+      "name": "fullTextSearch",
+      "area": "F3",
+      "url": "http://localhost/tl20-git/lib/search/searchMgmt.php?tproject_id=1&tplan_id=2",
+      "viewport": "1440x900",
+      "probe": false,
+      "nondeterministic": false,
+      "status": 200,
+      "finalUrl": "http://localhost/tl20-git/lib/search/searchMgmt.php?tproject_id=1&tplan_id=2",
+      "consoleErrors": [
+        "Permissions policy violation: unload is not allowed in this document."
+      ],
+      "failedRequests": [],
+      "notFound": [],
+      "uncaught": [],
+      "phpError": false,
+      "loginWall": false,
+      "frames": [
+        {
+          "path": "lib/search/searchMgmt.php",
+          "hOverflow": false,
+          "scrollW": 1440,
+          "clientW": 1440,
+          "scrollH": 900,
+          "clientH": 900,
+          "htmlClass": "tl-ui  ext-strict",
+          "bodyFont": "Source Sans 3",
+          "bodyFontSize": "14px",
+          "inlineStyles": 43,
+          "buttons": 1,
+          "legacySkinButtons": 0,
+          "unclassedButtons": 0,
+          "overlaps": []
+        }
+      ],
+      "screenshot": "docs/ui-consistency/p24-probe/1440x900/fullTextSearch.png",
+      "error": null,
+      "hOverflowFrames": [],
+      "overlapCount": 0,
+      "legacySkinButtons": 0,
+      "unclassedButtons": 0,
+      "inlineStyles": 43,
+      "unresolved": false
+    }
+  ],
+  "lint": {
+    "totals": {
+      "inline-style": 490,
+      "font-tag": 0,
+      "bgcolor": 3,
+      "align-attr": 97,
+      "plain-button": 106,
+      "important": 2,
+      "hex-colour": 36
+    },
+    "up": [],
+    "down": [],
+    "baseline": true
+  }
+}

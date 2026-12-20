@@ -56,9 +56,8 @@ Purpose: show search form
     <td style="width: 2%"></td> 
     
     <td style="width: 30%" colspan="1" id="testCaseCell"> 
-      <img src="{$tlImages.toggle_all}" 
-           title="{$labels.check_uncheck_all_checkboxes}"
-           onclick='cs_all_checkbox_in_div("testCaseCell","tc_","mmTestCaseCell");'>
+      <i class="fas fa-check-double tl-toggle-all" role="button" title="{$labels.check_uncheck_all_checkboxes}"
+           onclick='cs_all_checkbox_in_div("testCaseCell","tc_","mmTestCaseCell");'></i>
       <b>{$labels.testcase}</b><br>
       <input type="checkbox" name="tc_title" id="tc_title" value="1" {if $gui->tc_title}checked{/if}>{$labels.title}<br>
       <input type="checkbox" name="tc_summary" id="tc_summary" value="1" {if $gui->tc_summary}checked{/if}>{$labels.summary}<br>
@@ -73,9 +72,8 @@ Purpose: show search form
     </td>
 
     <td style="width: 30%" colspan="1" id="testSuiteCell"> 
-      <img src="{$tlImages.toggle_all}" 
-           title="{$labels.check_uncheck_all_checkboxes}"
-           onclick='cs_all_checkbox_in_div("testSuiteCell","ts_","mmTestSuiteCell");'>
+      <i class="fas fa-check-double tl-toggle-all" role="button" title="{$labels.check_uncheck_all_checkboxes}"
+           onclick='cs_all_checkbox_in_div("testSuiteCell","ts_","mmTestSuiteCell");'></i>
       <b>{$labels.testsuite}</b><br>
       <input type="checkbox" name="ts_title" id="ts_title" value="1" {if $gui->ts_title}checked{/if}>{$labels.title}<br>
       <input type="checkbox" name="ts_summary" id="ts_summary" value="1" {if $gui->ts_summary}checked{/if}>{$labels.details}<br>
@@ -83,9 +81,8 @@ Purpose: show search form
     
     <td style="width: 20%" colspan="1" id="reqSpecCell"> 
       {if $gui->reqEnabled}
-      <img src="{$tlImages.toggle_all}" 
-           title="{$labels.check_uncheck_all_checkboxes}"
-           onclick='cs_all_checkbox_in_div("reqSpecCell","rs_","mmReqSpecCell");'>
+      <i class="fas fa-check-double tl-toggle-all" role="button" title="{$labels.check_uncheck_all_checkboxes}"
+           onclick='cs_all_checkbox_in_div("reqSpecCell","rs_","mmReqSpecCell");'></i>
         <b>{$labels.req_specification}</b><br>
         <input type="checkbox" name="rs_title" id="rs_title" value="1" {if $gui->rs_title}checked{/if} >{$labels.title}<br>
         <input type="checkbox" name="rs_scope" id="rs_scope" value="1" {if $gui->rs_scope}checked{/if}>{$labels.scope}<br>
@@ -94,9 +91,8 @@ Purpose: show search form
 
     <td style="width: 30%" colspan="1" id="reqCell"> 
       {if $gui->reqEnabled}
-      <img src="{$tlImages.toggle_all}" 
-           title="{$labels.check_uncheck_all_checkboxes}"
-           onclick='cs_all_checkbox_in_div("reqCell","rq_","mmReqCell");'>
+      <i class="fas fa-check-double tl-toggle-all" role="button" title="{$labels.check_uncheck_all_checkboxes}"
+           onclick='cs_all_checkbox_in_div("reqCell","rq_","mmReqCell");'></i>
         <b>{$labels.requirement}</b><br>
         <input type="checkbox" name="rq_title" id="rq_title"  value="1" {if $gui->rq_title}checked{/if}>{$labels.title}<br>
         <input type="checkbox" name="rq_scope" id="rq_scope"  value="1" {if $gui->rq_scope}checked{/if}>{$labels.scope}<br>
@@ -116,136 +112,151 @@ Purpose: show search form
 
     <tr>
       <td>&nbsp;</td>
-      <td>{$labels.created_by}
-      <input type="text" name="created_by" id="created_by" 
+      <td>
+        <div class="tl-search-field">
+          <span class="tl-sf-label">{$labels.created_by}</span>
+          <input type="text" name="created_by" id="created_by" 
                  value="{$gui->created_by|escape}"
                  size="{#AUTHOR_SIZE#}" maxlength="{#TCNAME_MAXLEN#}"/>
-      <img src="{$tlImages.info_small}" title="{$labels.search_created_by_ph|escape}">
-
-      <br>{$labels.edited_by}
-      <input type="text" name="edited_by" id ="edited_by" value="{$gui->edited_by|escape}"
+          <img src="{$tlImages.info_small}" title="{$labels.search_created_by_ph|escape}">
+        </div>
+        <div class="tl-search-field">
+          <span class="tl-sf-label">{$labels.edited_by}</span>
+          <input type="text" name="edited_by" id ="edited_by" value="{$gui->edited_by|escape}"
                  size="{#AUTHOR_SIZE#}" maxlength="{#TCNAME_MAXLEN#}" />
-<img src="{$tlImages.info_small}" title="{$labels.search_created_by_ph|escape}">
-
+          <img src="{$tlImages.info_small}" title="{$labels.search_created_by_ph|escape}">
+        </div>
       </td>
-   
 
     {if $gui->filter_by.keyword}
-      <td>{$labels.keyword}
-         <select name="keyword_id">
-          <option value="0">&nbsp;</option>
-          {foreach from=$gui->keywords key=kw_id item=kw_name}
-            <option value="{$kw_id}" {if $kw_id == $gui->keyword_id} selected {/if}>
-              {$gui->keywords[$kw_id].keyword|escape}
-            </option>
-          {/foreach}
-         </select>
+      <td>
+        <div class="tl-search-field">
+          <span class="tl-sf-label">{$labels.keyword}</span>
+          <select name="keyword_id">
+            <option value="0">&nbsp;</option>
+            {foreach from=$gui->keywords key=kw_id item=kw_name}
+              <option value="{$kw_id}" {if $kw_id == $gui->keyword_id} selected {/if}>
+                {$gui->keywords[$kw_id].keyword|escape}
+              </option>
+            {/foreach}
+          </select>
+        </div>
       </td>
     {else}
       <td>&nbsp</td>  
     {/if}
 
     {if $gui->filter_by.custom_fields}
-          <td colspan="2">{$labels.custom_field}
+      <td colspan="2">
+        <div class="tl-search-field">
+          <span class="tl-sf-label">{$labels.custom_field}</span>
           <select name="custom_field_id">
-              <option value="0">&nbsp;</option>
-              {foreach from=$gui->cf key=cf_id item=cf}
-                <option value="{$cf_id}" {if $cf_id == $gui->custom_field_id} selected {/if}>{$cf.label|escape}
-                </option>
-              {/foreach}
-            </select>
-          <br>
-          {$labels.custom_field_value}
-            <input type="text" name="custom_field_value" value="{$gui->custom_field_value}"
-                   size="{#CFVALUE_SIZE#}" maxlength="{#CFVALUE_MAXLEN#}"/>
-          </td>
+            <option value="0">&nbsp;</option>
+            {foreach from=$gui->cf key=cf_id item=cf}
+              <option value="{$cf_id}" {if $cf_id == $gui->custom_field_id} selected {/if}>{$cf.label|escape}
+              </option>
+            {/foreach}
+          </select>
+        </div>
+        <div class="tl-search-field">
+          <span class="tl-sf-label">{$labels.custom_field_value}</span>
+          <input type="text" name="custom_field_value" value="{$gui->custom_field_value}"
+                 size="{#CFVALUE_SIZE#}" maxlength="{#CFVALUE_MAXLEN#}"/>
+        </div>
+      </td>
     {/if}
 
-   </tr>
+    </tr>
     <tr>
     <td style="width: 2%" colspan="5">&nbsp;&nbsp;</td> 
     </tr>
    
-      <tr>
+    <tr>
       <td>&nbsp;</td>      
-      <td>{$labels.creation_date_from}
-        <input type="text" name="creation_date_from" id="creation_date_from" 
-               value="{$gui->creation_date_from|escape}" size="{#DATE_PICKER#}"
-               onclick="showCal('creation_date_from-cal','creation_date_from','{$gsmarty_datepicker_format}');" readonly />
-        
-        <img title="{$labels.show_calendar}" src="{$tlImages.calendar}"
-             onclick="showCal('creation_date_from-cal','creation_date_from','{$gsmarty_datepicker_format}');" >
-
-        <img title="{$labels.clear_date}" src="{$tlImages.clear}"
+      <td>
+        {* the four date fields: same row layout, same icons, one popup calendar each *}
+        <div class="tl-search-field">
+          <span class="tl-sf-label">{$labels.creation_date_from}</span>
+          <input type="text" name="creation_date_from" id="creation_date_from" 
+                 value="{$gui->creation_date_from|escape}" size="{#DATE_PICKER#}"
+                 onclick="showCal('creation_date_from-cal','creation_date_from','{$gsmarty_datepicker_format}');" readonly />
+          <img title="{$labels.show_calendar}" src="{$tlImages.calendar}"
+               onclick="showCal('creation_date_from-cal','creation_date_from','{$gsmarty_datepicker_format}');" >
+          <img title="{$labels.clear_date}" src="{$tlImages.clear}"
                onclick="javascript:var x = document.getElementById('creation_date_from'); x.value = '';" >
-        <div id="creation_date_from-cal" style="position:absolute;width:240px;left:300px;z-index:1;"></div>
+          <div id="creation_date_from-cal" style="position:absolute;width:240px;left:300px;z-index:1;"></div>
+        </div>
 
-       <br> 
-      {$labels.creation_date_to}
-  
-        <input type="text" name="creation_date_to" id="creation_date_to" value="{$gui->creation_date_to|escape}" 
-               size="{#DATE_PICKER#}"
-               onclick="showCal('creation_date_to-cal','creation_date_to','{$gsmarty_datepicker_format}');" readonly />
-        <img title="{$labels.show_calendar}" src="{$tlImages.calendar}"
-             onclick="showCal('creation_date_to-cal','creation_date_to','{$gsmarty_datepicker_format}');" >
-        <img title="{$labels.clear_date}" src="{$tlImages.clear}"
+        <div class="tl-search-field">
+          <span class="tl-sf-label">{$labels.creation_date_to}</span>
+          <input type="text" name="creation_date_to" id="creation_date_to" value="{$gui->creation_date_to|escape}" 
+                 size="{#DATE_PICKER#}"
+                 onclick="showCal('creation_date_to-cal','creation_date_to','{$gsmarty_datepicker_format}');" readonly />
+          <img title="{$labels.show_calendar}" src="{$tlImages.calendar}"
+               onclick="showCal('creation_date_to-cal','creation_date_to','{$gsmarty_datepicker_format}');" >
+          <img title="{$labels.clear_date}" src="{$tlImages.clear}"
                onclick="javascript:var x = document.getElementById('creation_date_to'); x.value = '';" >
-        <div id="creation_date_to-cal" style="position:absolute;width:240px;left:300px;z-index:1;"></div>
-  
-      <br>
-      {$labels.modification_date_from}
-      
-        <input type="text" name="modification_date_from" id="modification_date_from" 
-        value="{$gui->modification_date_from|escape}" 
-               size="{#DATE_PICKER#}"
-               onclick="showCal('modification_date_from-cal','modification_date_from','{$gsmarty_datepicker_format}');" readonly />
-        <img title="{$labels.show_calendar}" src="{$tlImages.calendar}"
-             onclick="showCal('modification_date_from-cal','modification_date_from','{$gsmarty_datepicker_format}');" >
-        <img title="{$labels.clear_date}" src="{$tlImages.clear}"
-             onclick="javascript:var x = document.getElementById('modification_date_from'); x.value = '';" >
-        <div id="modification_date_from-cal" style="position:absolute;width:240px;left:300px;z-index:1;"></div>
-      <br>
+          <div id="creation_date_to-cal" style="position:absolute;width:240px;left:300px;z-index:1;"></div>
+        </div>
 
-      {$labels.modification_date_to}
-      
-        <input type="text" name="modification_date_to" id="modification_date_to" 
-        value="{$gui->modification_date_to|escape}" 
-               size="{#DATE_PICKER#}"
-               onclick="showCal('modification_date_to-cal','modification_date_to','{$gsmarty_datepicker_format}');" readonly />
-        <img title="{$labels.show_calendar}" src="{$tlImages.calendar}"
-             onclick="showCal('modification_date_to-cal','modification_date_to','{$gsmarty_datepicker_format}');" >
-        <img title="{$labels.clear_date}" src="{$tlImages.clear}"
-             onclick="javascript:var x = document.getElementById('modification_date_to'); x.value = '';" >
-        <div id="modification_date_to-cal" style="position:absolute;width:240px;left:300px;z-index:1;"></div>
+        <div class="tl-search-field">
+          <span class="tl-sf-label">{$labels.modification_date_from}</span>
+          <input type="text" name="modification_date_from" id="modification_date_from" 
+                 value="{$gui->modification_date_from|escape}" 
+                 size="{#DATE_PICKER#}"
+                 onclick="showCal('modification_date_from-cal','modification_date_from','{$gsmarty_datepicker_format}');" readonly />
+          <img title="{$labels.show_calendar}" src="{$tlImages.calendar}"
+               onclick="showCal('modification_date_from-cal','modification_date_from','{$gsmarty_datepicker_format}');" >
+          <img title="{$labels.clear_date}" src="{$tlImages.clear}"
+               onclick="javascript:var x = document.getElementById('modification_date_from'); x.value = '';" >
+          <div id="modification_date_from-cal" style="position:absolute;width:240px;left:300px;z-index:1;"></div>
+        </div>
+
+        <div class="tl-search-field">
+          <span class="tl-sf-label">{$labels.modification_date_to}</span>
+          <input type="text" name="modification_date_to" id="modification_date_to" 
+                 value="{$gui->modification_date_to|escape}" 
+                 size="{#DATE_PICKER#}"
+                 onclick="showCal('modification_date_to-cal','modification_date_to','{$gsmarty_datepicker_format}');" readonly />
+          <img title="{$labels.show_calendar}" src="{$tlImages.calendar}"
+               onclick="showCal('modification_date_to-cal','modification_date_to','{$gsmarty_datepicker_format}');" >
+          <img title="{$labels.clear_date}" src="{$tlImages.clear}"
+               onclick="javascript:var x = document.getElementById('modification_date_to'); x.value = '';" >
+          <div id="modification_date_to-cal" style="position:absolute;width:240px;left:300px;z-index:1;"></div>
+        </div>
       </td>
 
       <td colspan="1">
-
-      {$labels.tcase_wkf_status}
-        <select name="tcWKFStatus" id="tcWKFStatus">
-          <option value="">&nbsp;</option>
+        <div class="tl-search-field">
+          <span class="tl-sf-label">{$labels.tcase_wkf_status}</span>
+          <select name="tcWKFStatus" id="tcWKFStatus">
+            <option value="">&nbsp;</option>
             {html_options options=$gui->tcWKFStatusDomain  selected=$gui->tcWKFStatus}
           </select>
+        </div>
       </td>
 
       <td colspan="2">
         {if $gui->reqEnabled}
-          {$labels.req_type}
-          <select name="reqType" id="reqType">
-            <option value="">&nbsp;</option>
+          <div class="tl-search-field">
+            <span class="tl-sf-label">{$labels.req_type}</span>
+            <select name="reqType" id="reqType">
+              <option value="">&nbsp;</option>
               {html_options options=$gui->reqTypes  selected=$gui->reqType}
             </select>
-
-         <br>   
-         {$labels.req_status}
-          <select name="reqStatus">
-          <option value="">&nbsp;</option>
-          {html_options options=$gui->reqStatusDomain selected=$gui->reqStatus}
-          </select>
+          </div>
+          <div class="tl-search-field">
+            <span class="tl-sf-label">{$labels.req_status}</span>
+            <select name="reqStatus">
+              <option value="">&nbsp;</option>
+              {html_options options=$gui->reqStatusDomain selected=$gui->reqStatus}
+            </select>
+          </div>
         {/if}
       </td>
 
     </tr>
+
 
   </table>
   

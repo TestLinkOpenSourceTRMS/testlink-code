@@ -421,6 +421,14 @@ Opted in: every **live document** of `gui/templates/adminlte4/testcases/` that c
 - Lint: no rule went up against the baseline.
 - Left in place on purpose: the explanatory comments that mention `navbar.gif` (they document why the old rules existed).
 
+##### Search page (2026-12-20, branch `2.0.0-20261220-ui-p24-search-page`)
+
+- Request (screenshot from the user): on "Search on multiple entities" (`search/searchGUI.inc.tpl`, matrix page `fullTextSearch`) replace the check-all tick icons with Font Awesome, and fix the ugly alignment of the criteria fields.
+- Icons: the four `toggle_all` images (Test Case, Test Suite, Requirement Specification, Requirement) are now `<i class="fas fa-check-double tl-toggle-all">`; the `onclick` handler is unchanged.
+- Alignment: each criteria field (created by, edited by, keyword, custom field and value, the four dates, test case status, requirement type and status) is a `div.tl-search-field` with a fixed-width label column, the field and its icons, instead of `<br>`-separated text. Every field now starts at the same x position. Field names, ids, handlers and calendar popups are unchanged.
+- CSS: a "Search page" block at the end of `testlink.css` (`.tl-search-field`, `.tl-sf-label`, `.tl-toggle-all`), no hex colours and no `!important`.
+- Not changed: the same toggle icon in `testcases/include/tcSearchGUI.inc.tpl` and the requirement search form; they were not part of the request.
+
 ---
 
 ## 6. The migration recipe for one page (used in phases 11-18)

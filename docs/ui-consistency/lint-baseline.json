@@ -24,6 +24,18 @@
     "important": 2,
     "hex-colour": 36
    }
+  },
+  {
+   "date": "2026-12-20",
+   "totals": {
+    "inline-style": 484,
+    "font-tag": 0,
+    "bgcolor": 3,
+    "align-attr": 97,
+    "plain-button": 104,
+    "important": 2,
+    "hex-colour": 36
+   }
   }
  ],
  "files": {
@@ -186,20 +198,14 @@
   "gui/templates/adminlte4/keywords/keywordsEdit.tpl": {
    "inline-style": 2
   },
-  "gui/templates/adminlte4/login/firstLogin-model-marcobiedermann.tpl": {
-   "plain-button": 1
-  },
   "gui/templates/adminlte4/login/login-adminlte4.tpl": {
-   "inline-style": 10
+   "inline-style": 4
   },
   "gui/templates/adminlte4/login/login-dashio.tpl": {
    "inline-style": 3
   },
   "gui/templates/adminlte4/login/login-model-marcobiedermann.tpl": {
    "inline-style": 3,
-   "plain-button": 1
-  },
-  "gui/templates/adminlte4/login/lostPassword-model-marcobiedermann.tpl": {
    "plain-button": 1
   },
   "gui/templates/adminlte4/main.tpl": {
@@ -574,11 +580,11 @@
   }
  },
  "totals": {
-  "inline-style": 490,
+  "inline-style": 484,
   "font-tag": 0,
   "bgcolor": 3,
   "align-attr": 97,
-  "plain-button": 106,
+  "plain-button": 104,
   "important": 2,
   "hex-colour": 36
  }

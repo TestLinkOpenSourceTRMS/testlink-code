@@ -23,43 +23,21 @@ login template.
           s='login_name,password,btn_login,new_user_q,login,demo_usage,lost_password_q,oauth_login'}
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{$labels.login} | TestLink</title>
-
-  {* AdminLTE 4 dist (bundles Bootstrap 5.3.9) + FontAwesome 6*}
-  <link rel="stylesheet" href="{$adminlteHomeURL}css/adminlte.min.css">
-  <link rel="stylesheet" href="{$fontawesomeHomeURL}/css/all.min.css">
-  {* login page background sizing (see gui/themes/adminlte4/css/testlink.css)*}
-  <link rel="stylesheet" href="{$basehref}gui/themes/adminlte4/css/testlink.css?v=1">
-  {* Consistent UI layer (Phase 16): opt in while the global switch is on. The
-     card keeps its own brand layout; this layer only aligns the form controls
-     and buttons with the rest of the admin UI. *}
-  {if $tlUiEnabled|default:false}
-  <link rel="stylesheet" href="{$basehref}gui/themes/adminlte4/css/tl-ui.css?v=33">
-  <script type="text/javascript">document.documentElement.classList.add('tl-ui');</script>
-  {/if}
-</head>
+{include file='login/inc_auth_head.tpl' pageTitle=$labels.login}
 
 {* login.php() normalizes the background into $gui->loginBgName (a bare file
    name) only when the configured algorithm is a real image file; otherwise it
    is empty. Build the web-relative URL only in the valid case so the card
    falls back to its background color (avoids a directory 404/403 request). *}
 {$loginBgName = $gui->loginBgName}
-<body class="login-page" style="background-color:#eef1f4;">
-  <div class="login-card card" style="position:relative;z-index:5;">
-    {* Teal brand header: TestLink logo + version, centered (Dashio look) *}
-    <div class="login-logo card-header" style="background-color:#4ECDC4;color:#fff;text-align:center;border-radius:0;">
-      <img src="{$tlCfg->theme_dir}images/{$tlCfg->logo_login}"
-           alt="TestLink" class="img-fluid" style="max-height:56px;max-width:100%;">
-      <div style="font-size:1.1rem;font-weight:600;margin-top:6px;">{$tlVersion|escape}</div>
-    </div>
+<body class="login-page">
+  <div class="login-card card">
+    {include file='login/inc_auth_card_header.tpl'}
 
     {* Background: only set when login.php validated a real file name; the
        inline URL (variables placed adjacent) matches the original approach.
        Otherwise the card falls back to its background color. *}
-    <div class="card-body" style="{if $loginBgName neq ''}background-image:url('{$basehref}gui/templates/dashio/dashio-template/img/login-background/{$loginBgName}');{/if}background-size:cover;background-position:center;background-color:#eef1f4;">
+    <div class="card-body"{if $loginBgName neq ''} style="background-image:url('{$basehref}gui/templates/dashio/dashio-template/img/login-background/{$loginBgName}');"{/if}>
 
       <form class="login-form" name="login" id="login"
             action="login.php?viewer={$gui->viewer}" method="post">
@@ -136,8 +114,6 @@ login template.
     </div>
   </div>
 
-  <div class="register-link-footer" style="position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:.85rem;color:#555;opacity:.9;z-index:5;">
-    &copy; TestLink community
-  </div>
+  {include file='login/inc_auth_footer.tpl'}
 </body>
 </html>

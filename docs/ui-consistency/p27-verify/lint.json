@@ -1,0 +1,33 @@
+{
+  "totals": {
+    "inline-style": 484,
+    "font-tag": 0,
+    "bgcolor": 3,
+    "align-attr": 97,
+    "plain-button": 104,
+    "important": 2,
+    "hex-colour": 36
+  },
+  "up": [],
+  "down": [
+    {
+      "file": "gui/templates/adminlte4/login/login-adminlte4.tpl",
+      "rule": "inline-style",
+      "was": 10,
+      "now": 4
+    },
+    {
+      "file": "gui/templates/adminlte4/login/firstLogin-model-marcobiedermann.tpl",
+      "rule": "plain-button",
+      "was": 1,
+      "now": 0
+    },
+    {
+      "file": "gui/templates/adminlte4/login/lostPassword-model-marcobiedermann.tpl",
+      "rule": "plain-button",
+      "was": 1,
+      "now": 0
+    }
+  ],
+  "baseline": true
+}

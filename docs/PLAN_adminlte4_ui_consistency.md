@@ -615,3 +615,7 @@ html.tl-ui .btn { background-image: none; background-color: var(--bs-btn-bg); /*
 ## 13. Appendix B: current state of the reference page, for comparison
 
 Reference screenshot of 2026-12-18 22:39 (right pane: toolbar in normal flow, readable buttons, sticky blue table header; left pane: panels, tree box). The five items of section 3.3 are the only known gaps.
+
+## 14. Auth pages (branch `2.0.0-20261220-ui-p27-auth-pages`)
+
+`firstLogin.php` and `lostPassword.php` now use the login card look, with a "Back to login" link and a shared head, card header and footer that the login page uses too (login pixels unchanged). Details and evidence: `docs/PLAN_auth_pages_look_and_feel.md`. The external-password message was left out on purpose.

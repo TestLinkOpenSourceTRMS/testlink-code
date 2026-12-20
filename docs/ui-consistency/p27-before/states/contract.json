@@ -1,0 +1,154 @@
+{
+  "lostPassword": {
+    "action": "lostPassword.php?viewer=new",
+    "method": "post",
+    "fields": [
+      {
+        "tag": "input",
+        "type": "hidden",
+        "name": "CSRFName",
+        "id": "",
+        "value": "CSRFGuard_186712774",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "hidden",
+        "name": "CSRFToken",
+        "id": "",
+        "value": "088f9e3f270069f74f71388037ef8ba046df1d35866cd9b9be3cba3f9ca193abee8da66b3f25bbf55e30fab87fcfaa0ca9baa10b62d135f35fd6862f13801188",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "hidden",
+        "name": "reqURI",
+        "id": "",
+        "value": "",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "hidden",
+        "name": "destination",
+        "id": "",
+        "value": "",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "name": "login",
+        "id": "login",
+        "required": true,
+        "maxlength": 100
+      },
+      {
+        "tag": "input",
+        "type": "submit",
+        "name": "editUser",
+        "id": "",
+        "value": "Send",
+        "required": false
+      }
+    ]
+  },
+  "lostPassword_title": "Reset password",
+  "lostPassword_unknown": {
+    "url": "http://localhost/tl20-git/lostPassword.php?viewer=new",
+    "value": "zz_no_such_user_p27",
+    "alert": [],
+    "alertClass": null
+  },
+  "firstLogin": {
+    "action": "firstLogin.php?viewer=new",
+    "method": "post",
+    "fields": [
+      {
+        "tag": "input",
+        "type": "hidden",
+        "name": "CSRFName",
+        "id": "",
+        "value": "CSRFGuard_1671262065",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "hidden",
+        "name": "CSRFToken",
+        "id": "",
+        "value": "11384af572a0dcdd3f6b388aaa62208434b12936561fa7099dd0f2dbcdbd98ef49b299c7a1ede0dc745963fb280d8cd8572187057ad242beb8be7a058313e6d3",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "name": "login",
+        "id": "login",
+        "required": true,
+        "maxlength": 100
+      },
+      {
+        "tag": "input",
+        "type": "password",
+        "name": "password",
+        "id": "password",
+        "required": true
+      },
+      {
+        "tag": "input",
+        "type": "password",
+        "name": "password2",
+        "id": "password2",
+        "required": true
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "name": "firstName",
+        "id": "firstName",
+        "required": true,
+        "maxlength": 50
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "name": "lastName",
+        "id": "lastName",
+        "required": true,
+        "maxlength": 50
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "name": "email",
+        "id": "email",
+        "required": true,
+        "maxlength": 100
+      },
+      {
+        "tag": "input",
+        "type": "submit",
+        "name": "doEditUser",
+        "id": "",
+        "value": "Sign up",
+        "required": false
+      }
+    ]
+  },
+  "firstLogin_title": "",
+  "firstLogin_mismatch": {
+    "url": "http://localhost/tl20-git/firstLogin.php?viewer=new",
+    "values": {
+      "login": "zz_p27_nouser",
+      "firstName": "First",
+      "lastName": "Last",
+      "email": "nobody@example.invalid",
+      "password": "",
+      "password2": ""
+    },
+    "alert": [],
+    "alertClass": null
+  },
+  "consoleAndHttpErrors": []
+}

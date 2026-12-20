@@ -1814,3 +1814,59 @@ html:not(.tl-ui) .tl-nav-m3 { margin: 3px; }
   outline-offset: 2px;
   border-radius: 50%;
 }
+
+/* ==========================================================================
+   Auth pages (login, sign up, lost password)
+   Shared by login/login-adminlte4.tpl, firstLogin-model-marcobiedermann.tpl and
+   lostPassword-model-marcobiedermann.tpl through login/inc_auth_*.tpl.
+   These rules replace the inline style="" attributes the login page used to carry;
+   the selectors are specific enough to win over AdminLTE and the tl-ui layer, as the
+   inline styles did.
+   ========================================================================== */
+body.login-page {
+  background-color: #eef1f4;
+}
+body.login-page .login-card {
+  position: relative;
+  z-index: 5;
+}
+body.login-page .login-card .login-logo {
+  background-color: #4ECDC4;
+  color: #fff;
+  text-align: center;
+  border-radius: 0;
+}
+body.login-page .login-card .login-logo img {
+  max-height: 56px;
+  max-width: 100%;
+}
+body.login-page .login-card .login-version {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-top: 6px;
+}
+body.login-page .login-card .card-body {
+  background-color: #eef1f4;
+  background-size: cover;
+  background-position: center;
+}
+body.login-page .login-card .auth-back {
+  text-align: center;
+}
+body.login-page .register-link-footer {
+  position: absolute;
+  bottom: 12px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: .85rem;
+  color: #555;
+  opacity: .9;
+  z-index: 5;
+}
+
+/* sign up and lost password forms: icon boxes of equal width, so the right edge of all fields lines up */
+body.login-page .login-card form.auth-form .input-group-text {
+  flex: 0 0 2.5rem;
+  justify-content: center;
+}

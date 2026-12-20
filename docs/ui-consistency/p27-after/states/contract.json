@@ -1,0 +1,168 @@
+{
+  "lostPassword": {
+    "action": "lostPassword.php?viewer=new",
+    "method": "post",
+    "fields": [
+      {
+        "tag": "input",
+        "type": "hidden",
+        "name": "CSRFName",
+        "id": "",
+        "value": "CSRFGuard_725482526",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "hidden",
+        "name": "CSRFToken",
+        "id": "",
+        "value": "2af4547fa54530e04e026b6a40038baf17080f844362aa55c2a0067581c4643e8cd0e2d511fee3fc4f1e68fa23e5b0c22cc40e666a8ae9b6cce63a3e5f943db4",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "hidden",
+        "name": "reqURI",
+        "id": "",
+        "value": "",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "hidden",
+        "name": "destination",
+        "id": "",
+        "value": "",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "name": "login",
+        "id": "login",
+        "required": true,
+        "maxlength": 100
+      },
+      {
+        "tag": "button",
+        "type": "submit",
+        "name": "editUser",
+        "id": "editUser",
+        "value": "Send"
+      }
+    ]
+  },
+  "lostPassword_card": {
+    "x": 530,
+    "w": 380,
+    "leftGap": 530,
+    "rightGap": 530
+  },
+  "lostPassword_title": "Reset password | TestLink",
+  "lostPassword_unknown": {
+    "url": "http://localhost/tl20-git/lostPassword.php?viewer=new",
+    "value": "zz_no_such_user_p27",
+    "alert": [
+      "User not found, please try again"
+    ],
+    "alertClass": "alert alert-danger"
+  },
+  "firstLogin": {
+    "action": "firstLogin.php?viewer=new",
+    "method": "post",
+    "fields": [
+      {
+        "tag": "input",
+        "type": "hidden",
+        "name": "CSRFName",
+        "id": "",
+        "value": "CSRFGuard_793007919",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "hidden",
+        "name": "CSRFToken",
+        "id": "",
+        "value": "40f0bf5ee2c138fefc715d29b91e85575a4c932c901b8939abe5afcda0dfe3b739d1273a1a2e0aef0717808ba597d07c05e309b236184d3659e13c2967ac7b5e",
+        "required": false
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "name": "login",
+        "id": "login",
+        "required": true,
+        "maxlength": 100
+      },
+      {
+        "tag": "input",
+        "type": "password",
+        "name": "password",
+        "id": "password",
+        "required": true
+      },
+      {
+        "tag": "input",
+        "type": "password",
+        "name": "password2",
+        "id": "password2",
+        "required": true
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "name": "firstName",
+        "id": "firstName",
+        "required": true,
+        "maxlength": 50
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "name": "lastName",
+        "id": "lastName",
+        "required": true,
+        "maxlength": 50
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "name": "email",
+        "id": "email",
+        "required": true,
+        "maxlength": 100
+      },
+      {
+        "tag": "button",
+        "type": "submit",
+        "name": "doEditUser",
+        "id": "doEditUser",
+        "value": "Sign up"
+      }
+    ]
+  },
+  "firstLogin_card": {
+    "x": 530,
+    "w": 380,
+    "leftGap": 530,
+    "rightGap": 530
+  },
+  "firstLogin_title": "Sign up | TestLink",
+  "firstLogin_mismatch": {
+    "url": "http://localhost/tl20-git/firstLogin.php?viewer=new",
+    "values": {
+      "login": "zz_p27_nouser",
+      "firstName": "First",
+      "lastName": "Last",
+      "email": "nobody@example.invalid",
+      "password": "",
+      "password2": ""
+    },
+    "alert": [
+      "The two passwords entered did not match. Note that passwords are case sensitive. Please try again."
+    ],
+    "alertClass": "alert alert-danger"
+  },
+  "consoleAndHttpErrors": []
+}

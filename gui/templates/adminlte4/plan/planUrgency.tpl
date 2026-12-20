@@ -83,7 +83,7 @@ Smarty template - manage test case urgency
           </td>
           <td style="text-align: left;">
               {if $res.assigned_to != ''}
-              <img src="{$tlImages.info_small}" title="{$res.first|escape} {$res.last|escape}"> {$res.assigned_to|escape} 
+              <i class="fas fa-info-circle tl-ico-info" title="{$res.first|escape} {$res.last|escape}"></i> {$res.assigned_to|escape} 
               {/if}
           </td>
 
@@ -116,7 +116,7 @@ Smarty template - manage test case urgency
           <td>&nbsp;</td>
           <td style="text-align: left;">
              {if $res.assigned_to != ''}
-               <img src="{$tlImages.info_small}" title="{$res.first|escape} {$res.last|escape}"> {$res.assigned_to|escape}
+               <i class="fas fa-info-circle tl-ico-info" title="{$res.first|escape} {$res.last|escape}"></i> {$res.assigned_to|escape}
                <br> &nbsp;  {* dirty way to improve layout ;( *}
              {/if}
           </td>

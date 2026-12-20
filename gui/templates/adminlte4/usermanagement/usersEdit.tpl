@@ -291,12 +291,10 @@ function managePasswordInputs(oid,targetSetOID)
                   value="{$gui->user->expiration_date|escape}" size="{#DATE_PICKER#}"
                   onclick="showCal('expiration_date-cal','expiration_date','{$gsmarty_datepicker_format}');" readonly />
 
-            <img title="{$labels.show_calender}" src="{$tlImages.calendar}"
-                onclick="showCal('expiration_date-cal','expiration_date','{$gsmarty_datepicker_format}');" >
+            <i class="far fa-calendar-alt tl-ico-action" role="button" tabindex="0" title="{$labels.show_calender}" onclick="showCal('expiration_date-cal','expiration_date','{$gsmarty_datepicker_format}');" onkeydown="if (event.key === 'Enter' || event.key === ' ') (event.preventDefault(), this.click());"></i>
 
 
-            <img title="{$labels.clear_date}" src="{$tlImages.clear}"
-                  onclick="javascript:var x = document.getElementById('expiration_date'); x.value = '';" >
+            <i class="fas fa-times-circle tl-ico-clear" role="button" tabindex="0" title="{$labels.clear_date}" onclick="javascript:var x = document.getElementById('expiration_date'); x.value = '';" onkeydown="if (event.key === 'Enter' || event.key === ' ') (event.preventDefault(), this.click());"></i>
             <div id="expiration_date-cal" style="position:absolute;width:240px;left:300px;z-index:1;"></div>
 
           </td>

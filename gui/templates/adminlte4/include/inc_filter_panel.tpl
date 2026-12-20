@@ -389,7 +389,7 @@
 
     {if $control->filters.filter_assigned_user}
     <tr>
-      <td>{$labels.filter_owner}<img src="{$tlImages.info_small}" title="{$labels.tester_works_with_settings}"></td>
+      <td>{$labels.filter_owner}<i class="fas fa-info-circle tl-ico-info" title="{$labels.tester_works_with_settings}"></i></td>
       <td>
 
       {if $control->advanced_filter_mode}

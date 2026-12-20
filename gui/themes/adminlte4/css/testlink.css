@@ -1767,9 +1767,6 @@ html:not(.tl-ui) .tl-nav-m3 { margin: 3px; }
   width: 12rem;
   margin: 0;                 /* legacy: 4px top margin on every control */
 }
-.tl-search-field > img {
-  cursor: pointer;
-}
 
 /* "check / uncheck all" toggle above each checkbox group (was the toggle_all gif) */
 .tl-toggle-all {
@@ -1779,4 +1776,41 @@ html:not(.tl-ui) .tl-nav-m3 { margin: 3px; }
 }
 .tl-toggle-all:hover {
   color: var(--bs-link-hover-color);
+}
+
+/* ==========================================================================
+   Small icons (Font Awesome) that replaced the info / calendar / clear images
+   Used by: search page, event viewer, user edit (expiration date), filter panel,
+   test plan urgency.
+   ========================================================================== */
+.tl-ico-info {
+  color: var(--bs-info);
+  font-size: .95rem;
+  cursor: help;
+  vertical-align: middle;
+}
+.tl-ico-action,
+.tl-ico-clear {
+  font-size: 1rem;
+  margin: 0 .2rem;
+  cursor: pointer;
+  vertical-align: middle;
+}
+.tl-ico-action {
+  color: var(--bs-primary);
+}
+.tl-ico-action:hover {
+  color: var(--bs-link-hover-color);
+}
+.tl-ico-clear {
+  color: var(--bs-danger);
+}
+.tl-ico-clear:hover {
+  color: var(--bs-danger-text-emphasis);
+}
+.tl-ico-action:focus-visible,
+.tl-ico-clear:focus-visible {
+  outline: 2px solid var(--bs-primary);
+  outline-offset: 2px;
+  border-radius: 50%;
 }

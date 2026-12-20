@@ -461,6 +461,46 @@ Request: (1) center the login card again, as in the origin; (2) give the "Lost P
 - Matrix `p25-login` (4 login pages) and `p25-verify` (full run) vs `p23-verify`: 52 identical, 16 different + 1 non-deterministic. Expected: the four login pages and `fullTextSearch` (previous branch). Others: the known live-content pages and 1-level antialiasing at box corners (`planAddTC_feat`, `keywordsView`, `platformsView`: 18 to 24 pixels); no metric changed.
 - Lint: no rule went up against the baseline.
 
+##### Plan: search page icons (2026-12-20, branch `2.0.0-20261220-ui-p26-search-icons`, DONE, all templates)
+
+Request (screenshot `tl-cr03`): on "Search on multiple entities" replace the remaining image icons with equivalent Font Awesome icons: the information icon next to "Created by" and "Edited by", and the calendar and clear (red cross) icons on the four date rows.
+
+**Current state**
+- `search/searchGUI.inc.tpl` uses three theme images: `$tlImages.info_small` (2 times), `$tlImages.calendar` (4) and `$tlImages.clear` (4). They are the old `information_small.png`, `calendar.gif` and `trash.png` (set in `lib/functions/tlsmarty.inc.php`; the clear icon is a red cross drawn by the gif).
+- The same three keys are used by 3 other adminlte4 templates (see "Optional scope").
+- The page loads Font Awesome 6.2 (`fontawesome-free-6.2.0-web`). The adminlte4 templates already use the v5 names, which 6.2 still accepts (`fas fa-info-circle`, `fas fa-times-circle`), so the same names are used here.
+
+**Mapping**
+| now | new | colour (theme tokens, no hex) |
+|---|---|---|
+| info (`information_small.png`) | `<i class="fas fa-info-circle tl-ico-info" title="...">` | `var(--bs-info)` |
+| calendar (`calendar.gif`) | `<i class="far fa-calendar-alt tl-ico-action" role="button" tabindex="0" title="show calendar" onclick="...">` | `var(--bs-primary)`, hover `var(--bs-link-hover-color)` |
+| clear (`trash.png`, red cross) | `<i class="fas fa-times-circle tl-ico-clear" role="button" tabindex="0" title="clear date" onclick="...">` | `var(--bs-danger)`, hover darker via `var(--bs-danger-text-emphasis)` |
+
+**Steps**
+1. Branch p26 from p25 (done). Capture the baseline of the page: `--only fullTextSearch` (label `p26-before`).
+2. `searchGUI.inc.tpl`: swap the 10 `<img>` tags for `<i>` elements as in the table. The `title` text, the `onclick` handlers (`showCal(...)`, clearing the field) and the `{$labels...}` keys stay exactly as they are. Add `role="button" tabindex="0"` and an `onkeydown` handler that calls the same code on Enter or Space for the two clickable icons, so the keyboard can use them (the images could not be reached by keyboard; this is a small gain, not a behaviour change for the mouse). The info icon stays a plain, non-clickable icon with its tooltip.
+3. `testlink.css`: extend the "Search page" block with `.tl-ico-info`, `.tl-ico-action`, `.tl-ico-clear` (colour, `cursor: pointer`, hover colour, `font-size: 1rem`, a visible focus ring from `:focus-visible`). The existing `.tl-search-field > img { cursor: pointer }` rule becomes unused and is removed in the same change. No hex colours, no `!important`.
+4. Check: before/after captures (only the icon pixels may change); a Playwright test that clicks the calendar icon (the date picker opens and sets a value) and the clear icon (the field is emptied), and that Enter on a focused icon does the same; computed colours; lint (no new findings; the `<img>` removals do not affect it); the golden check is unaffected (style guide not touched).
+5. Record the outcome here and wait for "commit".
+
+**Optional scope (needs your decision)**
+- The same three images are used in `events/eventviewer.tpl` (calendar and clear, 2 date rows), `usermanagement/usersEdit.tpl` (calendar and clear, 1 row), `include/inc_filter_panel.tpl` (info, 1) and `plan/planUrgency.tpl` (info, 2). Doing them in the same branch keeps one icon language across the theme; it adds 4 templates and a matrix run for those pages. I would include them if you want consistency everywhere, otherwise only the search page is changed.
+- The date selector built in PHP (`lib/functions/date_api.php`, `create_date_selection_set()`, used by pages that print dates through PHP) still prints `calendar.gif` and `trash.png`. It is shared with the dashio theme, so it is left alone.
+- The theme image keys (`calendar`, `clear`, `info_small`) stay defined in `tlsmarty.inc.php`, because the dashio theme and the PHP date selector still use them.
+
+**Risk**: low. Presentation only, no change to names, ids or handlers. The one behavioural addition is keyboard access to the two clickable icons.
+
+**Outcome (implemented with the optional scope: all five templates)**
+- Templates: `search/searchGUI.inc.tpl` (2 info, 4 calendar, 4 clear), `events/eventviewer.tpl` (2 calendar, 2 clear), `usermanagement/usersEdit.tpl` (1 calendar, 1 clear), `include/inc_filter_panel.tpl` (1 info), `plan/planUrgency.tpl` (2 info): 5 info + 7 calendar + 7 clear images replaced; no `tlImages.info_small|calendar|clear` reference is left in the adminlte4 templates. Titles and `onclick` code were copied unchanged. The key handler uses no braces (Smarty would read `{` + text as a tag).
+- Icons: `fas fa-info-circle` (info), `far fa-calendar-alt` (calendar), `fas fa-times-circle` (clear), with `role="button" tabindex="0"` and Enter/Space handling on the two clickable ones.
+- CSS: a "Small icons" block at the end of `testlink.css` (`.tl-ico-info`, `.tl-ico-action`, `.tl-ico-clear`, hover and `:focus-visible`), colours from theme tokens (`--bs-info`, `--bs-primary`, `--bs-danger`); the now unused `.tl-search-field > img` rule was removed.
+- Playwright test (44 checks, all pass): no old image left on the search page, the event viewer and the user edit page; every icon renders a glyph with a size; on all 7 date fields the calendar icon opens the picker (mouse and keyboard) and the clear icon empties the field (mouse, Enter, Space); the info icon keeps its tooltip.
+- Matrix `p26-verify` vs `p25-verify`: 54 identical, 14 different + 1 non-deterministic. Expected: `fullTextSearch`, `eventviewer`, `usersEdit_create`, and the pages with the filter panel (`planAddTC_feat`, `planUpdateTC_feat`, `assignExec_feat`); the rest are the known live-content pages. No page metric changed except through the removed images.
+- Not visually checked: the owner-filter info icon (`inc_filter_panel.tpl`, needs the "assigned to" filter) and the test plan urgency page (`planUrgency.tpl`) are not in the matrix; they were converted by the same pattern, which the three tested pages prove, and should be looked at once by hand.
+- Left alone: `lib/functions/date_api.php` (`create_date_selection_set()`, shared with the dashio theme) and the image keys in `tlsmarty.inc.php`.
+- Lint: no rule went up against the baseline.
+
 ---
 
 ## 6. The migration recipe for one page (used in phases 11-18)

@@ -118,13 +118,13 @@ Purpose: show search form
           <input type="text" name="created_by" id="created_by" 
                  value="{$gui->created_by|escape}"
                  size="{#AUTHOR_SIZE#}" maxlength="{#TCNAME_MAXLEN#}"/>
-          <img src="{$tlImages.info_small}" title="{$labels.search_created_by_ph|escape}">
+          <i class="fas fa-info-circle tl-ico-info" title="{$labels.search_created_by_ph|escape}"></i>
         </div>
         <div class="tl-search-field">
           <span class="tl-sf-label">{$labels.edited_by}</span>
           <input type="text" name="edited_by" id ="edited_by" value="{$gui->edited_by|escape}"
                  size="{#AUTHOR_SIZE#}" maxlength="{#TCNAME_MAXLEN#}" />
-          <img src="{$tlImages.info_small}" title="{$labels.search_created_by_ph|escape}">
+          <i class="fas fa-info-circle tl-ico-info" title="{$labels.search_created_by_ph|escape}"></i>
         </div>
       </td>
 
@@ -180,10 +180,8 @@ Purpose: show search form
           <input type="text" name="creation_date_from" id="creation_date_from" 
                  value="{$gui->creation_date_from|escape}" size="{#DATE_PICKER#}"
                  onclick="showCal('creation_date_from-cal','creation_date_from','{$gsmarty_datepicker_format}');" readonly />
-          <img title="{$labels.show_calendar}" src="{$tlImages.calendar}"
-               onclick="showCal('creation_date_from-cal','creation_date_from','{$gsmarty_datepicker_format}');" >
-          <img title="{$labels.clear_date}" src="{$tlImages.clear}"
-               onclick="javascript:var x = document.getElementById('creation_date_from'); x.value = '';" >
+          <i class="far fa-calendar-alt tl-ico-action" role="button" tabindex="0" title="{$labels.show_calendar}" onclick="showCal('creation_date_from-cal','creation_date_from','{$gsmarty_datepicker_format}');" onkeydown="if (event.key === 'Enter' || event.key === ' ') (event.preventDefault(), this.click());"></i>
+          <i class="fas fa-times-circle tl-ico-clear" role="button" tabindex="0" title="{$labels.clear_date}" onclick="javascript:var x = document.getElementById('creation_date_from'); x.value = '';" onkeydown="if (event.key === 'Enter' || event.key === ' ') (event.preventDefault(), this.click());"></i>
           <div id="creation_date_from-cal" style="position:absolute;width:240px;left:300px;z-index:1;"></div>
         </div>
 
@@ -192,10 +190,8 @@ Purpose: show search form
           <input type="text" name="creation_date_to" id="creation_date_to" value="{$gui->creation_date_to|escape}" 
                  size="{#DATE_PICKER#}"
                  onclick="showCal('creation_date_to-cal','creation_date_to','{$gsmarty_datepicker_format}');" readonly />
-          <img title="{$labels.show_calendar}" src="{$tlImages.calendar}"
-               onclick="showCal('creation_date_to-cal','creation_date_to','{$gsmarty_datepicker_format}');" >
-          <img title="{$labels.clear_date}" src="{$tlImages.clear}"
-               onclick="javascript:var x = document.getElementById('creation_date_to'); x.value = '';" >
+          <i class="far fa-calendar-alt tl-ico-action" role="button" tabindex="0" title="{$labels.show_calendar}" onclick="showCal('creation_date_to-cal','creation_date_to','{$gsmarty_datepicker_format}');" onkeydown="if (event.key === 'Enter' || event.key === ' ') (event.preventDefault(), this.click());"></i>
+          <i class="fas fa-times-circle tl-ico-clear" role="button" tabindex="0" title="{$labels.clear_date}" onclick="javascript:var x = document.getElementById('creation_date_to'); x.value = '';" onkeydown="if (event.key === 'Enter' || event.key === ' ') (event.preventDefault(), this.click());"></i>
           <div id="creation_date_to-cal" style="position:absolute;width:240px;left:300px;z-index:1;"></div>
         </div>
 
@@ -205,10 +201,8 @@ Purpose: show search form
                  value="{$gui->modification_date_from|escape}" 
                  size="{#DATE_PICKER#}"
                  onclick="showCal('modification_date_from-cal','modification_date_from','{$gsmarty_datepicker_format}');" readonly />
-          <img title="{$labels.show_calendar}" src="{$tlImages.calendar}"
-               onclick="showCal('modification_date_from-cal','modification_date_from','{$gsmarty_datepicker_format}');" >
-          <img title="{$labels.clear_date}" src="{$tlImages.clear}"
-               onclick="javascript:var x = document.getElementById('modification_date_from'); x.value = '';" >
+          <i class="far fa-calendar-alt tl-ico-action" role="button" tabindex="0" title="{$labels.show_calendar}" onclick="showCal('modification_date_from-cal','modification_date_from','{$gsmarty_datepicker_format}');" onkeydown="if (event.key === 'Enter' || event.key === ' ') (event.preventDefault(), this.click());"></i>
+          <i class="fas fa-times-circle tl-ico-clear" role="button" tabindex="0" title="{$labels.clear_date}" onclick="javascript:var x = document.getElementById('modification_date_from'); x.value = '';" onkeydown="if (event.key === 'Enter' || event.key === ' ') (event.preventDefault(), this.click());"></i>
           <div id="modification_date_from-cal" style="position:absolute;width:240px;left:300px;z-index:1;"></div>
         </div>
 
@@ -218,10 +212,8 @@ Purpose: show search form
                  value="{$gui->modification_date_to|escape}" 
                  size="{#DATE_PICKER#}"
                  onclick="showCal('modification_date_to-cal','modification_date_to','{$gsmarty_datepicker_format}');" readonly />
-          <img title="{$labels.show_calendar}" src="{$tlImages.calendar}"
-               onclick="showCal('modification_date_to-cal','modification_date_to','{$gsmarty_datepicker_format}');" >
-          <img title="{$labels.clear_date}" src="{$tlImages.clear}"
-               onclick="javascript:var x = document.getElementById('modification_date_to'); x.value = '';" >
+          <i class="far fa-calendar-alt tl-ico-action" role="button" tabindex="0" title="{$labels.show_calendar}" onclick="showCal('modification_date_to-cal','modification_date_to','{$gsmarty_datepicker_format}');" onkeydown="if (event.key === 'Enter' || event.key === ' ') (event.preventDefault(), this.click());"></i>
+          <i class="fas fa-times-circle tl-ico-clear" role="button" tabindex="0" title="{$labels.clear_date}" onclick="javascript:var x = document.getElementById('modification_date_to'); x.value = '';" onkeydown="if (event.key === 'Enter' || event.key === ' ') (event.preventDefault(), this.click());"></i>
           <div id="modification_date_to-cal" style="position:absolute;width:240px;left:300px;z-index:1;"></div>
         </div>
       </td>

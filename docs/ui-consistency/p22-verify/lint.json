@@ -1,0 +1,21 @@
+{
+  "totals": {
+    "inline-style": 490,
+    "font-tag": 0,
+    "bgcolor": 3,
+    "align-attr": 97,
+    "plain-button": 106,
+    "important": 2,
+    "hex-colour": 36
+  },
+  "up": [],
+  "down": [
+    {
+      "file": "gui/templates/adminlte4/plugins/pluginView.tpl",
+      "rule": "align-attr",
+      "was": 2,
+      "now": 0
+    }
+  ],
+  "baseline": true
+}

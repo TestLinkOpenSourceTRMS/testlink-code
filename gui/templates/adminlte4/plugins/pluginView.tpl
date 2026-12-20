@@ -42,14 +42,14 @@ Purpose: smarty template - Manage plugins
         <th width="30%">{$tlImages.sort_hint}{$labels.th_plugin}</th>
         <th width="40%" class="{$noSortableColumnClass}">{$labels.th_plugin_description}</th>
         <th width="20%" class="icon_cell">{$labels.th_plugin_version}</th>
-        <th class="icon_cell">{$labels.actions}</th>
+        <th class="icon_cell text-center">{$labels.actions}</th>
       </tr>
       {foreach from=$gui->installed_plugins item=plugin}
       <tr>
         <td>{$plugin.name}</td>
         <td>{$plugin.description}</td>
         <td>{$plugin.version}</td>
-        <td align="center">[<a href="#" onClick="return uninstallPlugin({$plugin.id})">Uninstall</a>]</td>
+        <td class="text-center">[<a href="#" onClick="return uninstallPlugin({$plugin.id})">Uninstall</a>]</td>
       </tr>
     {/foreach}
   </table>
@@ -65,14 +65,14 @@ Purpose: smarty template - Manage plugins
         <th width="30%">{$tlImages.sort_hint}{$labels.th_plugin}</th>
         <th width="40%" class="{$noSortableColumnClass}">{$labels.th_plugin_description}</th>
         <th width="20%" class="icon_cell">{$labels.th_plugin_version}</th>
-        <th class="icon_cell">{$labels.actions}</th>
+        <th class="icon_cell text-center">{$labels.actions}</th>
       </tr>
       {foreach from=$gui->available_plugins item=plugin}
       <tr>
         <td>{$plugin.name}</td>
         <td>{$plugin.description}</td>
         <td>{$plugin.version}</td>
-        <td align="center">[<a href="#" onClick="return installPlugin('{$plugin.name}')">Install</a>]</td>
+        <td class="text-center">[<a href="#" onClick="return installPlugin('{$plugin.name}')">Install</a>]</td>
       </tr>
       {/foreach}
     </table>

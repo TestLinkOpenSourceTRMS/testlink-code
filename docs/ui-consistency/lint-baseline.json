@@ -12,6 +12,18 @@
     "important": 2,
     "hex-colour": 36
    }
+  },
+  {
+   "date": "2026-12-20",
+   "totals": {
+    "inline-style": 490,
+    "font-tag": 0,
+    "bgcolor": 3,
+    "align-attr": 97,
+    "plain-button": 106,
+    "important": 2,
+    "hex-colour": 36
+   }
   }
  ],
  "files": {
@@ -258,9 +270,6 @@
   },
   "gui/templates/adminlte4/platforms/platformsView.tpl": {
    "inline-style": 1
-  },
-  "gui/templates/adminlte4/plugins/pluginView.tpl": {
-   "align-attr": 2
   },
   "gui/templates/adminlte4/project/fix_tplans.tpl": {
    "inline-style": 1,
@@ -568,7 +577,7 @@
   "inline-style": 490,
   "font-tag": 0,
   "bgcolor": 3,
-  "align-attr": 99,
+  "align-attr": 97,
   "plain-button": 106,
   "important": 2,
   "hex-colour": 36

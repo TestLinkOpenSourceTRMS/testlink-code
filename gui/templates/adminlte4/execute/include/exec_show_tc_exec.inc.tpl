@@ -45,14 +45,14 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
 
 		<div id="{$div_id}" name="{$div_id}" class="exec_additional_info">
       <br />
-      <div class="exec_testsuite_details" style="width:95%;">
+      <div class="exec_testsuite_details">
       <span class="legend_container">{$labels.details}</span><br />
 		  {if $gui->testDesignEditorType == 'none'}{$tsuite_info[$tc_id].details|nl2br}{else}{$tsuite_info[$tc_id].details}{/if}
 		  </div>
 
 		  {if $ts_cf_smarty[$tc_id] != ''}
 		    <br />
-		    <div class="custom_field_container" style="border-color:black;width:95%;">
+		    <div class="custom_field_container tl-cf">
          {$ts_cf_smarty[$tc_id]}
         </div>
 		  {/if}
@@ -64,8 +64,8 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
 		             attach_downloadOnly=true
 			        	 attach_attachmentInfos=$gui->tSuiteAttachments[$tc_exec.tsuite_id]
 			        	 attach_inheritStyle=1
-			        	 attach_tableClassName="none"
-				         attach_tableStyles="background-color:#ffffcc;width:100%"}
+			        	 attach_tableClassName="bordered"
+				         attach_tableStyles=""}
 	    {/if}
 	    <br />
     </div>
@@ -92,7 +92,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
 		<div id="execution_history" class="exec_history">
   		<div class="exec_history_title">
       {if $gui->issueTrackerIntegrationOn}
-        <a style="font-weight:normal" target="_blank" href="{$gui->createIssueURL}">
+        <a target="_blank" href="{$gui->createIssueURL}">
           <img src="{$tlImages.bug}" title="{$gui->accessToIssueTracker|escape}"> 
         </a>
       {/if}
@@ -132,10 +132,10 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
      			{$labels.exec_status} {$title_sep} {localize_tc_status s=$status_code}
 
           {if $gui->issueTrackerIntegrationOn}
-            <span style="background: white;padding: 6px 15px 6px 40px;">
+            <span class="tl-exec-chip">
                 <a href="javascript:open_bug_add_window({$gui->tproject_id},
                 {$gui->tplan_id},{$abs_last_exec.id},{$abs_last_exec.execution_id},0,'link')">
-                <img src="{$tlImages.bug_link_tl_to_bts}" title="{$labels.bug_link_tl_to_bts}" style="border:none" /></a>
+                <img src="{$tlImages.bug_link_tl_to_bts}" title="{$labels.bug_link_tl_to_bts}" /></a>
             </span>
           {/if}
 
@@ -163,7 +163,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
         };
         panel_init_functions.push(panel_init);
         </script>
-        <div id="latest_exec_any_build_notes" style="margin:8px;">
+        <div id="latest_exec_any_build_notes">
         </div>
         <hr>
         {/if}
@@ -200,42 +200,42 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
 
 		  <table cellspacing="0" class="exec_history">
 			 <tr>
-				<th style="text-align:left">{$labels.date_time_run}</th>
+				<th>{$labels.date_time_run}</th>
         
 				{if $gui->history_on == 0 || $cfg->exec_cfg->show_history_all_builds}
-				  <th style="text-align:left">{$labels.build}</th>
+				  <th>{$labels.build}</th>
 				{/if}
 
 				{if $gui->has_platforms && 
 				    ($gui->history_on == 0 || $cfg->exec_cfg->show_history_all_platforms)}
 					{$my_colspan=$my_colspan+1}
-				  <th style="text-align:left">{$labels.platform}</th>
+				  <th>{$labels.platform}</th>
 				{/if}
-				<th style="text-align:left">{$labels.test_exec_by}</th>
-				<th style="text-align:center">{$labels.exec_status}</th>
-        <th style="text-align:right" title="{$labels.execution_duration}">{$labels.execution_duration_short}</th>
-        <th style="text-align:center" title="{$labels.testcaseversion}">{$labels.version}</th>
+				<th>{$labels.test_exec_by}</th>
+				<th class="tl-cell-center">{$labels.exec_status}</th>
+        <th class="tl-cell-right" title="{$labels.execution_duration}">{$labels.execution_duration_short}</th>
+        <th class="tl-cell-center" title="{$labels.testcaseversion}">{$labels.version}</th>
 				
 				{* show attachments column even if all builds are closed *}
 				{if $attachment_model->show_upload_column && $can_manage_attachments}
-						<th style="text-align:center">&nbsp;</th>
+						<th class="tl-cell-center">&nbsp;</th>
 				{else}		
             {$my_colspan=$my_colspan-1}
         {/if}
 
 				{if $gui->issueTrackerIntegrationOn}
-          <th style="text-align:left">{$labels.bug_mgmt}</th>
+          <th>{$labels.bug_mgmt}</th>
           {$my_colspan=$my_colspan+1}
         {/if}
 
 		{if $can_delete_exec}
-          <th style="text-align:left">&nbsp;</th>
+          <th>&nbsp;</th>
           {$my_colspan=$my_colspan+1}
         {/if}
 
-       <th style="text-align:left">{$labels.run_mode}</th>
+       <th>{$labels.run_mode}</th>
 
-       <th style="text-align:left">&nbsp;</th>
+       <th>&nbsp;</th>
 
        {$my_colspan=$my_colspan+2}
   		 </tr>
@@ -243,18 +243,17 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
     {* --------------------------------------------------------------- *}
 			{foreach item=tc_old_exec from=$gui->other_execs.$tcversion_id}
   	     {$tc_status_code=$tc_old_exec.status}
-			{cycle values='#eeeeee,#d0d0d0' assign="bg_color"}
-			<tr style="border-top:1px solid black; background-color: {$bg_color}">
+			<tr class="tl-row-alt">
   			  <td>
           {* Check also that Build is Open *}
   			  {if $can_edit_exec_notes && $tc_old_exec.build_is_open}
-  		      <img src="{$tlImages.note_edit}" style="vertical-align:middle" 
+  		      <img src="{$tlImages.note_edit}" 
   		           title="{$labels.edit_execution}" onclick="javascript: openExecEditWindow(
   		           {$tc_old_exec.execution_id},{$tc_old_exec.id},{$gui->tplan_id},{$gui->tproject_id});">
   		      {else}
   		         {if $can_edit_exec_notes}
   		            <img src="{$tlImages.note_edit_greyed}" 
-  		                 style="vertical-align:middle" title="{$labels.closed_build}">
+  		                 title="{$labels.closed_build}">
   		         {/if}
  			  {/if}
   			  {localize_timestamp ts=$tc_old_exec.execution_ts}
@@ -282,8 +281,8 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
             {$deletedUserString}
   				{/if}  
   				</td>
-  				<td class="{$tlCfg->results.code_status.$tc_status_code}" 
-              style="text-align:center" title="(ID:{$tc_old_exec.execution_id})">
+  				<td class="{$tlCfg->results.code_status.$tc_status_code} tl-cell-center"
+              title="(ID:{$tc_old_exec.execution_id})">
   				    {localize_tc_status s=$tc_old_exec.status}
   				</td>
   				
@@ -292,9 +291,9 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
 	               version number used when this execution was recorded.
       	  *}
 
-          <td style="text-align:right">{$tc_old_exec.execution_duration}</td>
+          <td class="tl-cell-right">{$tc_old_exec.execution_duration}</td>
 
-  				<td  style="text-align:center">{$tc_old_exec.tcversion_number}</td>
+  				<td class="tl-cell-center">{$tc_old_exec.tcversion_number}</td>
 
 		  {* adjusted if statement to show executions properly if execution history was configured *}
           {if ($attachment_model->show_upload_column && !$att_download_only && 
@@ -304,7 +303,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
       			  <td align="center"><a href="javascript:openFileUploadWindow({$tc_old_exec.execution_id},'executions')">
       			    <img src="{$tlImages.upload}" title="{$labels.alt_attachment_mgmt}"
       			         alt="{$labels.alt_attachment_mgmt}"
-      			         style="border:none" /></a>
+      			         /></a>
               </td>
 			  {else}
 			  	{if $attachment_model->show_upload_column && $can_manage_attachments}
@@ -319,17 +318,17 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
        		  {if $tc_old_exec.build_is_open}
        		    <a href="javascript:open_bug_add_window({$gui->tproject_id},
               {$gui->tplan_id},{$tc_old_exec.id},{$tc_old_exec.execution_id},0,'link')">
-       		    <img src="{$tlImages.bug_link_tl_to_bts}" title="{$labels.bug_link_tl_to_bts}" style="border:none" /></a>
+       		    <img src="{$tlImages.bug_link_tl_to_bts}" title="{$labels.bug_link_tl_to_bts}" /></a>
        		    &nbsp;&nbsp;
               {if $gui->tlCanCreateIssue}
        		  	  <a href="javascript:open_bug_add_window({$gui->tproject_id},{$gui->tplan_id},{$tc_old_exec.id},{$tc_old_exec.execution_id},0,'create')">
-      			    <img src="{$tlImages.bug_create_into_bts}" title="{$labels.bug_create_into_bts}" style="border:none" /></a>
+      			    <img src="{$tlImages.bug_create_into_bts}" title="{$labels.bug_create_into_bts}" /></a>
               {/if}
        		  {else}
-       		    <img src="{$tlImages.bug_link_tl_to_bts_disabled}" title="{$labels.bug_link_tl_to_bts}" style="border:none" /></a>
+       		    <img src="{$tlImages.bug_link_tl_to_bts_disabled}" title="{$labels.bug_link_tl_to_bts}" /></a>
        		    &nbsp;&nbsp;
               {if $gui->tlCanCreateIssue}
-       		  	  <img src="{$tlImages.bug_create_into_bts_disabled}" title="{$labels.bug_create_into_bts}" style="border:none" /></a>
+       		  	  <img src="{$tlImages.bug_create_into_bts_disabled}" title="{$labels.bug_create_into_bts}" /></a>
               {/if}
             {/if} 
        		  </td>
@@ -341,7 +340,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
     	         	<a href="javascript:confirm_and_submit(msg,'execSetResults','exec_to_delete',
              	                                       {$tc_old_exec.execution_id},'do_delete',1);">
       			    <img src="{$tlImages.delete}" title="{$labels.img_title_delete_execution}"
-      			         style="border:none" /></a>
+      			         /></a>
       			 </td>
       			{else}
       				{if $can_delete_exec}
@@ -354,10 +353,10 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
        		<td class="icon_cell" align="center">
        		  {if $tc_old_exec.execution_run_type == $smarty.const.TESTCASE_EXECUTION_TYPE_MANUAL}
       		    <img src="{$tlImages.testcase_execution_type_manual}" title="{$labels.execution_type_manual}"
-      		            style="border:none" />
+      		            />
        		  {else}
       		    <img src="{$tlImages.testcase_execution_type_automatic}" title="{$labels.execution_type_auto}"
-      		            style="border:none" />
+      		            />
        		  {/if}
           </td>
 
@@ -393,15 +392,15 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
         };
         panel_init_functions.push(panel_init);
   			</script>
-			<tr style="background-color: {$bg_color}">
+			<tr class="tl-row-alt">
   			 <td colspan="{$my_colspan}" id="exec_notes_container_{$tc_old_exec.execution_id}"
-  			     style="padding:5px 5px 5px 5px;">
+  			    
   			 </td>
    			</tr>
  			  {/if}
 
   			{* Custom field values  *}
-			<tr style="background-color: {$bg_color}">
+			<tr class="tl-row-alt">
   			<td colspan="{$my_colspan}">
   				{$execID=$tc_old_exec.execution_id}
   				{$cf_value_info=$gui->other_exec_cfields[$execID]}
@@ -413,7 +412,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
 
   		{* Attachments *}
 			{if isset($gui->attachments[$execID]) }
-      <tr style="background-color: {$bg_color}">
+      <tr class="tl-row-alt">
   			<td colspan="{$my_colspan}">
   				{$execID=$tc_old_exec.execution_id}
       
@@ -434,7 +433,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
 
         {* Execution Bugs (if any) *}
         {if isset($gui->bugs[$execID])}
-		<tr style="background-color: {$bg_color}">
+		<tr class="tl-row-alt">
    			<td colspan="{$my_colspan}">
    				{include file="inc_show_bug_table.tpl"
    			         	 bugs_map=$gui->bugs[$execID]
@@ -459,10 +458,10 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
     {/if}
     <div class="{$theClass}">
     {if '' !== $hasNewestVersionMsg}  
-      <div style="text-align: center;">{$hasNewestVersionMsg}</div>
+      <div class="tl-msg-center">{$hasNewestVersionMsg}</div>
 
       {if $gui->hasNewestVersion} 
-        <div style="text-align: center;">
+        <div class="tl-msg-center">
           <input type="hidden" 
                  id="TCVToUpdate" name="TCVToUpdate"
                  value="{$gui->tcversionSet}">
@@ -484,9 +483,9 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
     {$labels.title_test_case}&nbsp;{$gui->tcasePrefix|escape}{$cfg->testcase_cfg->glue_character}{$tc_exec.tc_external_id|escape} :: {$labels.version}: {$tc_exec.version} :: {$tc_exec.name|escape}
     <br />
         {if $tc_exec.assigned_user == ''}
-          <img src="{$tlImages.warning}" style="border:none" />&nbsp;{$labels.has_no_assignment}
+          <img src="{$tlImages.warning}" />&nbsp;{$labels.has_no_assignment}
         {else}
-          <img src="{$tlImages.user}" style="border:none" />&nbsp;
+          <img src="{$tlImages.user}" />&nbsp;
           {$labels.assigned_to}{$title_sep}{$tc_exec.assigned_user|escape}
         {/if}
     </div>

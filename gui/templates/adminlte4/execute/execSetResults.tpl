@@ -119,7 +119,7 @@ file_upload_ko,pleaseOpenTSuite'}
 
 {$exportAction="lib/execute/execExport.php?tplan_id="}
 
-{include file="inc_head.tpl" popup='yes' openHead='yes' jsValidate="yes" editorType=$gui->editorType}
+{include file="inc_head.tpl" popup='yes' openHead='yes' jsValidate="yes" editorType=$gui->editorType uiv2="yes"}
 
 {include file="{$tplConfig['execSetResultsJS.inc']}"}
 
@@ -198,7 +198,7 @@ file_upload_ko,pleaseOpenTSuite'}
 		<div class="error">{$gui->user_feedback}</div>
 	{/if}
   {if $gui->build_is_open == 0}
-  <div class="messages" style="align:center;">
+  <div class="messages tl-msg-center">
      {$labels.build_is_closed}<br />
      {$labels.test_cases_cannot_be_executed}
   </div>
@@ -310,7 +310,7 @@ file_upload_ko,pleaseOpenTSuite'}
 
   <div id="{$div_id}" class="exec_additional_info">
     {if $gui->testPlanEditorType == 'none'}{$gui->testplan_notes|nl2br}{else}{$gui->testplan_notes}{/if}
-    {if $gui->testplan_cfields neq ''} <div id="cfields_testplan" class="custom_field_container">{$gui->testplan_cfields}</div>{/if}
+    {if $gui->testplan_cfields neq ''} <div id="cfields_testplan" class="custom_field_container tl-cf">{$gui->testplan_cfields}</div>{/if}
   </div>
   {* ---------------------------------------------------------------- *}
 
@@ -346,12 +346,12 @@ file_upload_ko,pleaseOpenTSuite'}
 
   <div id="{$div_id}" class="exec_additional_info">
     {if $gui->buildEditorType == 'none'}{$gui->build_notes|nl2br}{else}{$gui->build_notes}{/if}
-    {if $gui->build_cfields != ''} <div id="cfields_build" class="custom_field_container">{$gui->build_cfields}</div>{/if}
+    {if $gui->build_cfields != ''} <div id="cfields_build" class="custom_field_container tl-cf">{$gui->build_cfields}</div>{/if}
   </div>
 
   {* ------------------------------------------------------- *}
   {if $gui->map_last_exec eq ""}
-     <div class="messages" style="text-align:center"> {$labels.no_data_available}</div>
+     <div class="messages tl-msg-center">{$labels.no_data_available}</div>
   {else}
       {if $gui->grants->execute == 1 and $gui->build_is_open == 1}
         {$input_enabled_disabled=""}

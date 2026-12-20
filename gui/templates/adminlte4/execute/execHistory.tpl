@@ -9,7 +9,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
              edit_execution,display_only_active_test_plans,access_test_steps_exec'}
 
 
-{include file="inc_head.tpl" openHead='yes'}
+{include file="inc_head.tpl" openHead='yes' uiv2="yes"}
 {include file="inc_ext_js.tpl"}
 
 {*  Initialize note panels. 
@@ -49,35 +49,34 @@ function load_notes(panel,exec_id)
       <input type="checkbox"
              id="onlyActiveTestPlans" name="onlyActiveTestPlans"
              {if $gui->onlyActiveTestPlans} checked {/if}
-             style="font-size: 90%;" onclick="this.form.submit()"/>
+             onclick="this.form.submit()"/>
     </form>
 
     <table cellspacing="0" class="exec_history">
       <tr>
-        <th style="text-align:left">{$labels.date_time_run}</th>
-        <th style="text-align:left">{$labels.testplan}</th>
-        <th style="text-align:left">{$labels.build}</th>
+        <th>{$labels.date_time_run}</th>
+        <th>{$labels.testplan}</th>
+        <th>{$labels.build}</th>
         {if $gui->displayPlatformCol}
           {assign var="my_colspan" value=$my_colspan+1}
-          <th style="text-align:left">{$labels.platform}</th>
+          <th>{$labels.platform}</th>
         {/if}
-        <th style="text-align:left">{$labels.test_exec_by}</th>
-        <th style="text-align:center">{$labels.exec_status}</th>
-        <th style="text-align:center">{$labels.testcaseversion}</th>
-        <th style="text-align:left"><nobr>{$labels.run_mode}</nobr></th>
+        <th>{$labels.test_exec_by}</th>
+        <th class="tl-cell-center">{$labels.exec_status}</th>
+        <th class="tl-cell-center">{$labels.testcaseversion}</th>
+        <th><nobr>{$labels.run_mode}</nobr></th>
         {if $tlCfg->exec_cfg->steps_exec }
-        <th style="text-align:left"><nobr>&nbsp;</nobr></th>
+        <th><nobr>&nbsp;</nobr></th>
         {/if}
       </tr>
     
       {* Table data *}
       {foreach item=tcv_exec_set from=$gui->execSet}
         {foreach item=tcv_exec from=$tcv_exec_set}
-          {cycle values='#eeeeee,#d0d0d0' assign="bg_color"}
-          <tr style="border-top:1px solid black; background-color: {$bg_color}">
+                    <tr class="tl-row-alt">
             <td>
               {if $gui->grants->exec_edit_notes[$tcv_exec.testplan_id]}
-                <img src="{$smarty.const.TL_THEME_IMG_DIR}/note_edit.png" style="vertical-align:middle" 
+                <img src="{$smarty.const.TL_THEME_IMG_DIR}/note_edit.png" 
                      title="{$labels.edit_execution}" onclick="javascript: openExecEditWindow(
                      {$tcv_exec.execution_id},{$tcv_exec.id},{$tcv_exec.testplan_id},{$gui->tproject_id});">
               {/if}
@@ -97,18 +96,18 @@ function load_notes(panel,exec_id)
             {$tcv_exec.tester_login|escape}
             </td>
             {assign var="tc_status_code" value=$tcv_exec.status}
-            <td class="{$tlCfg->results.code_status.$tc_status_code}" style="text-align:center">
+            <td class="{$tlCfg->results.code_status.$tc_status_code} tl-cell-center">
                 {localize_tc_status s=$tcv_exec.status}
             </td>
-            <td  style="text-align:center">{$tcv_exec.tcversion_number}</td>
+            <td class="tl-cell-center">{$tcv_exec.tcversion_number}</td>
     
             <td class="icon_cell" align="center">
             {if $tcv_exec.execution_run_type == $smarty.const.TESTCASE_EXECUTION_TYPE_MANUAL}
             <img src="{$smarty.const.TL_THEME_IMG_DIR}/user.png" title="{$labels.execution_type_manual}"
-                 style="border:none" />
+ />
             {else}
             <img src="{$smarty.const.TL_THEME_IMG_DIR}/bullet_wrench.png" title="{$labels.execution_type_auto}"
-                 style="border:none" />
+ />
             {/if}
             </td>
           {if $tlCfg->exec_cfg->steps_exec }
@@ -146,14 +145,14 @@ function load_notes(panel,exec_id)
               panel_init_functions.push(panel_init);
               {/literal}
             </script>
-          <tr style="background-color: {$bg_color}">
+          <tr class="tl-row-alt">
               <td colspan="{$my_colspan}" id="exec_notes_container_{$tcv_exec.execution_id}"
-                  style="padding:5px 5px 5px 5px;">
+                 
               </td>
             </tr>
           {/if}
     
-          <tr style="background-color: {$bg_color}">
+          <tr class="tl-row-alt">
           <td colspan="{$my_colspan}">
             {if isset($gui->cfexec[$tcv_exec.execution_id])}
               {assign var="cf_value_info" value=$gui->cfexec[$tcv_exec.execution_id]}
@@ -163,7 +162,7 @@ function load_notes(panel,exec_id)
           </tr>
     
           {* Attachments *}
-          <tr style="background-color: {$bg_color}">
+          <tr class="tl-row-alt">
             <td colspan="{$my_colspan}">
             {if isset($gui->attachments[$tcv_exec.execution_id])}
               {assign var="attach_info" value=$gui->attachments[$tcv_exec.execution_id]}
@@ -184,7 +183,7 @@ function load_notes(panel,exec_id)
     
           
           {if isset($gui->bugs[$tcv_exec.execution_id])}
-            <tr style="background-color: {$bg_color}">
+            <tr class="tl-row-alt">
             <td colspan="{$my_colspan}">
               {include file="inc_show_bug_table.tpl"
               bugs_map=$gui->bugs[$tcv_exec.execution_id] can_delete=0 exec_id=$tcv_exec.execution_id}

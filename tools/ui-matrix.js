@@ -117,6 +117,19 @@ const PAGES = [
   { name: 'reqView',                area: 'F4', scope: 'project', url: 'lib/requirements/reqView.php?requirement_id=25', probe: true },
   { name: 'reqEdit_create',         area: 'F4', scope: 'project', url: 'lib/requirements/reqEdit.php?doAction=create&req_spec_id=23', probe: true },
   { name: 'reqCompareVersions',     area: 'F4', scope: 'project', url: 'lib/requirements/reqCompareVersions.php?requirement_id=25', probe: true },
+  // --- Phase 17: execution area (execute/*) ---
+  // executeTest_feat (above) already captures the navigator + dashboard frames;
+  // the rows below probe the standalone documents (all popups or post-action pages).
+  // tcversion 22 / tc 4 / build 1 / tplan 2 are the live data of this dev DB.
+  // 4 executions are seeded for tcversion 22 (one per status p/f/b/p) so the
+  // history tables and the notes / edit forms render with data (exec id 4 = the
+  // newest, used for execNotes / editExecution).
+  { name: 'execSetResults_exec',  area: 'F7', scope: 'plan', url: 'lib/execute/execSetResults.php?version_id=22&level=testcase&id=4&tplan_id=2&setting_build=1&setting_platform=0&caller=tree', probe: true },
+  { name: 'execHistory_tc',       area: 'F7', scope: 'plan', url: 'lib/execute/execHistory.php?tcase_id=4&tproject_id=1', probe: true },
+  { name: 'execNotes_exec',       area: 'F7', scope: 'plan', url: 'lib/execute/execNotes.php?do=view&exec_id=4', probe: true },
+  { name: 'editExecution_exec',   area: 'F7', scope: 'plan', url: 'lib/execute/editExecution.php?do=edit&exec_id=4&tcversion_id=22&tplan_id=2', probe: true },
+  { name: 'bugAdd_exec',          area: 'F7', scope: 'plan', url: 'lib/execute/bugAdd.php?user_action=add&tcversion_id=22&tplan_id=2&tproject_id=1', probe: true },
+  { name: 'execExport_exec',      area: 'F7', scope: 'plan', url: 'lib/execute/execExport.php?do=export&export=spreadsheet&tcversion=22', probe: true },
 ];
 
 const abs = (u) => /^https?:/i.test(u) ? u : BASE + u.replace(/^\/+/, '');

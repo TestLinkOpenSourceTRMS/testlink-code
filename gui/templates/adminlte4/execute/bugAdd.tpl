@@ -2,7 +2,7 @@
 TestLink Open Source Project - http://testlink.sourceforge.net/ 
 @filesource bugAdd.tpl
 *}
-{include file="inc_head.tpl"}
+{include file="inc_head.tpl" uiv2="yes"}
 
 {$cfg_section=$smarty.template|basename|replace:".tpl":""}
 {config_load file="input_dimensions.conf" section=$cfg_section}
@@ -30,7 +30,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
 
     {if $gui->user_action == 'link' || $gui->user_action == 'add_note'}
       <p>
-      <a style="font-weight:normal" target="_blank" href="{$gui->issueTrackerCfg->createIssueURL}">
+      <a target="_blank" href="{$gui->issueTrackerCfg->createIssueURL}">
       {$labels.link_bts_create_bug}({$gui->issueTrackerCfg->VerboseID|escape})</a>
       </p>  
       <p class="label">{$gui->issueTrackerCfg->VerboseType|escape} {$labels.bug_id}

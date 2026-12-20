@@ -5,7 +5,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
 
 
 *}
-{include file="inc_head.tpl" openHead='yes' editorType=$gui->editorType}
+{include file="inc_head.tpl" openHead='yes' editorType=$gui->editorType uiv2="yes"}
 {include file="inc_ext_js.tpl"}
 
 {* need by refresh on upload logic used when this template is called while executing *}
@@ -37,8 +37,7 @@ var {$gui->dialogName} = new std_dialog();
       {if $gui->cfields_exec neq ''}
       <tr>
           <td colspan="2">
-            <div id="cfields_exec" class="custom_field_container" 
-              style="background-color:#dddddd;">{$gui->cfields_exec}
+            <div id="cfields_exec" class="custom_field_container tl-cf">{$gui->cfields_exec}
             </div>
           </td>
       </tr>

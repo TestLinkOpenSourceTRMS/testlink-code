@@ -13,13 +13,13 @@ Author : franciscom
 
   		<table class="no-border">
   		<tr>
-  			<td style="text-align: center;">
+  			<td class="tl-col-notes-70">
   				<div class="title">{$args_labels.test_exec_notes}</div>
           {$args_webeditor} 
   			</td>
-  			<td valign="top" style="width: 30%;">			
+  			<td valign="top" class="tl-col-result-30">			
     				{* status of test *}
-      			<div class="title" style="text-align: center;">
+      			<div class="title tl-msg-center">
             {if $args_save_type == 'bulk'} {$args_labels.test_exec_result} {else} &nbsp; {/if}
             </div>
 
@@ -113,8 +113,7 @@ Author : franciscom
     		</tr>
         {if $args_save_type == 'bulk' && $args_execution_time_cfields != ''}
           <tr><td colspan="2">
-  					<div id="cfields_exec_time_tcversionid_{$args_tcversion_id}" class="custom_field_container" 
-  						style="background-color:#dddddd;">
+  					<div id="cfields_exec_time_tcversionid_{$args_tcversion_id}" class="custom_field_container tl-cf">
             {$args_labels.testcase_customfields}
             {$args_execution_time_cfields.0} {* 0 => bulk *}
             </div> 
@@ -202,7 +201,7 @@ Author : franciscom
       </table>
       
       </br>
-      <div class="messages" style="align:center;">
+      <div class="messages tl-msg-center">
       {$args_labels.exec_not_run_result_note}
       </div>
 

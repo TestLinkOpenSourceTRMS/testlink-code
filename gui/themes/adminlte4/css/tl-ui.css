@@ -52,6 +52,9 @@
   --tl-table-head: var(--bs-primary);
   --tl-table-head-text: #fff;
   --tl-checkbox-border: #6c757d;  /* dark enough to see on white */
+
+  /* table zebra (execution history): the legacy #eeeeee / #d0d0d0 cycle, as one token */
+  --tl-zebra: #f1f5f9;
 }
 
 /* ==========================================================================
@@ -1388,4 +1391,166 @@ html.tl-ui .bug-summary td {
   color: #111827;
   font-variant-numeric: tabular-nums;
   padding: 8px 18px 0;
+}
+
+/* ================================================================
+   Execution pages (execSetResults / execHistory / their includes)
+   ================================================================
+   The execution area is the most-used one in TestLink: the execSetResults
+   popup shows, per test case, the notes / status controls, the full history
+   of executions, and the last execution of any build. The legacy theme
+   draws it with inline styles (a black row border and a #eeeeee / #d0d0d0
+   zebra on every <tr>, text-align on every th/td, a 95%-width border box
+   for the suite details, a #dddddd fill for the custom-field containers,
+   a tahoma 11px label for the plan / build / platform sections) and with
+   the dark status banners (darkgreen / firebrick / darkblue / black).
+   This section replaces the layout noise with the shared look; it does NOT
+   touch the status colours: the .passed / .failed / .blocked / .not_run /
+   .not_available / .unknown classes stay as they are (they are the semantic
+   signal of the area, same as Phase 15 left .passed / .failed alone).
+   - table.exec_history already gets the shared Phase 8 table look (white
+     header, light rows); on top of it: give the status / version columns
+     the centred look and the duration column the right-aligned look the
+     inline styles had, and let .tl-row-alt carry the zebra fill (the
+     templates used to hard-code #eeeeee / #d0d0d0 per <tr> + a black
+     border-top; the shared td border replaces that).
+   - .custom_field_container.tl-cf: the custom-field container. The legacy
+     rule is a white border (invisible on the white table cell); the
+     #dddddd inline fill the execution pages carried is the token fill
+     here (the class is added per container, so the other areas that use
+     the legacy look are untouched).
+   - .tl-msg-center: centred message block (replaces the invalid
+     "align:center" inline on div.messages and the centred "no data
+     available" note).
+   - .tl-kv-label: the small plan / build / platform section label of the
+     execDashboard (replaces the tahoma 11px blue bold inline).
+   - .tl-exec-chip: the issue-tracker chip on the last-execution banner
+     (replaces the background:white / padding inline).
+   - th.tl-cell-center / th.tl-cell-right + the td variants: the header
+     and cell alignment variants the templates used to hard-code per tag
+     (the Phase 8 rule forces left; duration is right-aligned with tabular
+     numerals).
+   - table.no-border: the notes / result controls grid (the legacy
+     no-border table was re-bordered with a "thick solid white" inline on
+     the image form); the notes / result column split moves to classes
+     (the image-based form is 75% / 25%, the text-based form 70% / 30%).
+   - .resultBox: the result status column of the execution form: one
+     block, same border as the shared panels (legacy: none - it was only
+     an outline drawn by the parent border).
+   - .exec_testsuite_details: the suite-details box (legacy: the width:95%
+     inline + the thin solid black border of testlink.css).
+   - table.bordered: the legacy "bordered" attachment table class (the
+     theme ships no rule for it, so the includes carried inline fills);
+     the class gets the shared card border instead.
+   The display:none inlines of the issue summary, the hidden submit
+   button and the toggled API-parameters block are functional toggle
+   state and stay in the templates (their JS toggles the style attribute
+   directly). The font-weight:normal inlines that neutralised the legacy
+   link weight are gone (the unclassed-link rule does not add weight). */
+html.tl-ui table.exec_history {
+  width: 100%;
+  margin: 0 0 1rem;
+}
+html.tl-ui table.exec_history th.tl-cell-center,
+html.tl-ui table.exec_history td.tl-cell-center,
+html.tl-ui .exec_test_spec td.tl-cell-center {
+  text-align: center;
+}
+html.tl-ui table.exec_history th.tl-cell-right,
+html.tl-ui table.exec_history td.tl-cell-right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+/* the zebra fill: the data rows (and the notes / cfield / attachment /
+   bug detail rows that share their colour) get the token on the <tr> itself.
+   The fill deliberately sits on the row, NOT on the > td cells: a cell that
+   carries its own semantic background (the status cell - .passed / .failed /
+   .blocked / ...) must keep that colour. A tr > td background rule beats the
+   unclassed status class on specificity and would repaint the status cell
+   zebra-grey, turning its white label invisible. The header row keeps the
+   shared head colour. */
+html.tl-ui table.exec_history tr.tl-row-alt,
+html.tl-ui .exec_test_spec tr.tl-row-alt {
+  background-color: var(--tl-zebra);
+}
+html.tl-ui table.exec_history td.icon_cell,
+html.tl-ui table.exec_history td img {
+  vertical-align: middle;
+}
+
+/* the custom-field container: the legacy one had a white border (invisible on
+   the white table cell) and a #dddddd inline fill on the execution pages */
+html.tl-ui .custom_field_container.tl-cf {
+  background: var(--bs-tertiary-bg);
+  border: 1px solid var(--tl-border);
+  border-radius: var(--tl-radius);
+  padding: var(--tl-space-2);
+  margin: var(--tl-space-2) 0;
+}
+
+/* centred message block (the legacy templates used the invalid "align:center"
+   inline on div.messages and text-align:center on the centred notes) */
+html.tl-ui .tl-msg-center {
+  text-align: center;
+}
+
+/* the small section label of the execDashboard (Test Plan / Platform / Build)
+   - replaces the tahoma 11px blue bold inline */
+html.tl-ui .tl-kv-label {
+  color: var(--bs-primary);
+  font-size: var(--tl-fs-sm);
+  font-weight: var(--tl-fw-heading);
+  margin: var(--tl-space-2) 0 var(--tl-space-1);
+}
+/* the issue-tracker chip on the last-execution banner (legacy:
+   background:white + a 40px left padding inline) */
+html.tl-ui .tl-exec-chip {
+  background: var(--tl-surface-card);
+  padding: .25rem .9rem .25rem 2.5rem;
+}
+
+/* the notes / result controls grid (exec_controls / exec_img_controls): the
+   legacy no-border table was re-bordered with a "thick solid white" inline
+   (and the cells carried width + border inlines); the notes / result
+   column split moves to classes (the image-based form is 75% / 25%, the
+   text-based form 70% / 30%) */
+html.tl-ui table.no-border {
+  border: 0;
+  margin: 0;
+}
+html.tl-ui table.no-border > tr > td,
+html.tl-ui table.no-border > tbody > tr > td {
+  border: 0;
+  vertical-align: top;
+}
+html.tl-ui table.no-border td.tl-col-notes-75 { width: 75%; }
+html.tl-ui table.no-border td.tl-col-result-25 { width: 25%; }
+html.tl-ui table.no-border td.tl-col-notes-70 { width: 70%; }
+html.tl-ui table.no-border td.tl-col-result-30 { width: 30%; }
+
+/* the result status column of the execution form: one block, same border as
+   the shared panels (legacy: none - only the parent border outlined it) */
+html.tl-ui .resultBox {
+  background: var(--tl-surface-card);
+  border: 1px solid var(--tl-border);
+  border-radius: var(--tl-radius-md);
+  padding: var(--tl-space-2) var(--tl-space-3);
+  margin: 0 0 var(--tl-space-3);
+}
+
+/* the test-suite details box of the execution popup (legacy: the width:95%
+   inline + the thin solid black border of testlink.css) */
+html.tl-ui .exec_testsuite_details {
+  border: 1px solid var(--tl-border);
+  border-radius: var(--tl-radius);
+  padding: var(--tl-space-2);
+  margin: 0 0 var(--tl-space-2);
+}
+
+/* the legacy "bordered" attachment table class - the theme ships no rule
+   for it, so the includes carried inline fills; the class gets the shared
+   card border instead (the fills were the .tl-cf look, not a table look) */
+html.tl-ui table.bordered {
+  border: 1px solid var(--tl-border);
+  border-radius: var(--tl-radius);
 }

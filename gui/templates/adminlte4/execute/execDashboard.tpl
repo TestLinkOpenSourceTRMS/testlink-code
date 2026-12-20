@@ -12,7 +12,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
 {$cfg_section=$smarty.template|basename|replace:".tpl":""}
 {config_load file="input_dimensions.conf" section=$cfg_section}
 
-{include file="inc_head.tpl" popup='yes' openHead='yes'}
+{include file="inc_head.tpl" popup='yes' openHead='yes' uiv2="yes"}
 {if #ROUND_EXEC_HISTORY# || #ROUND_TC_TITLE# || #ROUND_TC_SPEC#}
   {$round_enabled=1}
   <script language="JavaScript" src="{$basehref}gui/niftycube/niftycube.js" type="text/javascript"></script>
@@ -29,23 +29,23 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
 </h1>
 <div id="main_content" class="workBack">
   {if $gui->build_is_open == 0}
-    <div class="messages" style="align:center;">
+    <div class="messages tl-msg-center">
     {$labels.build_is_closed}<br />
     {$labels.test_cases_cannot_be_executed}
     </div>
     <br />
   {/if}
 
-  <div style="color: rgb(21, 66, 139);font-weight: bold;font-size: 11px;font-family: tahoma,arial,verdana,sans-serif;">
+  <div class="tl-kv-label">
   {$labels.testplan} {$gui->testplan_name|escape}
   </div>
   <div id="testplan_notes" class="exec_additional_info">
   {if $gui->testPlanEditorType == 'none'}{$gui->testplan_notes|nl2br}{else}{$gui->testplan_notes}{/if}
-  {if $gui->testplan_cfields neq ''} <div id="cfields_testplan" class="custom_field_container">{$gui->testplan_cfields}</div>{/if}
+  {if $gui->testplan_cfields neq ''} <div id="cfields_testplan" class="custom_field_container tl-cf">{$gui->testplan_cfields}</div>{/if}
   </div>
 
   {if $gui->platform_info.id > 0}
-    <div style="color: rgb(21, 66, 139);font-weight: bold;font-size: 11px;font-family: tahoma,arial,verdana,sans-serif;">
+    <div class="tl-kv-label">
     {$labels.platform} {$gui->platform_info.name|escape}
     </div>
     <div id="platform_notes" class="exec_additional_info">
@@ -53,12 +53,12 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
     </div>
   {/if}
 
-  <div style="color: rgb(21, 66, 139);font-weight: bold;font-size: 11px;font-family: tahoma,arial,verdana,sans-serif;">
+  <div class="tl-kv-label">
   {$labels.build} {$gui->build_name|escape}
   </div>
   <div id="build_notes" class="exec_additional_info">
   {if $gui->buildEditorType == 'none'}{$gui->build_notes|nl2br}{else}{$gui->build_notes}{/if}
-  {if $gui->build_cfields != ''} <div id="cfields_build" class="custom_field_container">{$gui->build_cfields}</div>{/if}
+  {if $gui->build_cfields != ''} <div id="cfields_build" class="custom_field_container tl-cf">{$gui->build_cfields}</div>{/if}
   </div>
 
   <img class="clickable" src="{$tlImages.cog}" title="{$labels.restAPIExecParameters}"

@@ -59,13 +59,13 @@ Author : franciscom
                steps=$args_tc_exec.steps}
 
     <tr>
-      <td colspan="{$tableColspan}" style="text-align: center;"> 
+      <td colspan="{$tableColspan}" class="tl-cell-center"> 
       <b>{$args_labels.partialExecNoAttachmentsWarning}</b>
       </td>
     <tr>
 
     <tr>
-      <td colspan="{$tableColspan}" style="text-align: center;"> 
+      <td colspan="{$tableColspan}" class="tl-cell-center"> 
        <button class="btn btn-primary" name="saveStepsPartialExec"
          id="saveStepsPartialExec" type="submit">{$args_labels.saveStepsForPartialExec}</button>
       </td>
@@ -98,8 +98,7 @@ Author : franciscom
     <tr>
     <td colspan="{$tableColspan}">
       {if $args_design_time_cf[$testcase_id].standard_location != ''}
-          <div id="cfields_design_time_tcversionid_{$tcversion_id}" class="custom_field_container" 
-          style="background-color:#dddddd;">{$args_design_time_cf[$testcase_id].standard_location}
+          <div id="cfields_design_time_tcversionid_{$tcversion_id}" class="custom_field_container tl-cf">{$args_design_time_cf[$testcase_id].standard_location}
           </div>
       {/if} 
       </td>
@@ -111,8 +110,7 @@ Author : franciscom
       {if isset($args_execution_time_cf[$testcase_id]) && $args_execution_time_cf[$testcase_id] != ''}
         <tr>
           <td colspan="{$tableColspan}">
-            <div id="cfields_exec_time_tcversionid_{$tcversion_id}" class="custom_field_container" 
-                 style="background-color:#dddddd;">{$args_execution_time_cf[$testcase_id]}
+            <div id="cfields_exec_time_tcversionid_{$tcversion_id}" class="custom_field_container tl-cf">{$args_execution_time_cf[$testcase_id]}
             </div>
           </td>
         </tr>
@@ -122,8 +120,7 @@ Author : franciscom
     
       <td colspan="{$tableColspan}">
       {if $args_testplan_design_time_cf[$testcase_id] != ''}
-          <div id="cfields_testplan_design_time_tcversionid_{$tcversion_id}" class="custom_field_container" 
-          style="background-color:#dddddd;">{$args_testplan_design_time_cf[$testcase_id]}
+          <div id="cfields_testplan_design_time_tcversionid_{$tcversion_id}" class="custom_field_container tl-cf">{$args_testplan_design_time_cf[$testcase_id]}
           </div>
       {/if} 
       </td>
@@ -136,14 +133,14 @@ Author : franciscom
                  attach_downloadOnly=true 
                  attach_attachmentInfos=$args_tcAttachments[$testcase_id] 
                  attach_tableClassName="bordered"
-                 attach_tableStyles="background-color:#dddddd;width:100%"}
+                 attach_inheritStyle=1}
       {/if}
       </td>
     </tr>
 
     {* TestScript Links (if any) *}
     {if isset($gui->scripts[$tcversion_id]) && !is_null($gui->scripts[$tcversion_id])}
-      <tr style="background-color: #dddddd">
+      <tr class="tl-row-alt">
         {include file="inc_show_scripts_table.tpl"
          scripts_map=$gui->scripts[$tcversion_id]
          can_delete=false

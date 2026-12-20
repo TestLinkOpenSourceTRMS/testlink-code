@@ -19,6 +19,7 @@ Purpose: smarty template - Add new build and show existing
 
 {include file="inc_head.tpl" openHead="yes" jsValidate="yes" editorType=$gui->editorType}
 {include file="inc_ext_js.tpl" bResetEXTCss=1}
+{include file="inc_datepicker.tpl"}
 {include file="inc_del_onclick.tpl"}
 
 <script type="text/javascript">
@@ -102,14 +103,11 @@ function validateForm(f)
     <tr>
         <th style="background:none;">{$labels.release_date}</th>
         <td>
-                <input type="text" 
+                <input class="tl-datepicker" type="text" 
                        name="release_date" id="release_date" 
                value="{$gui->release_date}" />
-        <img title="{$labels.show_calender}" src="{$smarty.const.TL_THEME_IMG_DIR}/calendar.gif"
-             onclick="showCal('release_date-cal','release_date','{$gsmarty_datepicker_format}');" >
-        <img title="{$labels.clear_date}" src="{$smarty.const.TL_THEME_IMG_DIR}/trash.png"
-               onclick="javascript:var x = document.getElementById('release_date'); x.value = '';" >
-        <div id="release_date-cal" style="position:absolute;width:240px;left:300px;z-index:1;"></div>
+        <i class="far fa-calendar-alt tl-ico-action" role="button" tabindex="0" title="{$labels.show_calender}" onclick="tlToggleDatepicker(document.getElementById('release_date'));" onkeydown="if (event.key === 'Enter' || event.key === ' ') (event.preventDefault(), this.click());"></i>
+        <i class="fas fa-times-circle tl-ico-clear" role="button" tabindex="0" title="{$labels.clear_date}" onclick="tlClearDatepicker(document.getElementById('release_date'));" onkeydown="if (event.key === 'Enter' || event.key === ' ') (event.preventDefault(), this.click());"></i>
         </td>
     </tr>
 

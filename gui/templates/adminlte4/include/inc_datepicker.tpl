@@ -10,7 +10,8 @@ Purpose: loads Flatpickr (the AdminLTE 4 standard/recommended date picker, pinne
          guard key must be this literal, not __FILE__ - see inc_ext_js.tpl comment).
          The value written into the input is ALWAYS the locale date format
          ({$gsmarty_datepicker_format}) so the server-side parsers keep working.
-         Exposes window.tlClearDatepicker(el) for the "clear date" trash icon.
+         Exposes window.tlClearDatepicker(el) for the "clear date" icon and
+         window.tlToggleDatepicker(el) for the calendar icon.
 *}
 {if guard_header_smarty('inc_datepicker.tpl')}
 
@@ -94,6 +95,13 @@ Purpose: loads Flatpickr (the AdminLTE 4 standard/recommended date picker, pinne
         el._flatpickr.clear();
       } else if (el) {
         el.value = '';
+      }
+    };
+
+    // Used by the calendar icon next to the field: opens (or toggles) the picker.
+    window.tlToggleDatepicker = function (el) {
+      if (el && el._flatpickr) {
+        el._flatpickr.toggle();
       }
     };
 

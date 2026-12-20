@@ -93,6 +93,7 @@ class TLSmarty extends Smarty {
 	var $dashioHome;
 	var $fontawesomeHome;
 	var $adminlteHome;
+	var $flatpickrHome;
   var $theme;
 
   function __construct() {

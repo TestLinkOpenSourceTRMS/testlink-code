@@ -23,6 +23,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
 
 {include file="inc_head.tpl" jsValidate="yes" openHead="yes"}
 {include file="inc_ext_js.tpl" bResetEXTCss=1}
+{include file="inc_datepicker.tpl"}
 {include file="inc_del_onclick.tpl"}
 
 <script type="text/javascript">
@@ -139,14 +140,11 @@ function validateForm(f)
  	    		<tr>
 			    <th style="background:none;">{$labels.th_date_format}</th>
 			        <td>
-	                <input type="text" 
+	                <input class="tl-datepicker" type="text" 
 	                       name="target_date" id="target_date" 
 					               value="{$gui->milestone.target_date}" required />
-					<img title="{$labels.show_calender}" src="{$smarty.const.TL_THEME_IMG_DIR}/calendar.gif"
-					     onclick="showCal('target_date-cal','target_date','{$gsmarty_datepicker_format}');" >
-					<img title="{$labels.clear_date}" src="{$smarty.const.TL_THEME_IMG_DIR}/trash.png"
-			             onclick="javascript:var x = document.getElementById('target_date'); x.value = '';" >
-					<div id="target_date-cal" style="position:absolute;width:240px;left:300px;z-index:1;"></div>
+					<i class="far fa-calendar-alt tl-ico-action" role="button" tabindex="0" title="{$labels.show_calender}" onclick="tlToggleDatepicker(document.getElementById('target_date'));" onkeydown="if (event.key === 'Enter' || event.key === ' ') (event.preventDefault(), this.click());"></i>
+					<i class="fas fa-times-circle tl-ico-clear" role="button" tabindex="0" title="{$labels.clear_date}" onclick="tlClearDatepicker(document.getElementById('target_date'));" onkeydown="if (event.key === 'Enter' || event.key === ' ') (event.preventDefault(), this.click());"></i>
              		<span class="italic">{$labels.info_milestones_date}</span>
 		      	</td>
 			    </tr>
@@ -154,15 +152,11 @@ function validateForm(f)
 
 			    <th style="background:none;">{$labels.start_date}</th>
 			      <td>
-	            <input type="text" 
+	            <input class="tl-datepicker" type="text" 
 	                   name="start_date" id="start_date" 
 					           value="{$gui->milestone.start_date}" />
-					     <img title="{$labels.show_calender}" 
-                    src="{$smarty.const.TL_THEME_IMG_DIR}/calendar.gif"
-					     onclick="showCal('start_date-cal','start_date','{$gsmarty_datepicker_format}');" >
-					<img title="{$labels.clear_date}" src="{$smarty.const.TL_THEME_IMG_DIR}/trash.png"
-			             onclick="javascript:var x = document.getElementById('start_date'); x.value = '';" >
-					<div id="start_date-cal" style="position:absolute;width:240px;left:300px;z-index:1;"></div>
+					     <i class="far fa-calendar-alt tl-ico-action" role="button" tabindex="0" title="{$labels.show_calender}" onclick="tlToggleDatepicker(document.getElementById('start_date'));" onkeydown="if (event.key === 'Enter' || event.key === ' ') (event.preventDefault(), this.click());"></i>
+					<i class="fas fa-times-circle tl-ico-clear" role="button" tabindex="0" title="{$labels.clear_date}" onclick="tlClearDatepicker(document.getElementById('start_date'));" onkeydown="if (event.key === 'Enter' || event.key === ' ') (event.preventDefault(), this.click());"></i>
              		<span class="italic">{$labels.info_milestones_start_date}</span>
 		      	</td>
 		      </tr>

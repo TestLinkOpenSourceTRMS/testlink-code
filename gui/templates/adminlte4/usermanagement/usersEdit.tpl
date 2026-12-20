@@ -7,6 +7,7 @@ Testlink: smarty template -
 {config_load file="input_dimensions.conf" section=$cfg_section}
 
 {include file="inc_head.tpl" jsValidate="yes" openHead="yes"}
+{include file="inc_datepicker.tpl"}
 {include file="inc_del_onclick.tpl"}
 
 {lang_get var="labels"
@@ -287,15 +288,13 @@ function managePasswordInputs(oid,targetSetOID)
           <th style="background:none;">{$labels.expiration_date}</th>
           <td>
 
-            <input type="text" name="expiration_date" id="expiration_date" 
-                  value="{$gui->user->expiration_date|escape}" size="{#DATE_PICKER#}"
-                  onclick="showCal('expiration_date-cal','expiration_date','{$gsmarty_datepicker_format}');" readonly />
+            <input class="tl-datepicker" type="text" name="expiration_date" id="expiration_date" 
+                  value="{$gui->user->expiration_date|escape}" size="{#DATE_PICKER#}" readonly />
 
-            <i class="far fa-calendar-alt tl-ico-action" role="button" tabindex="0" title="{$labels.show_calender}" onclick="showCal('expiration_date-cal','expiration_date','{$gsmarty_datepicker_format}');" onkeydown="if (event.key === 'Enter' || event.key === ' ') (event.preventDefault(), this.click());"></i>
+            <i class="far fa-calendar-alt tl-ico-action" role="button" tabindex="0" title="{$labels.show_calender}" onclick="tlToggleDatepicker(document.getElementById('expiration_date'));" onkeydown="if (event.key === 'Enter' || event.key === ' ') (event.preventDefault(), this.click());"></i>
 
 
-            <i class="fas fa-times-circle tl-ico-clear" role="button" tabindex="0" title="{$labels.clear_date}" onclick="javascript:var x = document.getElementById('expiration_date'); x.value = '';" onkeydown="if (event.key === 'Enter' || event.key === ' ') (event.preventDefault(), this.click());"></i>
-            <div id="expiration_date-cal" style="position:absolute;width:240px;left:300px;z-index:1;"></div>
+            <i class="fas fa-times-circle tl-ico-clear" role="button" tabindex="0" title="{$labels.clear_date}" onclick="tlClearDatepicker(document.getElementById('expiration_date'));" onkeydown="if (event.key === 'Enter' || event.key === ' ') (event.preventDefault(), this.click());"></i>
 
           </td>
         </tr>

@@ -18,6 +18,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
 
 {include file="inc_head.tpl"}
 {include file="inc_ext_js.tpl" bResetEXTCss=1}
+{include file="inc_datepicker.tpl"}
 
 <body>
 <h1 class="title"> {$labels.query_metrics_report}</h1>
@@ -115,13 +116,10 @@ franciscom - may be in the future - 20090107
        <td>{$labels.date}</td>
        <td>
            {* BUGID 3716 *}
-           <input type="text" 
+           <input class="tl-datepicker" type="text" 
                   name="selected_start_date" id="selected_start_date" 
-		          value="{$gui->selected_start_date}" 
-		          onclick="showCal('selected_start_date-cal','selected_start_date','{$gsmarty_datepicker_format}');" readonly />
-		   <img title="{$labels.show_calender}" src="{$smarty.const.TL_THEME_IMG_DIR}/calendar.gif"
-		        onclick="showCal('selected_start_date-cal','selected_start_date','{$gsmarty_datepicker_format}');" >
-		   <div id="selected_start_date-cal" style="position:absolute;width:240px;left:300px;z-index:1;"></div>
+		          value="{$gui->selected_start_date}"  readonly />
+		   <i class="far fa-calendar-alt tl-ico-action" role="button" tabindex="0" title="{$labels.show_calender}" onclick="tlToggleDatepicker(document.getElementById('selected_start_date'));" onkeydown="if (event.key === 'Enter' || event.key === ' ') (event.preventDefault(), this.click());"></i>
        </td>
        </tr>
        <tr>
@@ -139,13 +137,10 @@ franciscom - may be in the future - 20090107
        <td>{$labels.date}</td>
        <td>
        		{* BUGID 3716 *}
-            <input type="text" 
+            <input class="tl-datepicker" type="text" 
                    name="selected_end_date" id="selected_end_date" 
-			       value="{$gui->selected_end_date}" 
-			       onclick="showCal('selected_end_date-cal','selected_end_date','{$gsmarty_datepicker_format}');" readonly />
-			<img title="{$labels.show_calender}" src="{$smarty.const.TL_THEME_IMG_DIR}/calendar.gif"
-			     onclick="showCal('selected_end_date-cal','selected_end_date','{$gsmarty_datepicker_format}');" >
-			<div id="selected_end_date-cal" style="position:absolute;width:240px;left:300px;z-index:1;"></div>
+			       value="{$gui->selected_end_date}"  readonly />
+			<i class="far fa-calendar-alt tl-ico-action" role="button" tabindex="0" title="{$labels.show_calender}" onclick="tlToggleDatepicker(document.getElementById('selected_end_date'));" onkeydown="if (event.key === 'Enter' || event.key === ' ') (event.preventDefault(), this.click());"></i>
        </td>
                                    </td>
        </tr>

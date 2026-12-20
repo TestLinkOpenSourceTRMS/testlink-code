@@ -16,6 +16,7 @@ Purpose: show form for search through ...
 
 {include file="inc_head.tpl" openHead="yes" jsValidate="yes"}
 {include file="inc_ext_js.tpl" bResetEXTCss=1}
+{include file="inc_datepicker.tpl"}
 </head>
 <body>
 
@@ -81,55 +82,39 @@ Purpose: show form for search through ...
     <tr>
       <td>{$labels.creation_date_from}</td>
       <td>
-                <input type="text" 
+                <input class="tl-datepicker" type="text" 
                        name="creation_date_from" id="creation_date_from" 
-               value="{$gui->creation_date_from}" 
-               onclick="showCal('creation_date_from-cal','creation_date_from','{$gsmarty_datepicker_format}');" readonly />
-        <img title="{$labels.show_calender}" src="{$smarty.const.TL_THEME_IMG_DIR}/calendar.gif"
-             onclick="showCal('creation_date_from-cal','creation_date_from','{$gsmarty_datepicker_format}');" >
-        <img title="{$labels.clear_date}" src="{$smarty.const.TL_THEME_IMG_DIR}/trash.png"
-               onclick="javascript:var x = document.getElementById('creation_date_from'); x.value = '';" >
-        <div id="creation_date_from-cal" style="position:absolute;width:240px;left:300px;z-index:1;"></div>
+               value="{$gui->creation_date_from}"  readonly />
+        <i class="far fa-calendar-alt tl-ico-action" role="button" tabindex="0" title="{$labels.show_calender}" onclick="tlToggleDatepicker(document.getElementById('creation_date_from'));" onkeydown="if (event.key === 'Enter' || event.key === ' ') (event.preventDefault(), this.click());"></i>
+        <i class="fas fa-times-circle tl-ico-clear" role="button" tabindex="0" title="{$labels.clear_date}" onclick="tlClearDatepicker(document.getElementById('creation_date_from'));" onkeydown="if (event.key === 'Enter' || event.key === ' ') (event.preventDefault(), this.click());"></i>
       </td>
     </tr>
     <tr>
       <td>{$labels.creation_date_to}</td>
       <td>
-                <input type="text" 
+                <input class="tl-datepicker" type="text" 
                        name="creation_date_to" id="creation_date_to" 
-               value="{$gui->creation_date_to}" 
-               onclick="showCal('creation_date_to-cal','creation_date_to','{$gsmarty_datepicker_format}');" readonly />
-        <img title="{$labels.show_calender}" src="{$smarty.const.TL_THEME_IMG_DIR}/calendar.gif"
-             onclick="showCal('creation_date_to-cal','creation_date_to','{$gsmarty_datepicker_format}');" >
-        <img title="{$labels.clear_date}" src="{$smarty.const.TL_THEME_IMG_DIR}/trash.png"
-               onclick="javascript:var x = document.getElementById('creation_date_to'); x.value = '';" >
-        <div id="creation_date_to-cal" style="position:absolute;width:240px;left:300px;z-index:1;"></div>
+               value="{$gui->creation_date_to}"  readonly />
+        <i class="far fa-calendar-alt tl-ico-action" role="button" tabindex="0" title="{$labels.show_calender}" onclick="tlToggleDatepicker(document.getElementById('creation_date_to'));" onkeydown="if (event.key === 'Enter' || event.key === ' ') (event.preventDefault(), this.click());"></i>
+        <i class="fas fa-times-circle tl-ico-clear" role="button" tabindex="0" title="{$labels.clear_date}" onclick="tlClearDatepicker(document.getElementById('creation_date_to'));" onkeydown="if (event.key === 'Enter' || event.key === ' ') (event.preventDefault(), this.click());"></i>
       </td>
     </tr>   
     <tr>
       <td>{$labels.modification_date_from}</td>
       <td>
-        <input type="text" name="modification_date_from" id="modification_date_from" 
-               value="{$gui->modification_date_from}" 
-               onclick="showCal('modification_date_from-cal','modification_date_from','{$gsmarty_datepicker_format}');" readonly />
-        <img title="{$labels.show_calender}" src="{$smarty.const.TL_THEME_IMG_DIR}/calendar.gif"
-             onclick="showCal('modification_date_from-cal','modification_date_from','{$gsmarty_datepicker_format}');" >
-        <img title="{$labels.clear_date}" src="{$smarty.const.TL_THEME_IMG_DIR}/trash.png"
-             onclick="javascript:var x = document.getElementById('modification_date_from'); x.value = '';" >
-        <div id="modification_date_from-cal" style="position:absolute;width:240px;left:300px;z-index:1;"></div>
+        <input class="tl-datepicker" type="text" name="modification_date_from" id="modification_date_from" 
+               value="{$gui->modification_date_from}"  readonly />
+        <i class="far fa-calendar-alt tl-ico-action" role="button" tabindex="0" title="{$labels.show_calender}" onclick="tlToggleDatepicker(document.getElementById('modification_date_from'));" onkeydown="if (event.key === 'Enter' || event.key === ' ') (event.preventDefault(), this.click());"></i>
+        <i class="fas fa-times-circle tl-ico-clear" role="button" tabindex="0" title="{$labels.clear_date}" onclick="tlClearDatepicker(document.getElementById('modification_date_from'));" onkeydown="if (event.key === 'Enter' || event.key === ' ') (event.preventDefault(), this.click());"></i>
       </td>
     </tr>
     <tr>
       <td>{$labels.modification_date_to}</td>
       <td>
-        <input type="text" name="modification_date_to" id="modification_date_to" 
-               value="{$gui->modification_date_to}" 
-               onclick="showCal('modification_date_to-cal','modification_date_to','{$gsmarty_datepicker_format}');" readonly />
-        <img title="{$labels.show_calender}" src="{$smarty.const.TL_THEME_IMG_DIR}/calendar.gif"
-             onclick="showCal('modification_date_to-cal','modification_date_to','{$gsmarty_datepicker_format}');" >
-        <img title="{$labels.clear_date}" src="{$smarty.const.TL_THEME_IMG_DIR}/trash.png"
-             onclick="javascript:var x = document.getElementById('modification_date_to'); x.value = '';" >
-        <div id="modification_date_to-cal" style="position:absolute;width:240px;left:300px;z-index:1;"></div>
+        <input class="tl-datepicker" type="text" name="modification_date_to" id="modification_date_to" 
+               value="{$gui->modification_date_to}"  readonly />
+        <i class="far fa-calendar-alt tl-ico-action" role="button" tabindex="0" title="{$labels.show_calender}" onclick="tlToggleDatepicker(document.getElementById('modification_date_to'));" onkeydown="if (event.key === 'Enter' || event.key === ' ') (event.preventDefault(), this.click());"></i>
+        <i class="fas fa-times-circle tl-ico-clear" role="button" tabindex="0" title="{$labels.clear_date}" onclick="tlClearDatepicker(document.getElementById('modification_date_to'));" onkeydown="if (event.key === 'Enter' || event.key === ' ') (event.preventDefault(), this.click());"></i>
       </td>
     </tr>
     

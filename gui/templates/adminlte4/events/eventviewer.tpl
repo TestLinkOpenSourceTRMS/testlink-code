@@ -16,6 +16,7 @@ Event Viewer
 
 {include file="inc_head.tpl" openHead="yes" jsValidate="yes"}
 {include file="inc_ext_js.tpl" bResetEXTCss=1}
+{include file="inc_datepicker.tpl"}
 {include file="inc_tl_dialogs.tpl"}
 
 {foreach from=$gui->tableSet key=idx item=matrix name="initializer"}
@@ -138,24 +139,18 @@ fieldset
 			</fieldset>
 
 			<fieldset class="x-fieldset"><legend>{$labels.th_timestamp}</legend>
-				<div id="release_date-cal"
-				     style="position:absolute;width:240px;left:300px;z-index:1;"></div>
 				
 			{$labels.label_startdate}:&nbsp;
-			<input type="text" name="startDate" id="startDate" value="{$gui->startDate}" 
-			       onclick="showCal('startDate-cal','startDate','{$gsmarty_datepicker_format}');" readonly/>
-			<i class="far fa-calendar-alt tl-ico-action" role="button" tabindex="0" title="{$labels.show_calender}" onclick="showCal('startDate-cal','startDate','{$gsmarty_datepicker_format}');" onkeydown="if (event.key === 'Enter' || event.key === ' ') (event.preventDefault(), this.click());"></i>
-			<i class="fas fa-times-circle tl-ico-clear" role="button" tabindex="0" title="{$labels.clear_date}" onclick="javascript:var x = document.getElementById('startDate'); x.value = '';" onkeydown="if (event.key === 'Enter' || event.key === ' ') (event.preventDefault(), this.click());"></i>
-			<div id="startDate-cal" style="position:absolute;width:240px;left:300px;z-index:1;"></div>
+			<input class="tl-datepicker" type="text" name="startDate" id="startDate" value="{$gui->startDate}"  readonly/>
+			<i class="far fa-calendar-alt tl-ico-action" role="button" tabindex="0" title="{$labels.show_calender}" onclick="tlToggleDatepicker(document.getElementById('startDate'));" onkeydown="if (event.key === 'Enter' || event.key === ' ') (event.preventDefault(), this.click());"></i>
+			<i class="fas fa-times-circle tl-ico-clear" role="button" tabindex="0" title="{$labels.clear_date}" onclick="tlClearDatepicker(document.getElementById('startDate'));" onkeydown="if (event.key === 'Enter' || event.key === ' ') (event.preventDefault(), this.click());"></i>
 			
 			{$labels.label_enddate}:&nbsp;
-			<input type="text" 
+			<input class="tl-datepicker" type="text" 
 			       name="endDate" id="endDate" 
-			       value="{$gui->endDate}" 
-			       onclick="showCal('endDate-cal','endDate','{$gsmarty_datepicker_format}');" readonly/>
-			<i class="far fa-calendar-alt tl-ico-action" role="button" tabindex="0" title="{$labels.show_calender}" onclick="showCal('endDate-cal','endDate','{$gsmarty_datepicker_format}');" onkeydown="if (event.key === 'Enter' || event.key === ' ') (event.preventDefault(), this.click());"></i>
-			<i class="fas fa-times-circle tl-ico-clear" role="button" tabindex="0" title="{$labels.clear_date}" onclick="javascript:var x = document.getElementById('endDate'); x.value = '';" onkeydown="if (event.key === 'Enter' || event.key === ' ') (event.preventDefault(), this.click());"></i>
-			<div id="endDate-cal" style="position:absolute;width:240px;left:540px;z-index:1;"></div>
+			       value="{$gui->endDate}"  readonly/>
+			<i class="far fa-calendar-alt tl-ico-action" role="button" tabindex="0" title="{$labels.show_calender}" onclick="tlToggleDatepicker(document.getElementById('endDate'));" onkeydown="if (event.key === 'Enter' || event.key === ' ') (event.preventDefault(), this.click());"></i>
+			<i class="fas fa-times-circle tl-ico-clear" role="button" tabindex="0" title="{$labels.clear_date}" onclick="tlClearDatepicker(document.getElementById('endDate'));" onkeydown="if (event.key === 'Enter' || event.key === ' ') (event.preventDefault(), this.click());"></i>
 			
 			<input class="{#BUTTON_CLASS#}" type="submit" 
 						 name="apply" id="apply"

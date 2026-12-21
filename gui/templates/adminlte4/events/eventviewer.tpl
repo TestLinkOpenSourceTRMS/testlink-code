@@ -121,6 +121,7 @@ var tlEv = {ldelim}
 .tl-ev-filters fieldset { border:1px solid var(--bs-border-color, #dee2e6); border-radius:.375rem; padding:.5rem .9rem .8rem; margin:0; }
 .tl-ev-filters legend { float:none; width:auto; font-size:.9rem; font-weight:600; padding:0 .4rem; margin:0; }
 .tl-ev-filters select[multiple] { min-width:14rem; }
+.tl-ev-lbl { flex:0 0 6.5rem; margin:0; }
 .tl-ev-row { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin-bottom:.5rem; }
 .tl-ev-dialog { width:min(46rem, 92vw); max-height:85vh; padding:0; border:1px solid rgba(0,0,0,.2); border-radius:.5rem;
                 box-shadow:0 .5rem 1.5rem rgba(0,0,0,.3); flex-direction:column; }
@@ -173,13 +174,13 @@ var tlEv = {ldelim}
 
 			<fieldset><legend>{$labels.th_timestamp}</legend>
 			<div class="tl-ev-row">
-			{$labels.label_startdate}:
+			<label class="tl-ev-lbl" for="startDate">{$labels.label_startdate}:</label>
 			<input class="tl-datepicker" type="text" name="startDate" id="startDate" value="{$gui->startDate}"  readonly/>
 			<i class="far fa-calendar-alt tl-ico-action" role="button" tabindex="0" title="{$labels.show_calender}" onclick="tlToggleDatepicker(document.getElementById('startDate'));" onkeydown="if (event.key === 'Enter' || event.key === ' ') (event.preventDefault(), this.click());"></i>
 			<i class="fas fa-times-circle tl-ico-clear" role="button" tabindex="0" title="{$labels.clear_date}" onclick="tlClearDatepicker(document.getElementById('startDate'));" onkeydown="if (event.key === 'Enter' || event.key === ' ') (event.preventDefault(), this.click());"></i>
 			</div>
 			<div class="tl-ev-row">
-			{$labels.label_enddate}:
+			<label class="tl-ev-lbl" for="endDate">{$labels.label_enddate}:</label>
 			<input class="tl-datepicker" type="text" 
 			       name="endDate" id="endDate" 
 			       value="{$gui->endDate}"  readonly/>

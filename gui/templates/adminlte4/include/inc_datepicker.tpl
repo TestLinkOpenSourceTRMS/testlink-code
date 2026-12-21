@@ -58,6 +58,10 @@ Purpose: loads Flatpickr (the AdminLTE 4 standard/recommended date picker, pinne
   {/if}
 
   <link rel="stylesheet" href="{$flatpickrHomeURL}flatpickr.min.css">
+  {* Theme rules for the picker (z-index clamp + input metrics). Loaded after
+     flatpickr.min.css so it wins on overlap; see the file header for why it
+     is included here (guarded, once per page) rather than in testlink.css. *}
+  <link rel="stylesheet" href="{$basehref}gui/themes/adminlte4/css/tl-flatpickr.css?v=1">
   <script type="text/javascript" src="{$flatpickrHomeURL}flatpickr.min.js"></script>
   {* Locale module: registers window.flatpickr.l10ns.{$fp_locale}. *}
   <script type="text/javascript" src="{$flatpickrHomeURL}l10n/{$fp_locale}.js"></script>

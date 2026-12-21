@@ -1,0 +1,140 @@
+/*
+ * Testlink Open Source Project - http://testlink.sourceforge.net/
+ * @filesource tl-flatpickr.css
+ * Purpose: theme rules for the Flatpickr date picker (the AdminLTE 4 standard
+ *          picker, vendored at third_party/flatpickr/4.6.13/dist/ and loaded
+ *          by inc_datepicker.tpl on every adminlte4 page that has date fields).
+ *          Loaded by inc_datepicker.tpl (guarded, once per page) AFTER the
+ *          vendor flatpickr.min.css and the AdminLTE/testlink.css bundle.
+ *          The light-mode rules (stacking + input metrics) win on overlap by
+ *          load order alone, with no !important. The dark-mode rules use
+ *          !important because the vendor file pins the flatpickr chrome to a
+ *          fixed white at high specificity (.flatpickr-month,
+ *          .flatpickr-weekday); those overrides stay inert until a dark
+ *          document theme exists.
+ *
+ *          Flatpickr 4.6.13 styles are a single flat file with no CSS custom
+ *          properties, so the calendar colors are fixed at vendor values
+ *          (white background, #e6e6e6 hairlines). The adminlte4 theme currently
+ *          has no document-level dark variant (the only data-bs-theme="dark"
+ *          in the tree is the aside sidebar), so the dark-mode rules below are
+ *          inert today; they exist so a future dark theme does not ship an
+ *          all-white calendar on a dark page. They follow the AdminLTE 4 /
+ *          Bootstrap 5 dark palette used by tl-ui.css.
+ */
+
+/* --- 3.2 Stacking -----------------------------------------------------------
+ * Flatpickr ships .flatpickr-calendar.open { z-index: 99999 }. That is far
+ * above everything else in the AdminLTE 4 / Bootstrap 5 scale (topbar 1030,
+ * navbar 1020, offcanvas 1045, modal 1055, toast 1090; the only higher value
+ * in the AdminLTE bundle is .skip-link at 999999, which is a visually inert
+ * focus helper). Clamp the calendar to the plan's 2000: still above modals,
+ * toasts and the frame chrome, but no longer absurd. The .static variant
+ * (z-index 999, used only when flatpickr is initialized in "static" mode,
+ * which TestLink does not) is left at its vendor value. */
+.flatpickr-calendar.open {
+  z-index: 2000;
+}
+
+/* --- 3.2 Input metrics -------------------------------------------------------
+ * Flatpickr never restyles the input itself (only the calendar), so the
+ * picker input must be aligned by hand with its two action icons (the
+ * calendar and trash <i> elements, classes set by the templates). The
+ * consistent UI layer (.tl-ui) gives plain text inputs padding .25rem .5rem,
+ * font-size var(--tl-fs-sm) and line-height 1.4; outside .tl-ui the theme
+ * testlink.css gives inputs font-size 9pt and margin 4px 0. The rules below
+ * normalize both worlds: the input gets a fixed box aligned to the 18px icon
+ * glyphs, and the icon gets the matching vertical centering.
+ *
+ * Scope note: input.tl-datepicker is only ever declared by the adminlte4
+ * templates (the Dashio tree has no tl-datepicker class), so the rules are
+ * safe theme-wide. */
+
+/* Baseline (works with or without the .tl-ui layer). */
+input.tl-datepicker {
+  vertical-align: middle;
+  margin: 0 .25em 0 0;
+  padding: .25em .5em;
+  box-sizing: border-box;
+  min-width: 8.5em;               /* fits d/m/yyyy (10 chars) plus padding */
+  line-height: 1.4;
+}
+
+/* The two icons that hug the field (calendar + trash). */
+input.tl-datepicker + .tl-ico-action,
+input.tl-datepicker ~ .tl-ico-clear {
+  vertical-align: middle;
+  margin: 0 .25em 0 0;
+}
+
+/* With the consistent UI layer active: snap the input to the standard
+ * form-control metrics so the field row looks like the rest of the layer. */
+.tl-ui input.tl-datepicker {
+  padding: .25rem .5rem;
+  font-size: var(--tl-fs-sm);
+  border: 1px solid var(--tl-border);
+  border-radius: var(--tl-radius);
+  background-color: #fff;
+  color: var(--bs-body-color);
+}
+.tl-ui input.tl-datepicker + .tl-ico-action,
+.tl-ui input.tl-datepicker ~ .tl-ico-clear {
+  font-size: var(--tl-fs-sm);
+}
+
+/* --- 3.2 Dark mode ----------------------------------------------------------
+ * Inert while adminlte4 has no document-level dark theme (see the header);
+ * activates the moment html gets data-bs-theme="dark" (Bootstrap 5 convention)
+ * or the Consistent UI layer is marked dark. Follows the Bootstrap dark
+ * palette so the calendar blends with the rest of the page. */
+html[data-bs-theme="dark"] .flatpickr-calendar,
+html.tl-ui-dark .flatpickr-calendar {
+  background-color: var(--bs-tertiary-bg, #2b3035);
+  color: var(--bs-body-color, #dee2e6);
+  box-shadow: 0 0 5px 1px var(--bs-black, #000) !important;
+}
+html[data-bs-theme="dark"] .flatpickr-month,
+html.tl-ui-dark .flatpickr-month,
+html[data-bs-theme="dark"] .flatpickr-weekday,
+html.tl-ui-dark .flatpickr-weekday {
+  background-color: var(--bs-tertiary-bg, #2b3035) !important;
+  color: var(--bs-body-color, #dee2e6) !important;
+}
+html[data-bs-theme="dark"] .flatpickr-months,
+html.tl-ui-dark .flatpickr-months {
+  background-color: var(--bs-tertiary-bg, #2b3035) !important;
+}
+html[data-bs-theme="dark"] .flatpickr-weekdays,
+html.tl-ui-dark .flatpickr-weekdays {
+  background-color: var(--bs-tertiary-bg, #2b3035) !important;
+}
+html[data-bs-theme="dark"] .flatpickr-day,
+html.tl-ui-dark .flatpickr-day {
+  color: var(--bs-body-color, #dee2e6);
+}
+html[data-bs-theme="dark"] .flatpickr-day:hover,
+html[data-bs-theme="dark"] .flatpickr-day:focus,
+html.tl-ui-dark .flatpickr-day:hover,
+html.tl-ui-dark .flatpickr-day:focus {
+  background-color: var(--bs-secondary-bg, #343a40);
+}
+html[data-bs-theme="dark"] .flatpickr-day.selected,
+html[data-bs-theme="dark"] .flatpickr-day.selected:hover,
+html.tl-ui-dark .flatpickr-day.selected,
+html.tl-ui-dark .flatpickr-day.selected:hover {
+  background-color: var(--bs-primary, #0d6efd);
+  border-color: var(--bs-primary, #0d6efd);
+}
+html[data-bs-theme="dark"] .flatpickr-day.prevMonthDay,
+html[data-bs-theme="dark"] .flatpickr-day.nextMonthDay,
+html.tl-ui-dark .flatpickr-day.prevMonthDay,
+html.tl-ui-dark .flatpickr-day.nextMonthDay {
+  color: var(--bs-secondary-color, #6c757d);
+}
+/* The input itself in dark mode. */
+html[data-bs-theme="dark"] .tl-ui input.tl-datepicker,
+html.tl-ui-dark .tl-ui input.tl-datepicker {
+  background-color: var(--bs-tertiary-bg, #2b3035);
+  color: var(--bs-body-color, #dee2e6);
+  border-color: var(--bs-border-color, #495057);
+}

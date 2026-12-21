@@ -4,7 +4,7 @@ Testlink Open Source Project - http://testlink.sourceforge.net/
 
 *}
 
-{include file="inc_ext_js.tpl"}
+{* DP-4b: ExtJS is no longer pulled in here. Every page that needs Ext includes inc_ext_js.tpl itself (explicit include). TLDialog below is native and needs no ExtJS unless TL_NATIVE_DIALOGS is disabled. *}
 {lang_get s='Yes' var="yes_b"}
 {lang_get s='No' var="no_b"}
 {$body_onload = "onload=\"init_yes_no_buttons('$yes_b','$no_b');\""}

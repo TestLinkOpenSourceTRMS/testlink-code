@@ -15,6 +15,9 @@ Purpose: smarty template - manage import of test cases and test suites
 {config_load file="input_dimensions.conf" section=$cfg_section}
 
 {include file="inc_head.tpl" openHead="yes"}
+{* DP-4b: explicit ExtJS load (was pulled in transitively via inc_del_onclick.tpl) *}
+{include file="inc_ext_js.tpl"}
+
 {include file="inc_del_onclick.tpl"}
 </head>
 <body>

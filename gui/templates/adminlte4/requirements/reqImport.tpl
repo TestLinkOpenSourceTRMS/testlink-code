@@ -18,6 +18,9 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
              check_uncheck_all_checkboxes_for_rm'}
 
 {include file="inc_head.tpl" openHead="yes"}
+{* DP-4b: explicit ExtJS load (was pulled in transitively via inc_del_onclick.tpl) *}
+{include file="inc_ext_js.tpl"}
+
 {include file="inc_del_onclick.tpl"}
 </head>
 <body>

@@ -11,6 +11,9 @@ Purpose: smarty template - View all platforms
 {$tplBN=$cfg_section}
 
 {include file="inc_head.tpl" jsValidate="yes" openHead="yes"}
+{* DP-4b: explicit ExtJS load (was pulled in transitively via inc_del_onclick.tpl) *}
+{include file="inc_ext_js.tpl"}
+
 {include file="inc_del_onclick.tpl"}
 {$tlAjax = (!isset($smarty.const.TL_AJAX_TOGGLES) || $smarty.const.TL_AJAX_TOGGLES)}
 {if $tlAjax}

@@ -18,6 +18,9 @@ Purpose: smarty template - create containers
              warning,btn_create_testsuite,btn_save,cancel,warning_unsaved"}
 
 {include file="inc_head.tpl" openHead='yes' jsValidate="yes"}
+{* DP-4b: explicit ExtJS load (was pulled in transitively via inc_del_onclick.tpl) *}
+{include file="inc_ext_js.tpl"}
+
 {include file="inc_del_onclick.tpl"}
 {include file="{$inc}/$myJS"}
 

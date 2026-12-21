@@ -32,6 +32,9 @@ Purpose: create/edit test case step
              title_created,version,by,summary,preconditions,title_last_mod"}
 
 {include file="inc_head.tpl" openHead='yes' jsValidate="yes" editorType=$gui->editorType}
+{* DP-4b: explicit ExtJS load (was pulled in transitively via inc_del_onclick.tpl) *}
+{include file="inc_ext_js.tpl"}
+
 {include file="inc_del_onclick.tpl"}
 
 <script type="text/javascript" src="gui/javascript/ext_extensions.js" language="javascript"></script>

@@ -22,6 +22,9 @@ Purpose: generate a list of Test Cases linked to Test Plan
              compare,design,execution_history'}
 
 {include file="inc_head.tpl" openHead="yes"}
+{* DP-4b: explicit ExtJS load (was pulled in transitively via inc_del_onclick.tpl) *}
+{include file="inc_ext_js.tpl"}
+
 {include file="inc_del_onclick.tpl"}
 {include file="inc_jsCheckboxes.tpl"}
 

@@ -16,6 +16,9 @@ Purpose: smarty template - compare requirement versions
           btn_cancel"}
 
 {include file="inc_head.tpl" openHead='yes' jsValidate="yes"}
+{* DP-4b: explicit ExtJS load (was pulled in transitively via inc_del_onclick.tpl) *}
+{include file="inc_ext_js.tpl"}
+
 {include file="inc_del_onclick.tpl"}
 
 <link rel="stylesheet" type="text/css" href="{$basehref}third_party/diff/diff.css">

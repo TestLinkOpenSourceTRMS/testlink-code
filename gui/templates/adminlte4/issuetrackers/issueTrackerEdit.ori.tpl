@@ -16,6 +16,9 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
              issuetracker_show_cfg_example,issuetracker_cfg_example,used_on_testproject,btn_check_connection,issueTracker_connection_ok,issueTracker_connection_ko'}
 
 {include file="inc_head.tpl" jsValidate="yes" openHead="yes"}
+{* DP-4b: explicit ExtJS load (was pulled in transitively via inc_del_onclick.tpl) *}
+{include file="inc_ext_js.tpl"}
+
 {include file="inc_del_onclick.tpl"}
 
 <script type="text/javascript">

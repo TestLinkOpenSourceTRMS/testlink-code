@@ -13,6 +13,9 @@ Purpose: smarty template -
              action_on_duplicated_name,warning,btn_cancel,title_imp_tc_data'}
 
 {include file="inc_head.tpl" openHead="yes"}
+{* DP-4b: explicit ExtJS load (was pulled in transitively via inc_del_onclick.tpl) *}
+{include file="inc_ext_js.tpl"}
+
 {include file="inc_del_onclick.tpl"}
 </head>
 <body>

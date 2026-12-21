@@ -29,6 +29,9 @@ Purpose: smarty template - Show existing builds
              inactive_click_to_change,active_click_to_change,click_to_set_open,click_to_set_closed'}
 
 {include file="inc_head.tpl" openHead="yes" jsValidate="yes"}
+{* DP-4b: explicit ExtJS load (was pulled in transitively via inc_del_onclick.tpl) *}
+{include file="inc_ext_js.tpl"}
+
 {include file="inc_del_onclick.tpl"}
 {$tlAjax = (!isset($smarty.const.TL_AJAX_TOGGLES) || $smarty.const.TL_AJAX_TOGGLES)}
 {if $tlAjax}

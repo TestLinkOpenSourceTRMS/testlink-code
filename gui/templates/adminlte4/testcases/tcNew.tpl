@@ -11,6 +11,9 @@ Purpose: smarty template - create new testcase
                           warning_empty_tc_title,warning_unsaved,stay_here_tc,warning_estimated_execution_duration_format'}
 
 {include file="inc_head.tpl" openHead='yes' jsValidate="yes"}
+{* DP-4b: explicit ExtJS load (was pulled in transitively via inc_del_onclick.tpl) *}
+{include file="inc_ext_js.tpl"}
+
 {include file="inc_del_onclick.tpl"}
 <script language="JavaScript" src="gui/javascript/OptionTransfer.js" type="text/javascript"></script>
 <script language="JavaScript" src="gui/javascript/expandAndCollapseFunctions.js" type="text/javascript"></script>

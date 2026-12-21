@@ -14,6 +14,9 @@ Purpose: smarty template - manage import of custom fields
              btn_goback,not_imported,imported,btn_cancel,title_imp_tc_data'}
 
 {include file="inc_head.tpl" openHead="yes" jsValidate="yes"}
+{* DP-4b: explicit ExtJS load (was pulled in transitively via inc_del_onclick.tpl) *}
+{include file="inc_ext_js.tpl"}
+
 {include file="inc_del_onclick.tpl"}
 <script type="text/javascript">
 var alert_box_title = "{$labels.warning|escape:'javascript'}";

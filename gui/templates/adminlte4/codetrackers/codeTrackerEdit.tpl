@@ -18,6 +18,9 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
              codeTracker_connection_ok,codeTracker_connection_ko,codetracker_not_used_linked'}
 
 {include file="inc_head.tpl" jsValidate="yes" openHead="yes"}
+{* DP-4b: explicit ExtJS load (was pulled in transitively via inc_del_onclick.tpl) *}
+{include file="inc_ext_js.tpl"}
+
 {include file="inc_del_onclick.tpl"}
 <script type="text/javascript">
 /* AJAX CALL */

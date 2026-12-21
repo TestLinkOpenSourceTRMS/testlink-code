@@ -21,3 +21,30 @@ pw-work/
 # installer-generated DB config backups (contain credentials)
 config_db.inc.php-02
 config_db.inc.php-2.0
+
+# --- Throw-away probes, captures and test output (not part of the product) ---
+# Ad-hoc scratch files in the repo root
+/tmp_*
+/_dp*.php
+/p[0-9]-*.png
+# Probe / diagnostic / one-off scripts in tools/ (the reusable tools keep their plain names)
+/tools/_*
+/tools/probe_*
+/tools/diag-*
+/tools/crop-*
+/tools/diff-*
+/tools/verify_*
+/tools/p12-optin.js
+/tools/p12_final_check.js
+# Before/after captures and per-phase verification output (regenerate with tools/ui-matrix.js)
+/docs/dp*-verify/
+/docs/ui-consistency/p[0-9]*-*/
+/docs/ui-consistency/_p*
+/docs/ui-consistency/inspect-*
+/docs/ui-consistency/p[0-9]*-*.js
+/docs/ui-consistency/p[0-9]*-*.txt
+# Editor / assistant state
+/.conv/
+/.specstory/
+/.vscode/
+/.cursorindexingignore

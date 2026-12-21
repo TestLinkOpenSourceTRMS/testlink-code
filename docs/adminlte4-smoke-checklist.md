@@ -175,3 +175,13 @@ that can perform the action.
 | 13 | Search & URLs | 3 | | |
 | 14 | Errors/console | 3 | | |
 | | **Total** | **68** | | |
+
+## 15. Event Viewer (DataTables) `(admin)`
+- [ ] 15.1 `/lib/events/eventviewer.php` shows the filter form and a grouped table (Log level groups with "(N Items)"), no Ext, no console error.
+- [ ] 15.2 Toolbar: Expand/Collapse Groups, Show all Columns, Reset to Default State, Refresh, Reset Filters, Columns.
+- [ ] 15.3 Sort by clicking a header; Shift+click adds a second sort; groups stay together.
+- [ ] 15.4 Type in the Description filter: only rows containing the text remain; Reset Filters restores all rows.
+- [ ] 15.5 Click "+" on a row: "Event information" dialog with Log level, Timestamp, Source, Description, Session information; Close and Esc close it; it can be opened again.
+- [ ] 15.6 Filter by Log level, User and dates + Apply: only matching events, form keeps the values. A range without events shows the "no events" message.
+- [ ] 15.7 Clear Events (only with the right) deletes the selected levels and resets the filters. Do not run on data you need.
+- [ ] 15.8 Reload: the layout (sort, hidden columns) is remembered; Reset to Default State restores the defaults.

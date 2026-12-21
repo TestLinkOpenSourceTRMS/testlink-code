@@ -1,0 +1,79 @@
+/**
+ * TestLink - adminlte4 theme
+ * @filesource tl-datatable.css
+ *
+ * Look of the tables drawn by TLDataTable (gui/javascript/tl_datatable.js):
+ * toolbar, group header rows, filter row, wrapped text, details button.
+ * Loaded by include/inc_dt_table.tpl only (same idea as tl-flatpickr.css).
+ * Uses Bootstrap 5 CSS variables, so it follows AdminLTE's light/dark theme.
+ */
+
+/* ---------- toolbar ---------- */
+.tl-dt-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .375rem;
+  margin-bottom: .5rem;
+}
+.tl-dt-toolbar .btn-group { flex-wrap: wrap; }
+.tl-dt-hint {
+  margin-left: .5rem;
+  font-size: .8125rem;
+  color: var(--bs-secondary-color, #6c757d);
+  cursor: help;
+}
+
+/* ---------- group header rows (Log level: AUDIT (40 Items)) ---------- */
+table.tl-dt tbody tr.tl-dt-group > td {
+  background-color: var(--bs-tertiary-bg, #f1f3f5);
+  color: var(--bs-emphasis-color, #212529);
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  border-top: 1px solid var(--bs-border-color, #dee2e6);
+}
+table.tl-dt tbody tr.tl-dt-group:hover > td,
+table.tl-dt tbody tr.tl-dt-group:focus-visible > td {
+  background-color: var(--bs-secondary-bg, #e9ecef);
+}
+table.tl-dt tbody tr.tl-dt-group:focus-visible { outline: 2px solid var(--bs-primary, #0d6efd); outline-offset: -2px; }
+.tl-dt-toggle {
+  display: inline-block;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-right: .5rem;
+  line-height: 1rem;
+  text-align: center;
+  font-weight: 700;
+  border: 1px solid var(--bs-border-color, #adb5bd);
+  border-radius: .2rem;
+  background: var(--bs-body-bg, #fff);
+}
+
+/* ---------- filter row (second header row) ---------- */
+table.tl-dt thead tr.tl-dt-filters th {
+  padding: .25rem .375rem;
+  font-weight: 400;
+  background-color: var(--bs-body-bg, #fff);
+  /* the sorting arrows belong to the title row only */
+  background-image: none !important;
+  cursor: default;
+}
+table.tl-dt thead tr.tl-dt-filters th::before,
+table.tl-dt thead tr.tl-dt-filters th::after { display: none !important; }
+.tl-dt-filter { min-width: 4rem; }
+
+/* ---------- cell content ---------- */
+.tl-dt-wrap {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.tl-dt-detail { vertical-align: baseline; line-height: 1; }
+.tl-dt-detail:focus-visible { outline: 2px solid var(--bs-primary, #0d6efd); outline-offset: 1px; }
+
+/* ---------- optional parts ---------- */
+.tl-dt-search { margin-bottom: .5rem; }
+.tl-dt-pager { display: flex; justify-content: space-between; align-items: center; margin-top: .5rem; }

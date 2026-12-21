@@ -2358,5 +2358,15 @@ $TLS_btn_filter = "Filtra";
 $TLS_prev_page = "Precedente";
 $TLS_next_page = "Successiva";
 $TLS_users_shown_of = "visualizzati";
+// ---- DataTables (tlDataTable) / event viewer
+$TLS_dt_columns = "Colonne";
+$TLS_dt_filter = "Filtro";
+$TLS_dt_no_match = "Nessun record trovato";
+$TLS_dt_item = "Elemento";
+$TLS_dt_items = "Elementi";
+$TLS_dt_multisort_tip = "Per ordinare su piu colonne, tieni premuto Maiusc mentre clicchi sulle intestazioni.";
+$TLS_dt_load_error = "Impossibile caricare i dettagli dell'evento. Riprova.";
+$TLS_show_eventdetails = "Mostra dettagli evento";
+
 // ----- END ------------------------------------------------------------------
 ?>

@@ -11,7 +11,7 @@
 require_once("../../config.inc.php");
 require_once("common.php");
 require_once("users.inc.php");
-require_once('exttable.class.php');
+require_once('dttable.class.php');
 testlinkInitPage($db,false,false,"checkRights");
 $date_format_cfg = config_get('date_format');
 
@@ -19,7 +19,6 @@ $templateCfg = templateConfiguration();
 $args = init_args();
 $gui = initializeGui($db,$args);
 $filters = getFilters();
-$show_icon = TL_THEME_IMG_DIR . "plus.gif";
 $charset = config_get('charset');
 
 switch($args->doAction)
@@ -60,9 +59,9 @@ $gui->events = $g_tlLogger->getEventsFor($args->logLevel,$args->object_id ? $arg
                                          $args->object_type ? $args->object_type : null,null,500,$filters->startTime,
                                          $filters->endTime,$filters->users);
 
-if (count($gui->events) > 0) 
+if (is_array($gui->events) && count($gui->events) > 0) 
 {
-  $table = buildExtTable($gui, $show_icon, $charset);
+  $table = buildDataTable($gui, $charset);
   if (!is_null($table)) 
   {
     $gui->tableSet[] = $table;
@@ -214,35 +213,34 @@ function getFilters(&$argsObj=null,$dateFormat=null)
 }
 
 /**
- * 
- *
+ * Builds the DataTables table (tlDataTable, see lib/functions/dttable.class.php).
+ * Cells are PLAIN TEXT: the JS escapes them. No htmlentities(), no HTML comments for sorting,
+ * no inline onClick: the "+" button is drawn by the 'detailLink' renderer and fires the
+ * 'tl-dt-detail' event, handled in events/eventviewer.tpl.
  */
-function buildExtTable($gui,$show_icon,$charset)
+function buildDataTable($gui,$charset)
 {
   $table = null;
-  if(count($gui->events) > 0) 
+  if(is_array($gui->events) && count($gui->events) > 0) 
   {
     $columns = array();
     $columns[] = array('title_key' => 'th_timestamp', 'width' => 15);
     $columns[] = array('title_key' => 'th_loglevel', 'width' => 15);
     $columns[] = array('title_key' => 'th_user', 'width' => 15);
     $columns[] = array('title_key' => 'th_event_description','type' => 'text');
+    // kept hidden by default; with DataTables it can be shown from the "Columns" button
     $columns[] = array('title_key' => 'th_transaction', 'width' => 15, 'hidden' => 'true');
   
-    // Extract the relevant data and build a matrix
     $matrixData = array();
-
     foreach ($gui->events as $event_key => $event)
     {
-      $transactionID = $event->transactionID;
-      
       $rowData = array();
 
       // necessary as localize_dateOrTimeStamp expects 2nd parameter to pass by reference
       $dummy = null; 
-      // use html comment to sort properly by timestamp
-      $rowData[] = "<!--{$event->timestamp}-->" .
-                   localize_dateOrTimeStamp(null, $dummy, 'timestamp_format',$event->timestamp);
+      // display = localized text, sort = raw timestamp
+      $rowData[] = tlDataTable::cell(localize_dateOrTimeStamp(null, $dummy, 'timestamp_format',$event->timestamp),
+                                     $event->timestamp);
                    
       $rowData[] = $event->getlogLevel();
       
@@ -251,20 +249,20 @@ function buildExtTable($gui,$show_icon,$charset)
       } else {
         $rowData[] = lang_get("not_aplicable");
       }
-      $description = htmlentities($event->description, ENT_QUOTES, $charset);
-      $rowData[] = "<!--" . $description . "-->" .
-                   "<a onClick=\"showEventDetails({$event->dbID});\" style=\"cursor: hand; cursor: pointer;\">" . 
-                   "<img title=\"" . lang_get("show_eventdetails") ."\" src=\"{$show_icon}\" /> </a>" .
-                   $description;
+
+      // display, sort, filter, detail id
+      // description is a tlMetaString object: the string cast localizes it (htmlentities() did it before)
+      $description = (string)$event->description;
+      $rowData[] = tlDataTable::cell($description, null, $description, $event->dbID);
                    
       $rowData[] = $event->transactionID;
       
       $matrixData[] = $rowData;
     }
     
-    $table = new tlExtTable($columns, $matrixData, 'tl_table_eventviewer');
+    $table = new tlDataTable($columns, $matrixData, 'tl_table_eventviewer');
 
-    $table->addCustomBehaviour('text', array('render' => 'columnWrap'));
+    $table->addCustomBehaviour('text', array('render' => 'detailLink'));
     
     $table->setGroupByColumnName(lang_get('th_loglevel'));
     $table->setSortByColumnName(lang_get('th_timestamp'));

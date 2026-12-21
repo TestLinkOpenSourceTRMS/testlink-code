@@ -326,3 +326,13 @@ Three checks keep the migration from sliding back. Run them before you commit a 
 | Pages | `node tools/ui-matrix.js` and `node tools/ui-compare.js` | a page changes where you did not mean it to (needs Apache and MySQL) |
 
 If you **removed** legacy markup, run `node tools/ui-lint.js --update-baseline` in the same commit so the lower count becomes the limit. If you changed a component on purpose, run `node tools/ui-styleguide-check.js --update` and commit the PNGs with it. To run the first two automatically before every commit: `git config core.hooksPath tools/git-hooks` (once per clone).
+
+## DataTables tables (tlDataTable)
+
+Tables built with `tlDataTable` (Event Viewer first) follow the rules of "Tables, row actions and icons" and add:
+
+- Markup is created by `tl_datatable.js`: `<table class="table table-sm table-striped table-hover w-100 tl-dt">`. Do not write the rows by hand and do not put HTML in cells; see `docs/TLDataTable_API.md`.
+- Styles live in `gui/themes/adminlte4/css/tl-datatable.css` and use Bootstrap variables (`--bs-*`), not fixed colours. The header uses the same `--tl-table-head` look as other tables.
+- Toolbar buttons are `btn btn-sm btn-outline-secondary` with a Font Awesome 6 icon and a text. Group rows use `.tl-dt-group`.
+- Do not style `.dataTables_*` / `.dt-*` classes elsewhere; they are third-party zones.
+- The details of a row open in a dialog (`TLDialog` or a native `<dialog>`), never in an Ext window.

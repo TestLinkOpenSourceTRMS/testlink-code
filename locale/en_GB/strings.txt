@@ -4219,4 +4219,13 @@ $TLS_ajax_tgl_err_notfound = "The item does not exist any more. Nothing was chan
 $TLS_ajax_tgl_err_error = "The operation failed. Nothing was changed.";
 $TLS_ajax_tgl_err_net = "The server cannot be reached. Nothing was changed.";
 
+// ---- DataTables (tlDataTable) / event viewer
+$TLS_dt_columns = "Columns";
+$TLS_dt_filter = "Filter";
+$TLS_dt_no_match = "No matching records found";
+$TLS_dt_item = "Item";
+$TLS_dt_items = "Items";
+$TLS_dt_multisort_tip = "To sort by several columns, hold Shift while clicking the column headers.";
+$TLS_dt_load_error = "The event details could not be loaded. Please try again.";
+
 // ----- END -----------------------------------------------------------------------

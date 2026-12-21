@@ -51,3 +51,12 @@ every page, so there is no per-page opt-in any more).
 **Definition of done for a page**: no inline style left that duplicates a token, no legacy button or
 input skin visible, the same fonts, spacing, colours and focus style as the style guide, and the
 smoke-checklist items for that page pass.
+
+## 6. Pages with a data table (when the PR adds or changes a `tlDataTable`)
+
+- [ ] Cells are plain text built with `tlDataTable::cell()`: no HTML, no `<!--sortkey-->`, no inline `onclick`.
+- [ ] `(string)` cast on objects such as `tlMetaString`; `is_array()` before `count()`.
+- [ ] No `inc_ext_js.tpl` on the page unless another widget needs Ext; no `x-*` classes left.
+- [ ] Section 13 of `docs/TLDataTable_API.md` passes (Chromium, Firefox, WebKit).
+- [ ] A page that still uses `tlExtTable` was opened and works.
+- [ ] New language keys added at least to `en_GB` (the others fall back and log L18N events).

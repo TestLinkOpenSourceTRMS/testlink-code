@@ -18,7 +18,6 @@ Purpose: smarty template - Add new build and show existing
              show_calender,clear_date,with_exec_status"}
 
 {include file="inc_head.tpl" openHead="yes" jsValidate="yes" editorType=$gui->editorType}
-{include file="inc_ext_js.tpl" bResetEXTCss=1}
 {include file="inc_datepicker.tpl"}
 {include file="inc_del_onclick.tpl"}
 

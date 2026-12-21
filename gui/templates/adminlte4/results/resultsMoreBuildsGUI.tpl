@@ -17,7 +17,6 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
 {config_load file="input_dimensions.conf" section=$cfg_section}
 
 {include file="inc_head.tpl"}
-{include file="inc_ext_js.tpl" bResetEXTCss=1}
 {include file="inc_datepicker.tpl"}
 
 <body>

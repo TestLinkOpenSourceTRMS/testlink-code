@@ -56,10 +56,14 @@ function delete_confirmation(o_id,o_name,title,msg,pFunction) {
 
 */
 function init_yes_no_buttons(yes_btn,no_btn) {
-  // keep Ext labels too: Ext boxes are still used elsewhere and by the TL_NATIVE_DIALOGS=false fallback
+  // keep Ext labels too when ExtJS is present: some pages still ship Ext boxes
+  // (TL_NATIVE_DIALOGS=false fallback). Guarded since DP-4: pages that no longer
+  // load ExtJS must not throw on body onload.
   TLDialog.setLabels({ldelim}yes: yes_btn, no: no_btn{rdelim});
-  Ext.MessageBox.buttonText.yes=yes_btn;
-  Ext.MessageBox.buttonText.no=no_btn;
+  if (window.Ext && Ext.MessageBox && Ext.MessageBox.buttonText) {
+    Ext.MessageBox.buttonText.yes=yes_btn;
+    Ext.MessageBox.buttonText.no=no_btn;
+  }
 }
 
 /*

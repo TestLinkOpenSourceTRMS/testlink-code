@@ -128,8 +128,6 @@ function managePasswordInputs(oid,targetSetOID)
 }
 </script>
 
-{$ext_location=$smarty.const.TL_EXTJS_RELATIVE_PATH}
-<link rel="stylesheet" type="text/css" href="{$basehref}{$ext_location}/css/ext-all.css" />
 
 {include file="bootstrap.inc.tpl"}
 <script src="{$basehref}third_party/bootbox/bootbox.all.min.js"></script>

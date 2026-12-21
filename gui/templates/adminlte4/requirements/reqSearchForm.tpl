@@ -20,7 +20,6 @@ Form for requirement search.
 
 
 {include file="inc_head.tpl" openHead="yes" jsValidate="yes"}
-{include file="inc_ext_js.tpl" bResetEXTCss=1}
 {include file="inc_datepicker.tpl"}
 </head>
 <body>

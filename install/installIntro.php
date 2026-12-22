@@ -13,6 +13,9 @@
  * @internal Revisions:
  * 	20100502 - franciscom - BUGID 3411
  */
+require_once('installUtils.php');
+exit_if_install_locked(__DIR__, 'installIntro.php');
+
 session_start();
 
 $inst_phase = 'license';

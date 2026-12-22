@@ -497,6 +497,10 @@ function _mysql_make_user($dbhandler,$db_host,$db_name,$login,$passwd) {
   $safeDBName = $dbhandler->prepare_string($db_name);
   $safeLogin = $dbhandler->prepare_string($login);
 
+  // Escape the password the same way as the other SQL string values,
+  // so a quote in it cannot break out of the CREATE USER ... IDENTIFIED BY clause.
+  $safePasswd = $dbhandler->prepare_string($passwd);
+
   $stmt = " CREATE USER '$safeLogin' ";
   $stmt .= "@'%'"; // Docker: use wildcard host         
 
@@ -527,12 +531,12 @@ function _mysql_make_user($dbhandler,$db_host,$db_name,$login,$passwd) {
 
   if ($isMySQL) {
     $stmt .= 
-      " IDENTIFIED WITH caching_sha2_password BY '$passwd' ";    
+      " IDENTIFIED WITH caching_sha2_password BY '$safePasswd' ";    
   }
 
   if ($isMariaDB) {
     $stmt .= 
-      " IDENTIFIED  BY '$passwd' ";    
+      " IDENTIFIED  BY '$safePasswd' ";    
   }
   
   echo 'Running..' . $stmt;
@@ -981,4 +985,91 @@ function important_reminder()
        <ul>
        <li>copy from config.inc.php, [SMTP] Section into custom_config.inc.php.</li>
        <li>complete correct data regarding email addresses and mail server.</li></ul><p>';
+}
+
+/**
+ * install.lock mechanism
+
+ * Once the installer finishes successfully it creates install/install.lock.
+ * Two protections are derived from that file:
+ *
+ * 1. installer: while config_db.inc.php AND install.lock exist, the
+ *    installer refuses to run (exit_if_install_locked()). This prevents
+ *    a re-installation from silently dropping tables on a working,
+ *    configured installation. To run the installer again an administrator
+ *    has to delete install.lock first.
+ *
+ * 2. application: while config_db.inc.php exists, install/ is still
+ *    present, and install.lock is missing, the application refuses to
+ *    start (see checkConfiguration() on lib/functions/configCheck.php).
+ *    An administrator must either delete the whole install/ directory or
+ *    create install/install.lock before starting the application.
+ */
+
+/** Path of the lock file inside the install directory. */
+define('TL_INSTALL_LOCK_FILENAME', 'install.lock');
+
+/**
+ * Create install/install.lock with a timestamp (best effort).
+ * Called by installNewDB.php after a successful database installation.
+
+ * @param string $install_dir absolute path of the install directory
+ * @return bool true on success, false if the file could not be written
+ */
+function create_install_lock($install_dir)
+{
+  $lock_file = $install_dir . DIRECTORY_SEPARATOR . TL_INSTALL_LOCK_FILENAME;
+  $content = "TestLink installer finished on " . date(DATE_W3C) . "\n"
+            . "This file marks the installation as locked: the installer will not run again\n"
+            . "and the application is allowed to start. Delete it to unlock the installer,\n"
+            . "or delete the whole install/ directory.\n";
+  if (@file_put_contents($lock_file, $content) === false) {
+    return false;
+  }
+  @chmod($lock_file, 0644);
+  return true;
+}
+
+/**
+ * Check whether the installation is finished and locked:
+ * config_db.inc.php (database configuration) and install.lock both exist.
+
+ * @param string $install_dir absolute path of the install directory
+ * @return bool
+ */
+function check_install_lock($install_dir)
+{
+  $cfg_file = dirname($install_dir) . DIRECTORY_SEPARATOR . 'config_db.inc.php';
+  $lock_file = $install_dir . DIRECTORY_SEPARATOR . TL_INSTALL_LOCK_FILENAME;
+  return is_file($cfg_file) && is_file($lock_file);
+}
+
+/**
+ * Refuse to run the installer when the installation is finished and locked.
+ * Called from the installer entry points (install/index.php,
+ * installIntro.php, installNewDB.php). Displays a message and exits.
+
+ * @param string $install_dir absolute path of the install directory
+ * @param string $caller script name, for the message
+ */
+function exit_if_install_locked($install_dir, $caller)
+{
+  if (!check_install_lock($install_dir)) {
+    return; // not locked: allow the installer to run
+  }
+
+  $lock_file = basename($install_dir) . DIRECTORY_SEPARATOR . TL_INSTALL_LOCK_FILENAME;
+  header('HTTP/1.1 403 Forbidden');
+  echo '<!DOCTYPE html><html><head><title>TestLink Installer - Locked</title></head><body>';
+  echo '<h1>TestLink Installer - Locked</h1>';
+  echo '<p><b>The installer refuses to run.</b> The installation is finished and locked:</p>';
+  echo '<ul>';
+  echo '<li><span class="mono">config_db.inc.php</span> exists (database is configured),</li>';
+  echo '<li><span class="mono">' . $lock_file . '</span> exists (installation is locked).</li>';
+  echo '</ul>';
+  echo '<p>Re-running the installer would <b>drop all tables</b> on a fresh install. To run it again, ' .
+       'an administrator must first delete the lock file <span class="mono">' . $lock_file . '</span>.</p>';
+  echo '<p>For ' . htmlspecialchars($caller) . ', stop here.</p>';
+  echo '</body></html>';
+  exit;
 }

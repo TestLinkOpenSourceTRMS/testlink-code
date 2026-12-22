@@ -263,9 +263,31 @@ We will create the necessary database tables and a basic configuration
 file. From your web server, access http://yoursite/testlink/
 or similar URL and follow instructions.
 
+When the installation finishes successfully, the installer creates
+`install/install.lock` (the *installation lock*). The lock does two things:
+
+ - the installer **refuses to run again** while both `config_db.inc.php`
+   and `install/install.lock` exist, so a new-install run can no longer
+   silently drop the tables of a working installation;
+ - the application refuses to start while `install/` is still present
+   without the lock, so the installer cannot be launched from the web
+   while TestLink is running.
+
+**After a successful installation, delete the whole `install/` directory**
+(or keep `install/install.lock` to lock it). To run the installer again
+as an administrator (fresh database), delete `install/install.lock` first.
+
 Check Installation manual and TestLink forum if you meet a problem.
 
 ## 5. Upgrade and Migration
+
+If your installation is **locked** (`install/install.lock` exists, created
+automatically by a successful installation), the installer refuses to run
+and shows a *TestLink Installer - Locked* page. To re-run the installer,
+delete `install/install.lock` first. Be aware that the web installer only
+does a **new installation**, which **drops all tables**: for upgrades follow
+the steps below with the migration SQL scripts, and never point a new
+installation at your current database.
 
 When accessing Installer page you will find only the **new installation**
 option. The migration **has to be done manually** for these special cases:

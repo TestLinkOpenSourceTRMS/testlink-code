@@ -129,6 +129,34 @@ function checkConfiguration()
     echo '<html><body onload="' . "location.href='./install/index.php'" . '"></body></html>';
     exit();  
   }
+
+  // The database is configured, but the install/ directory is still present
+  // without install.lock: the installation is not finished/locked. Refuse to
+  // start the application until an administrator either deletes the whole
+  // install/ directory or creates install/install.lock (the installer creates
+  // it automatically on success). This closes the time window in which the
+  // installer could be launched and drop tables.
+  $tl_install_dir = dirname(__FILE__) . '/../../install';
+  if (is_file($tl_install_dir . '/index.php')
+      && !is_file($tl_install_dir . '/install.lock')) {
+    header('HTTP/1.1 503 Service Unavailable');
+    echo '<html><head><title>TestLink - Installation not finished</title></head><body>';
+    echo '<h1>TestLink - Installation not finished</h1>';
+    echo '<p>The database is configured (<span class="mono">config_db.inc.php</span> found), but ' .
+         'the <span class="mono">install/</span> directory is present without ' .
+         '<span class="mono">install.lock</span>. The application will not start until the ' .
+         'installation is finished or locked.</p>';
+    echo '<p>As an administrator, do <b>one</b> of the following:</p>';
+    echo '<ul>';
+    echo '<li>Run the installer (<span class="mono">install/index.php</span>) to completion. ' .
+         'It creates <span class="mono">install/install.lock</span> automatically, or</li>';
+    echo '<li>For an existing installation: delete the whole ' .
+         '<span class="mono">install/</span> directory (recommended), or create an empty file ' .
+         '<span class="mono">install/install.lock</span> to lock it.</li>';
+    echo '</ul>';
+    echo '</body></html>';
+    exit();
+  }
 }
 
 

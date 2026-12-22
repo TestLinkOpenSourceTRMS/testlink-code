@@ -12,6 +12,11 @@
  * @internal revisions
  */
 
+require_once('installUtils.php');
+// Refuse to run the installer when the installation is finished and locked.
+// See check_install_lock() on installUtils.php.
+exit_if_install_locked(__DIR__, 'install');
+
 if(!isset($tlCfg)) {
   $tlCfg = new stdClass();  
 } 

@@ -85,10 +85,16 @@ class tlLogger extends tlObject
   protected $loggerTypeClass = array('db' => null, 'file' => null, 'mail' => null);
   protected $loggerTypeDomain;
 
-  protected $logLevelFilter;
-  protected $db;
+  // not a real connection: tlLogger never uses a DB handle itself,
+  // but startTransaction() passes $this->db by reference to
+  // tlTransaction. Declaring the property avoids the PHP 8.2+
+  // "Creation of dynamic property" deprecation (and PHP 9.0 error).
+  protected $db = null;
 
-    
+  // declared because setLogLevelFilter() stores the filter here,
+  // mirroring the child loggers; avoids the same dynamic property deprecation
+  protected $logLevelFilter = null;
+
   public function __construct(&$db)
   {
     parent::__construct();

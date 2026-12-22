@@ -119,10 +119,32 @@ unlocked and retryable.
 4. **Messages are English-only.** The 403 and 503 pages are hardcoded
    English HTML (no language pack), consistent with the rest of the
    installer, but not translated.
-5. **Test harness is not committed.** `pw-work/test_install_lock.php` (17
-   checks, runs each state in a subprocess) lives in the untracked
-   `pw-work/` working directory. If permanent regression coverage is wanted,
-   it should be adapted to the project's test setup and committed.
+5. **Test harnesses are not committed.** `pw-work/test_install_lock.php` (17
+   checks) lives in the untracked `pw-work/` working directory. If permanent
+   regression coverage is wanted, it should be adapted to the project's test
+   setup and committed.
+
+### VulnCheck report verification (2026-12-22, `pw-work/verify_code_injection_fix.php`)
+
+The report "Unauthenticated PHP Code Injection in TestLink Installer
+(install/installNewDB.php)" was reproduced end-to-end against this tree
+(anonymous HTTP client + local MySQL). Result: **20 passed / 1 failed**, where
+the single failure is the *advisory* check X1 (see below).
+
+| Report remediation | Status | Evidence |
+|---|---|---|
+| #1: `var_export()` for every config value | **FIXED** | The PoC payload in `tl_loginpassword` was written by the installer, but stored inert: `define('DB_PASS', 'x\');echo \'<pre>...\'.shell_exec(\'id; hostname\')...');` — `php -l` clean, canary `TL-VERIFY-4f9a1c` NOT executed on `/login.php?c=uname -a` or `/index.php` (no shell output). |
+| #2: `install.lock` refusal to re-run | **FIXED** | After the (fixed) install the installer returned **403 "TestLink Installer - Locked"** on both `GET install/index.php` and a direct `POST installNewDB.php` re-run, before any DB connection. App side: `GET /login.php` without the lock returns 503. |
+| #3: escape password in `CREATE USER ... IDENTIFIED BY` | **NOT APPLIED (open)** | `_mysql_make_user()` in `install/installUtils.php` still interpolates the raw, unfiltered `$passwd` into `CREATE USER ... IDENTIFIED BY '$passwd'`. The unescaped `tl_loginpassword` is also used as the real DB password of the created user. Note: with remediation #1 in place, the practical exploitability of this is low (a hostile DB admin password is no longer needed, and a quote in it only errors the CREATE USER, not RCE), but it remains an unescaped SQL identifier-by-string and should be fixed with `prepare_string()`/quotemeta equivalent. |
+
+Residual impact after fix: the installer still **repoints the application to an
+attacker-chosen database** (`V1c` confirms `config_db.inc.php` was rewritten to
+point at `tlvuln_b49063`). That impact now requires a *live* DB admin account
+in the POST, i.e. someone already holding privileged credentials, so it is no
+longer an unauthenticated RCE. Closing it fully would mean refusing the
+installer when `config_db.inc.php` exists and its database is reachable — the
+lock covers the finished-install case; the "attacker DB + stolen admin
+credentials" case is out of scope of the reported issue.
 6. **Untracked scratch files left in the tree** (pre-existing, unrelated):
    `git-branch-dates.sh`, `lib/functions/_probe_adodb.php`,
    `pw-work/patch_install_lock.php`, `pw-work/patch_readme_lock.php`.

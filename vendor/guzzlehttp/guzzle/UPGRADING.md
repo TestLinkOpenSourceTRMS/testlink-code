@@ -71,6 +71,9 @@ spelling is serialized as supplied. IPvFuture literals, zone-bearing values,
 and invalid bracketed text keep their ASCII-case-folded textual identity in
 these Digest and cookie comparisons.
 
+The stream handler verifies the certificate of an IPv6 literal host against the
+address without its brackets, where Guzzle 7 uses the bracketed literal.
+
 #### PSR-7 Header Values
 
 Guzzle 8 uses Guzzle PSR-7 3.x, and several of its behavior changes surface
@@ -424,7 +427,8 @@ as `RequestException` or `ConnectException`:
 
 - Connection-establishment failures (DNS and proxy resolution, TCP connect, TLS
   setup, and QUIC connect) are `ConnectException`.
-- Other failures with no response, such as send and receive errors and
+- Other failures with no response, such as send and receive errors, a
+  connection that closes before the response headers are complete, and
   no-response HTTP/2 and HTTP/3 protocol errors, are `NetworkException`.
 - Response-transfer failures after response headers were received are
   `ResponseTransferException`. This includes response-aware cURL connection,
@@ -451,7 +455,14 @@ Guzzle now reports a no-response failure such as `NetworkException` instead of a
 previously caught this path with `RequestException` or
 `RequestExceptionInterface` should catch `NetworkExceptionInterface` or
 `TransferException` instead. `101 Switching Protocols` is unchanged and is still
-surfaced as a response.
+surfaced as a response, except the `101` that answers libcurl's own upgrade of
+an HTTP/2 request over `http://`.
+
+The built-in cURL and stream handlers now reject a response that has a space or
+tab between a header name and the colon, such as `X-Foo : bar`, and raise
+`RequestException`. Guzzle 7 accepts such a line as that header, except through
+the stream handler on PHP 8.1.32+, 8.2.28+, 8.3.19+, and 8.4.5+, where PHP
+rejects the response itself.
 
 The built-in cURL and stream handlers now reject a response subject to body
 framing when its `Content-Length` is malformed, conflicting, or present with
@@ -601,7 +612,7 @@ expected types.
 A few build- or version-specific rejections that previously threw
 `InvalidArgumentException` now throw `RequestException`, matching how the
 HTTP-version capability checks already behave: requesting `crypto_method` TLS
-1.3 on a libcurl built without it, and a stream-handler proxy whose raw
+1.3 on a libcurl or PHP built without it, and a stream-handler proxy whose raw
 transport this PHP build's `stream_get_transports()` does not provide (for
 example `tls://` on a build without OpenSSL). The same input works on another
 build, so it is a request failure rather than a caller error; a scheme invalid
@@ -712,10 +723,9 @@ values are still honoured, and requests sent directly through a client are
 unaffected.
 
 The built-in handlers invoke `on_headers` for the final response headers and for
-`101 Switching Protocols`, but not for other informational `1xx` responses such
-as `100 Continue` or `103 Early Hints`. Guzzle does not expose a separate Early
-Hints API; a dedicated interim-response hook may be added in a future minor
-release.
+`101 Switching Protocols`, except the `101` that answers libcurl's own upgrade
+of an HTTP/2 request over `http://`, but not for other informational `1xx`
+responses such as `100 Continue` or `103 Early Hints`.
 
 #### No-Content Response Bodies
 
@@ -730,6 +740,11 @@ exposes the live transport for a 2xx CONNECT response. Per RFC 9110 these
 responses cannot carry content, so any bytes a misbehaving server sends after
 the header section are never read. The cURL handlers already ignored such bytes
 via libcurl.
+
+#### Stream Handler Content Decoding
+
+The stream handler now decodes `x-gzip` responses, as the cURL handlers do. Set
+`decode_content` to `false` to receive the bytes as sent.
 
 #### HTTP/2 Multiplexing
 
@@ -908,8 +923,8 @@ whose scheme it cannot execute: `https://`, SOCKS (`socks4://`, `socks4a://`,
 transport such as `tcp://`, `ssl://`, or `tls://`. Guzzle 7 passed these to
 PHP, which failed later with an "unable to find the socket transport" error.
 The cURL handlers reject a `proxy` URL whose scheme libcurl cannot use as a
-proxy with the same exception. Raw PHP transport values still pass through the
-stream wrapper unchanged.
+proxy with the same exception. Raw PHP transport values without credentials are
+still accepted.
 
 Both handlers also reject a malformed proxy URL (an invalid host, an
 out-of-range port, or leading junk before the scheme) up front with the same
@@ -921,6 +936,10 @@ libcurl's default HTTP proxy port, so `proxy.example.com` resolves to
 `tcp://proxy.example.com:1080`. Guzzle 7 passed a port-less proxy through
 unchanged, which PHP's stream wrapper could not use because it requires an
 explicit port.
+
+The stream handler checks the certificate of a proxy given as an SSL/TLS-family
+transport against the proxy's host name for an "http" request. Guzzle 7 checks
+it against the request's host name.
 
 #### Proxy Tunnels and HTTPS Proxies
 
@@ -963,8 +982,9 @@ rejects carriage returns and line feeds, and adds one canonical proxy
 authorization line after selecting the proxy. That first-class value, including
 an empty one, takes precedence over Basic credentials in proxy URL userinfo;
 multiple values are rejected. Direct and no-proxy-bypassed stream requests omit
-the field in both versions. Configure Basic proxy credentials in the proxy URI
-or use a cURL handler for a first-class proxy authorization field.
+the field in both versions. Configure Basic proxy credentials in an `http://` or
+scheme-less proxy URL, or use a cURL handler for a first-class proxy
+authorization field.
 
 #### Proxy Tunnels Under Shared Connection Caches
 
@@ -1018,6 +1038,10 @@ options for those settings. Allowed raw cURL header-list options, such as
 From Guzzle 8.6, raw `CURLOPT_SSL_OPTIONS` is accepted on libcurl 7.83.1 or
 newer and rejected with a `RequestException` on older libcurl. Guzzle 7 passes
 it through on every libcurl version.
+
+From Guzzle 8.8, raw `CURLOPT_PATH_AS_IS` is accepted on libcurl 7.84.0 or newer
+and rejected with a `RequestException` on older libcurl. Guzzle 7 passes it
+through on every libcurl version.
 
 The cURL handlers also reject stream-only `stream_context` options, but accept
 `read_timeout` without effect. The stream handler rejects cURL-only options it

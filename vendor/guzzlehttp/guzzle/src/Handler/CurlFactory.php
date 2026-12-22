@@ -82,6 +82,7 @@ final class CurlFactory implements CurlFactoryInterface
 
     private const CURL_NETWORK_ERRORS = [
         16 => true, // CURLE_HTTP2
+        18 => true, // CURLE_PARTIAL_FILE
         52 => true, // CURLE_GOT_NOTHING
         55 => true, // CURLE_SEND_ERROR
         56 => true, // CURLE_RECV_ERROR
@@ -91,7 +92,6 @@ final class CurlFactory implements CurlFactoryInterface
 
     private const CURL_RESPONSE_TRANSFER_ERRORS = [
         8 => true,  // CURLE_WEIRD_SERVER_REPLY
-        18 => true, // CURLE_PARTIAL_FILE
         23 => true, // CURLE_WRITE_ERROR from libcurl's content decoders
         61 => true, // CURLE_BAD_CONTENT_ENCODING
     ];
@@ -135,6 +135,11 @@ final class CurlFactory implements CurlFactoryInterface
      * libcurl's CURLE_SEND_FAIL_REWIND value.
      */
     private const CURLE_SEND_FAIL_REWIND = 65;
+
+    /**
+     * libcurl's CURLSSLOPT_EARLYDATA value.
+     */
+    private const CURLSSLOPT_EARLYDATA = 64;
 
     /**
      * Guzzle's default connect timeout in milliseconds, replacing libcurl's
@@ -305,6 +310,8 @@ final class CurlFactory implements CurlFactoryInterface
         $this->rejectPersistentRequireConnectionReuseConflicts($options);
         self::rejectUnsupportedCurlOptions($options);
         self::rejectConflictingCurlOptions($options);
+        self::assertPathAsIsSupported($request, $options);
+        self::assertSslOptionsSupported($request, $options);
 
         $framing = RequestFraming::analyze($request, $request->getMethod() !== 'HEAD');
         $request = $framing->request;
@@ -332,7 +339,6 @@ final class CurlFactory implements CurlFactoryInterface
             self::assertRequiredMultiplexAuthSupported($conf);
         }
 
-        self::assertSslOptionsSupported($request, $conf);
         self::applyProxyConnectHeaderSuppression($request, $conf);
         self::normalizeCurlHeaderOptions($conf);
         self::applyProxyAuthorizationHeaderHandling($request, $conf, $managedProxyAuthorization);
@@ -374,6 +380,9 @@ final class CurlFactory implements CurlFactoryInterface
         if (\defined('CURLOPT_PIPEWAIT')) {
             $easy->usesPipewait = !empty($conf[(int) \constant('CURLOPT_PIPEWAIT')]);
         }
+
+        $easy->requestsHttp2Upgrade = $conf[\CURLOPT_HTTP_VERSION] === \CURL_HTTP_VERSION_2_0
+            && 'http' === $request->getUri()->getScheme();
 
         $handle = $this->handles ? \array_pop($this->handles) : \curl_init();
         if (false === $handle) {
@@ -640,18 +649,37 @@ final class CurlFactory implements CurlFactoryInterface
         }
     }
 
-    /**
-     * @param array<int|string, mixed> $conf
-     */
+    private static function assertPathAsIsSupported(
+        #[\SensitiveParameter]
+        RequestInterface $request,
+        #[\SensitiveParameter]
+        array $options
+    ): void {
+        if (
+            \defined('CURLOPT_PATH_AS_IS')
+            && isset($options['curl'])
+            && \is_array($options['curl'])
+            && \array_key_exists((int) \constant('CURLOPT_PATH_AS_IS'), $options['curl'])
+            && !CurlVersion::supportsPathAsIsReplay()
+        ) {
+            throw new RequestException('The CURLOPT_PATH_AS_IS cURL option requires libcurl 7.84.0 or newer.', $request);
+        }
+    }
+
     private static function assertSslOptionsSupported(
         #[\SensitiveParameter]
         RequestInterface $request,
         #[\SensitiveParameter]
-        array $conf
+        array $options
     ): void {
         // Rejected rather than isolated on a fresh connection: below 7.83.1
         // libcurl's TLS session cache ignores SSL options as well.
-        if (\array_key_exists(\CURLOPT_SSL_OPTIONS, $conf) && !CurlVersion::supportsSslOptionsReuseMatching()) {
+        if (
+            isset($options['curl'])
+            && \is_array($options['curl'])
+            && \array_key_exists(\CURLOPT_SSL_OPTIONS, $options['curl'])
+            && !CurlVersion::supportsSslOptionsReuseMatching()
+        ) {
             throw new RequestException('The CURLOPT_SSL_OPTIONS cURL option requires libcurl 7.83.1 or newer.', $request);
         }
     }
@@ -831,6 +859,10 @@ final class CurlFactory implements CurlFactoryInterface
         self::addConflictingCurlOption($options, 'CURLOPT_SSL_VERIFYHOST', 'the "verify" request option');
         self::addConflictingCurlOption($options, 'CURLOPT_CAINFO', 'the "verify" request option');
         self::addConflictingCurlOption($options, 'CURLOPT_CAPATH', 'the "verify" request option');
+        self::addConflictingCurlOption($options, 'CURLOPT_PROXY_SSL_VERIFYPEER', 'the "proxy_tls" request option');
+        self::addConflictingCurlOption($options, 'CURLOPT_PROXY_SSL_VERIFYHOST', 'the "proxy_tls" request option');
+        self::addConflictingCurlOption($options, 'CURLOPT_PROXY_CAINFO', 'the "proxy_tls" request option');
+        self::addConflictingCurlOption($options, 'CURLOPT_PROXY_CAPATH', 'the "proxy_tls" request option');
         self::addConflictingCurlOption($options, 'CURLOPT_SSLVERSION', 'the "crypto_method" or "crypto_method_max" request option');
         self::addConflictingCurlOption($options, 'CURLOPT_SSLCERT', 'the "cert" request option');
         self::addConflictingCurlOption($options, 'CURLOPT_SSLCERTPASSWD', 'the "cert" request option');
@@ -884,6 +916,7 @@ final class CurlFactory implements CurlFactoryInterface
         self::addSupportedCurlOption($options, 'CURLOPT_MAXCONNECTS');
         self::addSupportedCurlOption($options, 'CURLOPT_MAXLIFETIME_CONN');
         self::addSupportedCurlOption($options, 'CURLOPT_HTTPPROXYTUNNEL');
+        self::addSupportedCurlOption($options, 'CURLOPT_PATH_AS_IS');
         self::addSupportedCurlOption($options, 'CURLOPT_PREREQFUNCTION');
         self::addSupportedCurlOption($options, 'CURLOPT_PROXYHEADER');
         self::addSupportedCurlOption($options, 'CURLOPT_PROXYUSERPWD');
@@ -959,11 +992,17 @@ final class CurlFactory implements CurlFactoryInterface
 
         if (
             \count($this->handles) >= $this->maxHandles
+            || $easy->interrupted
             || ($easy->proxyTunnelSignature !== null && $easy->proxyTunnelSignature !== $this->proxyTunnelOwner)
+            || (($easy->errno === self::CURLE_SEND_FAIL_REWIND || $easy->bodyRewindPending) && !CurlVersion::supportsHandleReuseAfterPendingRewind())
         ) {
-            // Pool is full, or this handle belongs to a superseded tunnel
-            // owner (an async create/release overlap can hand a stale-owner
-            // handle back after a purge) - drop it instead of pooling it.
+            // Pool is full, a throwable escaped the transfer before Guzzle saw
+            // how it ended, this handle belongs to a superseded tunnel owner
+            // (an async create/release overlap can hand a stale-owner handle
+            // back after a purge), or it failed to rewind or may still want
+            // to, which libcurl 8.14 and 8.15 turn into a failed rewind on
+            // every later transfer even after curl_reset() - drop it instead
+            // of pooling it.
             $this->discardHandle($resource);
 
             return;
@@ -1102,12 +1141,40 @@ final class CurlFactory implements CurlFactoryInterface
         EasyHandle $easy,
         CurlFactoryInterface $factory
     ): PromiseInterface {
+        if ($easy->errno === 0) {
+            // libcurl leaves no rewind pending when it completes a transfer;
+            // the replay refused below is one it did not complete.
+            $easy->bodyRewindPending = false;
+        }
+
         if (self::isRefusedExpectReplay($easy)) {
             /** @var ResponseInterface $response */
             $response = $easy->response;
             // The 417 response is the outcome, less the body libcurl discarded.
             $easy->response = $response->withoutHeader('Content-Length')->withoutHeader('Content-Encoding');
             $easy->errno = 0;
+        }
+
+        if ($easy->bodyRewindSkipped) {
+            // The failure libcurl did not report.
+            $easy->errno = self::CURLE_SEND_FAIL_REWIND;
+        }
+
+        if ($easy->errno === self::CURLE_SEND_FAIL_REWIND) {
+            // A later header block may have cleared the response by now.
+            $easy->response = $easy->response ?? $easy->clearedResponse;
+        }
+
+        // libcurl restarted the request after this response if its redirect
+        // time has moved. A failed rewind may still be about that response.
+        if (
+            $easy->errno !== self::CURLE_SEND_FAIL_REWIND
+            && $easy->bodyRewindException === null
+            && $easy->bodyRewindTimeoutException === null
+            && $easy->responseAttempt !== null
+            && $easy->responseAttempt !== \curl_getinfo($easy->handle, \CURLINFO_REDIRECT_TIME)
+        ) {
+            $easy->response = null;
         }
 
         /** @var (callable(TransferStats): mixed)|null $onStats */
@@ -1215,7 +1282,7 @@ final class CurlFactory implements CurlFactoryInterface
             $easy->response,
             $curlStats['total_time'],
             $handlerErrorData,
-            $curlStats
+            self::redactHandlerStats($curlStats)
         );
     }
 
@@ -1269,6 +1336,11 @@ final class CurlFactory implements CurlFactoryInterface
                     .'libcurl\'s automatic retry. The request was not retried '
                     .'because a retry replays the same response. See '
                     .'https://bugs.php.net/bug.php?id=47204 for more information.';
+        } elseif (self::mayHaveResentEmptyBody($easy)) {
+            $ctx['error'] = 'libcurl restarted the request without rewinding the '
+                .'request body, which PHP before 8.1.17 and 8.2.4 cannot stop. '
+                .'The request was not retried because the server may have '
+                .'processed it with an empty body.';
         } elseif ($easy->errno === 0 && $easy->response === null) {
             $ctx['error'] = 'The connection closed before a complete response header block was received';
         }
@@ -1306,6 +1378,11 @@ final class CurlFactory implements CurlFactoryInterface
             // Re-issuing the identical request replays the same response and
             // the same in-transfer rewind, so retrying is futile and the
             // received response is surfaced instead.
+            return false;
+        }
+
+        if (self::mayHaveResentEmptyBody($easy)) {
+            // A retry would follow a request the server may have processed.
             return false;
         }
 
@@ -1355,6 +1432,19 @@ final class CurlFactory implements CurlFactoryInterface
     }
 
     /**
+     * Whether libcurl resent the request without rewinding its body where the
+     * read callback could not stop it: before PHP 8.1.17 and 8.2.4, ext-curl
+     * took the callback's abort for the end of the body
+     * (https://github.com/php/php-src/pull/10607), so the request may have
+     * gone out again with an empty body.
+     */
+    private static function mayHaveResentEmptyBody(EasyHandle $easy): bool
+    {
+        return $easy->bodyRewindSkipped
+            && (\PHP_VERSION_ID < 80117 || (\PHP_VERSION_ID >= 80200 && \PHP_VERSION_ID < 80204));
+    }
+
+    /**
      * Whether the redirect limit stopped libcurl replaying an Expect:
      * 100-continue request after a 417 response.
      */
@@ -1368,11 +1458,39 @@ final class CurlFactory implements CurlFactoryInterface
             && Psr7\Utils::caselessContains($easy->request->getHeaderLine('Expect'), '100-continue');
     }
 
+    /**
+     * Whether the response can leave the request body announced with Expect:
+     * 100-continue unsent on a connection that libcurl keeps: a 417, or, on
+     * libcurl that ends the transfer there, a 2xx that arrives while libcurl
+     * waits for the 100 response.
+     */
+    private static function leavesRequestBodyUnsent(EasyHandle $easy, bool $continueReceived): bool
+    {
+        if (
+            $easy->response === null
+            || \version_compare($easy->response->getProtocolVersion(), '2', '>=')
+            || !Psr7\Utils::caselessContains($easy->request->getHeaderLine('Expect'), '100-continue')
+        ) {
+            return false;
+        }
+
+        $status = $easy->response->getStatusCode();
+
+        return $status === 417
+            || ($status >= 200
+                && $status < 300
+                && !CurlVersion::supportsConnectionReuseAfterSuccessBeforeRequestBody()
+                && !$continueReceived
+                && $easy->sendsBody
+                && curl_getinfo($easy->handle, \CURLINFO_SIZE_UPLOAD) === 0.0);
+    }
+
     private static function createErrorContext(EasyHandle $easy): array
     {
         return [
             'errno' => $easy->errno,
             'error' => \curl_error($easy->handle),
+            'header_size' => \curl_getinfo($easy->handle, \CURLINFO_HEADER_SIZE),
         ];
     }
 
@@ -1525,7 +1643,9 @@ final class CurlFactory implements CurlFactoryInterface
                 : new ResponseException($message, $easy->request, $easy->response, $previous);
         } elseif (self::isConnectionError($easy->errno)) {
             $error = new ConnectException($message, $easy->request, $previous);
-        } elseif (self::isNetworkError($easy->errno)) {
+        } elseif (self::isNetworkError($easy->errno) || ($easy->errno === 0 && $easy->responseBodyBytes === 0 && ($ctx['header_size'] ?? 0) > 0)) {
+            // libcurl reports no error when the connection closes after header
+            // bytes but before the end of a header block.
             $error = new NetworkException($message, $easy->request, $previous);
         } else {
             $error = new RequestException($message, $easy->request, 0, $previous);
@@ -1656,6 +1776,40 @@ final class CurlFactory implements CurlFactoryInterface
         $decoded = \rawurldecode($rest);
 
         return \str_replace([$rest.'@', $decoded.'@', \rawurldecode($decoded).'@'], '***@', $error);
+    }
+
+    /**
+     * @param array<string, mixed> $stats
+     *
+     * @return array<string, mixed>
+     */
+    private static function redactHandlerStats(array $stats): array
+    {
+        foreach (['url', 'redirect_url'] as $key) {
+            $url = $stats[$key] ?? null;
+
+            if (\is_string($url)) {
+                $stats[$key] = self::redactUrlUserInfo($url);
+            }
+        }
+
+        return $stats;
+    }
+
+    private static function redactUrlUserInfo(string $url): string
+    {
+        $scheme = \strpos($url, '://');
+
+        // A redirect URL without a scheme is a Location libcurl could not parse.
+        if ($scheme === false || $scheme > \strcspn($url, '/?#')) {
+            return $url;
+        }
+
+        $start = $scheme + 3;
+        $at = \strrpos(\substr($url, $start, \strcspn($url, '/?#', $start)), '@');
+
+        // Same form as Psr7\UriRedactor::redactUserInfo() gives the request URI.
+        return $at === false || $at === 0 ? $url : \substr_replace($url, '***', $start, $at);
     }
 
     /**
@@ -2040,10 +2194,11 @@ final class CurlFactory implements CurlFactoryInterface
     /**
      * Collects the first-class Proxy-Authorization request header lines that
      * Guzzle configures in cURL's proxy-only header channel. Empty values use
-     * cURL's semicolon form so they suppress an automatically generated proxy
-     * authorization field without carrying a credential. getHeaderLine() is
-     * deliberately not used: comma-joining multiple credentials would change
-     * their wire representation and connection signature.
+     * cURL's semicolon form so that, on libcurl 7.59.0 or newer, they suppress
+     * an automatically generated proxy authorization field without carrying a
+     * credential. getHeaderLine() is deliberately not used: comma-joining
+     * multiple credentials would change their wire representation and
+     * connection signature.
      *
      * @return list<string>
      */
@@ -2465,6 +2620,7 @@ final class CurlFactory implements CurlFactoryInterface
         $request = $easy->request;
         $options = $easy->options;
         $contentLength = $framing->contentLength;
+        $easy->sendsBody = true;
 
         // Send the body as a string if the size is less than 1MB OR if the
         // [curl][body_as_string] request value is set.
@@ -2494,6 +2650,10 @@ final class CurlFactory implements CurlFactoryInterface
 
                 throw new RequestException($message, $request, 0, $e);
             }
+            // libcurl can restart a request and carry on with a body it could
+            // not rewind, as 8.7.0 to 8.13.0 always do. A restart moves the
+            // redirect time, which tells the attempts apart.
+            $readAttempt = null;
             /**
              * @return int|string
              */
@@ -2504,7 +2664,16 @@ final class CurlFactory implements CurlFactoryInterface
                 #[\SensitiveParameter]
                 $fd,
                 int $length
-            ) use ($easy, $body, &$remaining) {
+            ) use ($easy, $body, &$remaining, &$readAttempt) {
+                $easy->bodyRewindPending = true;
+
+                $attempt = \curl_getinfo($easy->handle, \CURLINFO_REDIRECT_TIME);
+                if ($readAttempt !== null && $readAttempt !== $attempt) {
+                    $easy->bodyRewindSkipped = true;
+
+                    return self::CURL_READFUNC_ABORT;
+                }
+
                 if ($remaining === 0) {
                     return '';
                 }
@@ -2540,6 +2709,10 @@ final class CurlFactory implements CurlFactoryInterface
                     $remaining -= $dataLength;
                 }
 
+                if ($dataLength > 0) {
+                    $readAttempt = $attempt;
+                }
+
                 return $data;
             };
             if (\defined('CURLOPT_SEEKFUNCTION')) {
@@ -2557,7 +2730,7 @@ final class CurlFactory implements CurlFactoryInterface
                     $ch,
                     int $offset,
                     int $origin
-                ) use ($easy, $body, $contentLength, &$remaining, &$successfulSeeks): int {
+                ) use ($easy, $body, $contentLength, &$remaining, &$readAttempt, &$successfulSeeks): int {
                     if ($origin !== \SEEK_SET) {
                         return self::CURL_SEEKFUNC_CANTSEEK;
                     }
@@ -2587,6 +2760,7 @@ final class CurlFactory implements CurlFactoryInterface
                     }
 
                     $remaining = $contentLength === null ? null : $contentLength - $offset;
+                    $readAttempt = null;
                     ++$successfulSeeks;
 
                     return self::CURL_SEEKFUNC_OK;
@@ -2866,6 +3040,8 @@ final class CurlFactory implements CurlFactoryInterface
             $conf[\CURLOPT_NOPROXY] = $proxy->isBypassed() ? '*' : '';
         }
 
+        self::applyProxyTls($easy, $conf);
+        self::applyTlsGroups($easy, $conf);
         $this->applyTlsVersionRange($easy, $conf);
 
         $certType = null;
@@ -2956,8 +3132,8 @@ final class CurlFactory implements CurlFactoryInterface
                 // failed (the cross-version abort path, since older PHP
                 // ignores the read callback's return). progressAborted is left
                 // unset so the failure is classified from the stored
-                // request-body exception.
-                if ($easy->bodyReadTimeoutException !== null || $easy->bodyRewindTimeoutException !== null || $easy->bodyRewindException !== null || $easy->bodyReadException !== null) {
+                // request-body failure.
+                if ($easy->bodyReadTimeoutException !== null || $easy->bodyRewindTimeoutException !== null || $easy->bodyRewindException !== null || $easy->bodyRewindSkipped || $easy->bodyReadException !== null) {
                     return 1;
                 }
 
@@ -2998,6 +3174,108 @@ final class CurlFactory implements CurlFactoryInterface
         }
     }
 
+    /**
+     * libcurl uses the proxy's TLS options for the connection to an HTTPS proxy
+     * only.
+     *
+     * @param array<int|string, mixed> $conf
+     */
+    private static function applyProxyTls(
+        #[\SensitiveParameter]
+        EasyHandle $easy,
+        #[\SensitiveParameter]
+        array &$conf
+    ): void {
+        $options = $easy->options;
+        if (!isset($options['proxy_tls'])) {
+            return;
+        }
+
+        $proxyTls = ProxyTls::normalize($options['proxy_tls']);
+        $proxy = self::getEffectiveProxy($conf);
+
+        if (!\array_key_exists('verify', $proxyTls) || $proxy === null || self::proxyScheme($proxy) !== 'https') {
+            return;
+        }
+
+        $verify = $proxyTls['verify'];
+
+        // Older libcurl reuses a proxy connection for such a request whatever
+        // its TLS settings.
+        if ($verify !== true && 'https' !== $easy->request->getUri()->getScheme() && !CurlVersion::supportsProxyTlsReuseMatching()) {
+            throw new RequestException('Invalid proxy_tls request option: libcurl 8.5.0 or newer is required for HTTP requests sent through an HTTPS proxy', $easy->request);
+        }
+
+        if ($verify === false) {
+            $conf[(int) \constant('CURLOPT_PROXY_SSL_VERIFYHOST')] = 0;
+            $conf[(int) \constant('CURLOPT_PROXY_SSL_VERIFYPEER')] = false;
+
+            return;
+        }
+
+        $conf[(int) \constant('CURLOPT_PROXY_SSL_VERIFYHOST')] = 2;
+        $conf[(int) \constant('CURLOPT_PROXY_SSL_VERIFYPEER')] = true;
+        if (\is_string($verify)) {
+            if (!\file_exists($verify)) {
+                throw new InvalidArgumentException(\sprintf('SSL CA bundle not found: %s', Psr7\DiagnosticValue::escape($verify)));
+            }
+
+            $conf[(int) \constant(\is_dir($verify) ? 'CURLOPT_PROXY_CAPATH' : 'CURLOPT_PROXY_CAINFO')] = $verify;
+        }
+    }
+
+    /**
+     * libcurl applies the groups to the connection to the origin, and only on
+     * some TLS backends.
+     *
+     * @param array<int|string, mixed> $conf
+     */
+    private static function applyTlsGroups(
+        #[\SensitiveParameter]
+        EasyHandle $easy,
+        #[\SensitiveParameter]
+        array &$conf
+    ): void {
+        $options = $easy->options;
+        if (!isset($options['crypto_groups'])) {
+            return;
+        }
+
+        $groups = TlsGroups::normalize($options['crypto_groups']);
+        TlsGroups::assertRange($options['crypto_method_max'] ?? null);
+
+        // A raw value, even null, would replace the groups set here.
+        if (
+            \defined('CURLOPT_SSL_EC_CURVES')
+            && isset($options['curl'])
+            && \is_array($options['curl'])
+            && \array_key_exists((int) \constant('CURLOPT_SSL_EC_CURVES'), $options['curl'])
+        ) {
+            throw new InvalidArgumentException('The CURLOPT_SSL_EC_CURVES cURL option cannot be combined with the "crypto_groups" request option.');
+        }
+
+        // Early data is sent before the handshake of its connection completes.
+        $sslOptions = $options['curl'][\CURLOPT_SSL_OPTIONS] ?? 0;
+        if (!\is_scalar($sslOptions) || ((int) $sslOptions & self::CURLSSLOPT_EARLYDATA) !== 0) {
+            throw new InvalidArgumentException('The CURLSSLOPT_EARLYDATA bit of the CURLOPT_SSL_OPTIONS cURL option cannot be combined with the "crypto_groups" request option.');
+        }
+
+        if ('https' !== $easy->request->getUri()->getScheme()) {
+            return;
+        }
+
+        if (!CurlVersion::supportsTlsGroups()) {
+            throw new RequestException('Invalid crypto_groups request option: TLS groups require PHP 8.2 or newer and libcurl 7.73.0 or newer built with OpenSSL 1.1.1 or newer', $easy->request);
+        }
+
+        $protocolVersion = $easy->request->getProtocolVersion();
+        if (('3' === $protocolVersion || '3.0' === $protocolVersion) && !CurlVersion::supportsHttp3TlsGroups()) {
+            throw new RequestException('Invalid crypto_groups request option: TLS groups require libcurl 8.16.0 or newer for HTTP/3 requests', $easy->request);
+        }
+
+        $conf[(int) \constant('CURLOPT_SSL_EC_CURVES')] = \implode(':', $groups);
+    }
+
     private function applyTlsVersionRange(
         #[\SensitiveParameter]
         EasyHandle $easy,
@@ -3010,6 +3288,15 @@ final class CurlFactory implements CurlFactoryInterface
 
         if ($cryptoMethod === null && 'https' === $easy->request->getUri()->getScheme()) {
             $cryptoMethod = \STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT;
+        }
+
+        // TLS 1.2 and older can complete a handshake without a group.
+        if (
+            isset($options['crypto_groups'])
+            && 'https' === $easy->request->getUri()->getScheme()
+            && TlsVersion::ordinal('crypto_method', $cryptoMethod) < 13
+        ) {
+            $cryptoMethod = \STREAM_CRYPTO_METHOD_TLSv1_3_CLIENT;
         }
 
         if ($cryptoMethod === null && $cryptoMethodMax === null) {
@@ -3202,6 +3489,7 @@ final class CurlFactory implements CurlFactoryInterface
         }
 
         $startingResponse = false;
+        $continueReceived = false;
         $collectingTrailers = false;
         $retainTrailers = isset($easy->options['on_trailers']);
 
@@ -3209,14 +3497,16 @@ final class CurlFactory implements CurlFactoryInterface
             $onHeaders,
             $easy,
             &$startingResponse,
+            &$continueReceived,
             &$collectingTrailers,
             $retainTrailers
         ): int {
             $value = \trim($h, " \n\r\t\0\x0B");
             if ($h === "\r\n" || $h === "\n" || $h === "\r" || $h === '') {
-                if ($collectingTrailers) {
-                    // A blank line ends the trailer section; the response has
-                    // already been created.
+                if ($collectingTrailers || $startingResponse) {
+                    // A blank line ends the trailer section or repeats the
+                    // one that ended the block; the response has already
+                    // been created.
                     return \strlen($h);
                 }
 
@@ -3231,9 +3521,24 @@ final class CurlFactory implements CurlFactoryInterface
                     return -1;
                 }
 
+                $attempt = curl_getinfo($easy->handle, \CURLINFO_REDIRECT_TIME);
+                // libcurl can restart a request without a final response; a
+                // 100 response to the attempt it gave up no longer counts.
+                $continueReceived = $continueReceived && $attempt === $easy->responseAttempt;
+                $easy->responseAttempt = $attempt;
+
                 if ($easy->responseHeaderException !== null) {
                     return -1;
                 }
+
+                if (self::leavesRequestBodyUnsent($easy, $continueReceived)) {
+                    // libcurl keeps the connection although the server can
+                    // still be waiting for the request body on it.
+                    curl_setopt($easy->handle, \CURLOPT_FORBID_REUSE, true);
+                }
+
+                $continueReceived = $easy->response === null
+                    && ($continueReceived || curl_getinfo($easy->handle, \CURLINFO_HTTP_CODE) === 100);
 
                 if ($onHeaders !== null && $easy->response !== null) {
                     try {
@@ -3247,10 +3552,10 @@ final class CurlFactory implements CurlFactoryInterface
                     }
                 }
             } elseif ($startingResponse || $collectingTrailers) {
-                if ($easy->response !== null && !HeaderProcessor::isStatusLineCandidate($h)) {
+                if ($easy->response !== null && !Psr7\Utils::caselessEquals(\substr($h, 0, 5), 'HTTP/')) {
                     // Trailer fields arrive through the header callback after
-                    // the body; a new header block always begins with a status
-                    // line.
+                    // the body; libcurl begins a new header block only with a
+                    // line that starts with "HTTP/"; a field name has no slash.
                     $collectingTrailers = true;
 
                     if ($retainTrailers && HeaderProcessor::isValidHeaderFieldLine($h)) {
@@ -3260,6 +3565,10 @@ final class CurlFactory implements CurlFactoryInterface
                     $collectingTrailers = false;
                     $easy->trailers = [];
                     $easy->headers = [$value];
+                    // The earlier block's response is not the outcome if
+                    // this block is cut off.
+                    $easy->clearedResponse = $easy->response ?? $easy->clearedResponse;
+                    $easy->response = null;
                 }
 
                 $startingResponse = false;

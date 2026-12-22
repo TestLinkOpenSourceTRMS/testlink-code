@@ -60,7 +60,7 @@ final class HeaderProcessor
             throw new \RuntimeException('HTTP status code is invalid');
         }
 
-        $reason = $parts[2] ?? null;
+        $reason = isset($parts[2]) ? \rtrim($parts[2], " \t") : null;
 
         if ($reason !== null && !\preg_match('/^[\x09\x20-\x7E\x80-\xFF]*$/D', $reason)) {
             throw new \RuntimeException('HTTP reason phrase is invalid');
@@ -83,8 +83,8 @@ final class HeaderProcessor
                 continue;
             }
 
-            // A field name is a token; whitespace before the colon is tolerated.
-            if (\preg_match('/^([a-zA-Z0-9\'`#$%&*+.^_|~!-]+)[ \t]*:/', $header, $matches) !== 1) {
+            // A field name is a token directly followed by the colon.
+            if (\preg_match('/^([a-zA-Z0-9\'`#$%&*+.^_|~!-]+):/', $header, $matches) !== 1) {
                 throw new \RuntimeException('HTTP header line is invalid');
             }
 

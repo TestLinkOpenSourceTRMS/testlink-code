@@ -10,11 +10,13 @@ declare(strict_types=1);
 
 namespace Slim\Middleware;
 
+use DOMDocument;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use RuntimeException;
+use SimpleXMLElement;
 
 use function count;
 use function explode;
@@ -25,8 +27,12 @@ use function json_decode;
 use function libxml_clear_errors;
 use function libxml_disable_entity_loader;
 use function libxml_use_internal_errors;
+use function ltrim;
 use function parse_str;
-use function simplexml_load_string;
+use function preg_match;
+use function simplexml_import_dom;
+use function str_replace;
+use function strpos;
 use function strstr;
 use function strtolower;
 use function trim;
@@ -125,19 +131,20 @@ class BodyParsingMiddleware implements MiddlewareInterface
         $xmlCallable = static function ($input) {
             /** @var string $input */
 
-            $backup = self::disableXmlEntityLoader(true);
-            $backup_errors = libxml_use_internal_errors(true);
-            $result = simplexml_load_string($input);
-
-            self::disableXmlEntityLoader($backup);
-            libxml_clear_errors();
-            libxml_use_internal_errors($backup_errors);
-
-            if ($result === false) {
+            if (trim($input) === '') {
                 return null;
             }
 
-            return $result;
+            $backup = self::disableXmlEntityLoader(true);
+            $backup_errors = libxml_use_internal_errors(true);
+
+            try {
+                return self::parseXml($input);
+            } finally {
+                self::disableXmlEntityLoader($backup);
+                libxml_clear_errors();
+                libxml_use_internal_errors($backup_errors);
+            }
         };
 
         $this->registerBodyParser('application/xml', $xmlCallable);
@@ -192,6 +199,64 @@ class BodyParsingMiddleware implements MiddlewareInterface
         }
 
         return null;
+    }
+
+    private static function parseXml(string $input): ?SimpleXMLElement
+    {
+        if (!self::isSafeToLoad($input)) {
+            return null;
+        }
+
+        $document = new DOMDocument();
+        if (!$document->loadXML($input)) {
+            return null;
+        }
+
+        if ($document->doctype !== null && $document->doctype->entities->length > 0) {
+            return null;
+        }
+
+        return simplexml_import_dom($document);
+    }
+
+    /**
+     * Can libxml load the document without expanding entities or DTD default attributes?
+     */
+    private static function isSafeToLoad(string $xml): bool
+    {
+        $markup = ltrim(str_replace("\0", '', $xml), "\xEF\xBB\xBF\xFE\xFF \t\r\n");
+
+        if (!self::hasAsciiMarkup($markup)) {
+            return false;
+        }
+
+        $declaresDtdContent = strpos($markup, '<!ENTITY') !== false || strpos($markup, '<!ATTLIST') !== false;
+
+        return strpos($markup, '<!DOCTYPE') === false || !$declaresDtdContent;
+    }
+
+    /**
+     * Is the markup in an encoding that writes it as ASCII?
+     */
+    private static function hasAsciiMarkup(string $markup): bool
+    {
+        if (strpos($markup, '<') !== 0) {
+            // an encoding such as EBCDIC
+            return false;
+        }
+
+        if (preg_match('/^<\?xml\s/', $markup) !== 1) {
+            // no XML declaration
+            return true;
+        }
+
+        // the document starts with an XML declaration
+        $declaration = '/^<\?xml\s+version\s*=\s*(["\'])[\w.:-]+\1'
+            . '(?:\s+encoding\s*=\s*(["\'])(?:UTF-?8|UTF-?16(?:LE|BE)?|US-ASCII|ISO-8859-\d{1,2}'
+            . '|windows-(?:125[0-8]|874|93[26]|949|950)|KOI8-[RU]|Shift_JIS|EUC-(?:JP|KR)|GB2312|GBK|GB18030|Big5)\2)?'
+            . '(?:\s+standalone\s*=\s*(["\'])(?:yes|no)\3)?\s*\?>/i';
+
+        return preg_match($declaration, $markup) === 1;
     }
 
     protected static function disableXmlEntityLoader(bool $disable): bool

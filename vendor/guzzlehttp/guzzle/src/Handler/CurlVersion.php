@@ -17,6 +17,20 @@ final class CurlVersion
 
     private const TLS_13_VERSION = '7.52.0';
 
+    // curl 7.73.0 introduced CURLOPT_SSL_EC_CURVES, and has compared it when
+    // matching connections and TLS sessions for reuse from that release. Only
+    // OpenSSL 1.1.1 or newer has applied it in every release since; the other
+    // TLS backends ignore it without an error or apply it only in part,
+    // depending on the release.
+    private const TLS_GROUPS_VERSION = '7.73.0';
+
+    private const TLS_GROUPS_OPENSSL_VERSION = '1.1.1';
+
+    // HTTP/3 connections used a fixed group list until curl 8.4.0, and the
+    // msh3 backend, which PHP cannot detect, ignored the option until it was
+    // removed in 8.16.0.
+    private const TLS_GROUPS_HTTP_3_VERSION = '8.16.0';
+
     // CURLOPT_PIPEWAIT exists since libcurl 7.43.0, and multi handles have
     // multiplexed by default since 7.62.0 - but a 7.65.0-7.65.1 regression
     // dropped that default, which 7.65.2 restored, so 7.65.2 is the floor at
@@ -35,6 +49,20 @@ final class CurlVersion
     private const HTTP_VERSION_REUSE_MATCH_REGRESSION = '8.11.0';
 
     private const HTTP_VERSION_REUSE_MATCH_RESTORED = '8.13.0';
+
+    // libcurl 8.14.0 started failing every transfer on an easy handle that
+    // still wants to rewind the request body of an earlier one (curl commit
+    // 5e95556), and curl_easy_reset() only forgets that from 8.16.0 (curl
+    // commit a93113b), so 8.14.0 through 8.15.x cannot reuse such a handle.
+    private const HANDLE_REUSE_AFTER_REWIND_REGRESSION = '8.14.0';
+
+    private const HANDLE_REUSE_AFTER_REWIND_RESTORED = '8.16.0';
+
+    // libcurl before 8.18.0 ends the transfer at a 2xx response that arrives
+    // while it waits for 100 Continue, and keeps the connection with the
+    // request body unsent; from 8.18.0 it sends the body after its wait (curl
+    // commit 24b36fd).
+    private const SUCCESS_BEFORE_REQUEST_BODY_REUSE_VERSION = '8.18.0';
 
     // CURL_HTTP_VERSION_2_PRIOR_KNOWLEDGE restricts the ALPN offer to h2 only
     // since libcurl 8.10.0, and connection reuse matching stopped handing
@@ -85,6 +113,11 @@ final class CurlVersion
     // always passed (curl #22265).
     public const SHARED_POOL_CONNECTION_CAP_VERSION = '8.22.0';
 
+    // curl 7.84.0 started keeping CURLOPT_PATH_AS_IS when libcurl replays a
+    // request (curl commit 07058f6); 7.62.0 to 7.83.1 replay it with the dot
+    // segments removed.
+    private const PATH_AS_IS_REPLAY_VERSION = '7.84.0';
+
     // curl 7.83.1 started comparing CURLOPT_SSL_OPTIONS when matching
     // connections and TLS sessions for reuse (CVE-2022-27782); older libcurl
     // can reuse either across requests with different SSL options.
@@ -94,6 +127,11 @@ final class CurlVersion
     // (CVE-2022-27782); the proxy client certificate was matched from 7.52.0,
     // so proxy TLS credentials are trusted from 7.83.1 onwards.
     private const PROXY_TLS_CREDENTIAL_REUSE_VERSION = '7.83.1';
+
+    // curl 8.5.0 started comparing an HTTPS proxy's TLS settings when matching
+    // a connection for a request that is not https; older libcurl compares the
+    // origin's there.
+    private const PROXY_TLS_REUSE_MATCH_VERSION = '8.5.0';
 
     // curl 8.19.0 fixed proxy tunnel reuse after credential changes
     // (CVE-2026-3784), but related proxy credential leak flaws were only
@@ -113,7 +151,7 @@ final class CurlVersion
     private const PROXY_TUNNEL_VERSION = '7.54.0';
 
     /**
-     * @var array{version: string, features: int}|false|null
+     * @var array{version: string, features: int, ssl_version?: string}|false|null
      */
     private static $versionInfo;
 
@@ -143,6 +181,28 @@ final class CurlVersion
             && version_compare($version, self::TLS_13_VERSION, '>=');
     }
 
+    public static function supportsTlsGroups(): bool
+    {
+        $versionInfo = self::getVersionInfo();
+
+        // A libcurl built with several TLS backends lists the inactive ones in
+        // parentheses, also ahead of the active one.
+        return \defined('CURLOPT_SSL_EC_CURVES')
+            && null !== $versionInfo
+            && version_compare($versionInfo['version'], self::TLS_GROUPS_VERSION, '>=')
+            && 1 === \preg_match('#^(?:\([^()]+\) )*OpenSSL/(\d+\.\d+\.\d+)#', $versionInfo['ssl_version'] ?? '', $matches)
+            && version_compare($matches[1], self::TLS_GROUPS_OPENSSL_VERSION, '>=');
+    }
+
+    public static function supportsHttp3TlsGroups(): bool
+    {
+        $version = self::get();
+
+        return self::supportsTlsGroups()
+            && null !== $version
+            && version_compare($version, self::TLS_GROUPS_HTTP_3_VERSION, '>=');
+    }
+
     public static function supportsMultiplex(): bool
     {
         $version = self::get();
@@ -162,6 +222,23 @@ final class CurlVersion
 
         return version_compare($version, self::HTTP_VERSION_REUSE_MATCH_REGRESSION, '<')
             || version_compare($version, self::HTTP_VERSION_REUSE_MATCH_RESTORED, '>=');
+    }
+
+    public static function supportsHandleReuseAfterPendingRewind(): bool
+    {
+        $version = self::get();
+
+        return null !== $version
+            && (version_compare($version, self::HANDLE_REUSE_AFTER_REWIND_REGRESSION, '<')
+                || version_compare($version, self::HANDLE_REUSE_AFTER_REWIND_RESTORED, '>='));
+    }
+
+    public static function supportsConnectionReuseAfterSuccessBeforeRequestBody(): bool
+    {
+        $version = self::get();
+
+        return null !== $version
+            && version_compare($version, self::SUCCESS_BEFORE_REQUEST_BODY_REUSE_VERSION, '>=');
     }
 
     public static function supportsRequiredHttp2Multiplex(): bool
@@ -293,6 +370,14 @@ final class CurlVersion
             || version_compare($version, self::SHARE_CONNECTION_CACHE_VERSION, '>=');
     }
 
+    public static function supportsPathAsIsReplay(): bool
+    {
+        $version = self::get();
+
+        return null !== $version
+            && version_compare($version, self::PATH_AS_IS_REPLAY_VERSION, '>=');
+    }
+
     public static function supportsSslOptionsReuseMatching(): bool
     {
         $version = self::get();
@@ -307,6 +392,14 @@ final class CurlVersion
 
         return null !== $version
             && version_compare($version, self::PROXY_TLS_CREDENTIAL_REUSE_VERSION, '>=');
+    }
+
+    public static function supportsProxyTlsReuseMatching(): bool
+    {
+        $version = self::get();
+
+        return null !== $version
+            && version_compare($version, self::PROXY_TLS_REUSE_MATCH_VERSION, '>=');
     }
 
     public static function supportsProxyCredentialAwareConnectionReuse(): bool
@@ -394,7 +487,7 @@ final class CurlVersion
     }
 
     /**
-     * @return array{version: string, features: int}|null
+     * @return array{version: string, features: int, ssl_version?: string}|null
      */
     private static function getVersionInfo(): ?array
     {
@@ -410,6 +503,7 @@ final class CurlVersion
                         ? [
                             'version' => $versionInfo['version'],
                             'features' => $versionInfo['features'],
+                            'ssl_version' => \is_string($versionInfo['ssl_version'] ?? null) ? $versionInfo['ssl_version'] : '',
                         ]
                         : false;
             }

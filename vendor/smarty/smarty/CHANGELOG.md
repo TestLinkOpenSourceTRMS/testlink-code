@@ -6,6 +6,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.6.5] - 2026-12-20
+
+
+- Security: a `$smarty.const` or `$smarty.config` index containing `][` inside a quoted string no longer breaks out of the generated PHP, which let a template author inject code into the compiled template even with a security policy enabled (GHSA-9cmp-frq8-fff8)
+
+## [4.6.4] - 2026-12-20
+- Security: a template could capture a genuine `{nocache}` block and rewrite the PHP body between its (still valid, current-hash) markers with a modifier such as `regex_replace`, so the forged region was copied into the generated cache file verbatim and executed as PHP on the next `include()` (CWE-94 code injection); the cache writer now only copies a nocache region verbatim when its body was emitted by a trusted nocache emitter during the same render, and neutralizes any other marker-delimited body like ordinary output. Not prevented by `enableSecurity()` and does not need caching globally enabled (GHSA-4qj8-vmh5-pr46)
+
+
+## [4.6.3] - 2026-12-20
+- Security: PHP tags split over a `{strip}` boundary (e.g. `<{strip}?php ... ?{/strip}>`) are now escaped like any other PHP tag in template text, instead of being reassembled into executable code in the compiled template (CWE-94 code injection)
+- Security: `{ldelim}` and `{rdelim}` now output their delimiter as an escaped PHP string, so custom delimiters containing `<` or `>` can no longer be combined with template text into an executable PHP tag in the compiled template (CWE-94 code injection)
+
+
+## [4.6.2] - 2026-12-20
+- Security: `{insert script=...}` now only loads scripts that resolve (after following `..` segments and symlinks) to a file inside a `trusted_dir` of the security policy, preventing a template author from executing an arbitrary PHP file outside of it (CWE-22 path traversal leading to CWE-94 code injection)
+
+
 ## [4.6.1] - 2026-11-27
 
 - Security: prevent assigned data such as `<script language=php'>` from breaking out of the PHP-tag escaping in the cache writer and injecting PHP into the cache file, run output filters before that escaping instead of after it, and stop writing a cache file when PCRE fails while escaping

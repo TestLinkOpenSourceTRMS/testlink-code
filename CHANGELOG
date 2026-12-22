@@ -9,6 +9,26 @@ https://twitter.com/TLOpenSource
 TestLink - 1.9.20 Raijing (2020 Q1) (Released 2020 Week 03) 
 ===================================================
 
+- VC-CVD-03013: [Security - Installer] Backport from 2.0.0: installer lock + SQL/config injection fixes
+  * install/install.lock is now created by the installer on a successful database installation; while
+    config_db.inc.php AND install/install.lock exist, the installer entry points (install/index.php,
+    installIntro.php, installNewDB.php) refuse to run (HTTP 403), so a re-run can no longer silently
+    drop the tables of a working installation. To re-run it, delete install/install.lock first.
+  * While config_db.inc.php exists but install/ is still present WITHOUT install/install.lock, the
+    application refuses to start (HTTP 503 "Installation not finished") - this closes the window in
+    which the web installer could be launched while TestLink is running. Admin action: run the
+    installer to completion (it creates the lock), delete the whole install/ directory (recommended),
+    or create an empty install/install.lock.
+  * UPGRADE NOTE: existing 1.9.20 installations that still ship the install/ directory will show the
+    503 page on first start until the admin creates install/install.lock or deletes install/.
+  * write_config_db() now serializes every value with var_export(), so a hostile value (quotes,
+    backslashes, newlines) in tl_loginpassword or any other DB field is stored as an inert string
+    literal in the generated config_db.inc.php (no code injection).
+  * _mysql_make_user() now escapes the password with prepare_string() in the CREATE USER ...
+    IDENTIFIED BY clause (quote in the password can no longer break out of the SQL statement).
+  * Docs: INSTALL_LOCK.md (change report), VC-CVD-03013-ATTACK-INSTRUCTIONS.md (verification runbook);
+    regression/live-verification tests in install/tests/.
+
 - 0008843: [Requirement Management] TL 1.9.20 (dev): PHP Fatal error: Uncaught Error on "Copy Requirements" 
 - 0008697: [General] Last used test project not persisted for next login 
 - 0008837: [User Interface General] By default show 'first' project 

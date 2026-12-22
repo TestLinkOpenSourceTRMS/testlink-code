@@ -497,6 +497,10 @@ function _mysql_make_user($dbhandler,$db_host,$db_name,$login,$passwd) {
   $safeDBName = $dbhandler->prepare_string($db_name);
   $safeLogin = $dbhandler->prepare_string($login);
 
+  // Escape the password the same way as the other SQL string values,
+  // so a quote in it cannot break out of the CREATE USER ... IDENTIFIED BY clause.
+  $safePasswd = $dbhandler->prepare_string($passwd);
+
   $stmt = " CREATE USER '$safeLogin' ";
   if (strlen(trim($db_host)) != 0) {
     $stmt .= "@" . "'$safeDBHost'";
@@ -529,12 +533,12 @@ function _mysql_make_user($dbhandler,$db_host,$db_name,$login,$passwd) {
 
   if ($isMySQL) {
     $stmt .= 
-      " IDENTIFIED WITH caching_sha2_password BY '$passwd' ";    
+      " IDENTIFIED WITH caching_sha2_password BY '$safePasswd' ";    
   }
 
   if ($isMariaDB) {
     $stmt .= 
-      " IDENTIFIED  BY '$passwd' ";    
+      " IDENTIFIED  BY '$safePasswd' ";    
   }
   
   echo 'Running..' . $stmt;

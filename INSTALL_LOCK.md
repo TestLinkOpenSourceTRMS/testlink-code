@@ -135,7 +135,7 @@ the single failure is the *advisory* check X1 (see below).
 |---|---|---|
 | #1: `var_export()` for every config value | **FIXED** | The PoC payload in `tl_loginpassword` was written by the installer, but stored inert: `define('DB_PASS', 'x\');echo \'<pre>...\'.shell_exec(\'id; hostname\')...');` — `php -l` clean, canary `TL-VERIFY-4f9a1c` NOT executed on `/login.php?c=uname -a` or `/index.php` (no shell output). |
 | #2: `install.lock` refusal to re-run | **FIXED** | After the (fixed) install the installer returned **403 "TestLink Installer - Locked"** on both `GET install/index.php` and a direct `POST installNewDB.php` re-run, before any DB connection. App side: `GET /login.php` without the lock returns 503. |
-| #3: escape password in `CREATE USER ... IDENTIFIED BY` | **NOT APPLIED (open)** | `_mysql_make_user()` in `install/installUtils.php` still interpolates the raw, unfiltered `$passwd` into `CREATE USER ... IDENTIFIED BY '$passwd'`. The unescaped `tl_loginpassword` is also used as the real DB password of the created user. Note: with remediation #1 in place, the practical exploitability of this is low (a hostile DB admin password is no longer needed, and a quote in it only errors the CREATE USER, not RCE), but it remains an unescaped SQL identifier-by-string and should be fixed with `prepare_string()`/quotemeta equivalent. |
+| #3: escape password in `CREATE USER ... IDENTIFIED BY` | **FIXED (2026-12-22)** | `_mysql_make_user()` in `install/installUtils.php` now computes `$safePasswd = $dbhandler->prepare_string($passwd)` and interpolates `$safePasswd` (not the raw `$passwd`) into **both** the MySQL branch (`IDENTIFIED WITH caching_sha2_password BY '$safePasswd'`) and the MariaDB branch (`IDENTIFIED BY '$safePasswd'`). Verified functionally with the committed regression test `install/tests/verify_mysql_make_user_escape.php` against live MySQL: the hostile password `pwn'); --` is now emitted as `IDENTIFIED BY 'pwn\'); --'`, the created user authenticates with the **literal** password, and does **NOT** authenticate with the breakout fragment `pwn`. |
 
 Residual impact after fix: the installer still **repoints the application to an
 attacker-chosen database** (`V1c` confirms `config_db.inc.php` was rewritten to
@@ -145,9 +145,8 @@ longer an unauthenticated RCE. Closing it fully would mean refusing the
 installer when `config_db.inc.php` exists and its database is reachable — the
 lock covers the finished-install case; the "attacker DB + stolen admin
 credentials" case is out of scope of the reported issue.
-6. **Untracked scratch files left in the tree** (pre-existing, unrelated):
-   `git-branch-dates.sh`, `lib/functions/_probe_adodb.php`,
-   `pw-work/patch_install_lock.php`, `pw-work/patch_readme_lock.php`.
+6. ~~**Untracked scratch files left in the tree** (pre-existing, unrelated): `git-branch-dates.sh`, `lib/functions/_probe_adodb.php`, `pw-work/patch_install_lock.php`, `pw-work/patch_readme_lock.php`.~~
+   **RESOLVED 2026-12-22**: `git-branch-dates.sh` and `lib/functions/_probe_adodb.php` were removed; the `pw-work/` directory is gitignored and remains as scratch.
 7. **`install.lock` is created with `@file_put_contents` (best effort).**
    If the web server user cannot write into `install/`, the installation
    succeeds but the lock is silently missing; the next app start then shows

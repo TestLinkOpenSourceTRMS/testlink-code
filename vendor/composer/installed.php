@@ -3,7 +3,7 @@
         'name' => '__root__',
         'pretty_version' => 'dev-2.0.0-20261222-VC-CVD-03013',
         'version' => 'dev-2.0.0-20261222-VC-CVD-03013',
-        'reference' => '4125be8020d63c17240a9edc35003da48b0dddaf',
+        'reference' => '9da265ba55355e7fb585503a2ecc25e31562f5ba',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -13,7 +13,7 @@
         '__root__' => array(
             'pretty_version' => 'dev-2.0.0-20261222-VC-CVD-03013',
             'version' => 'dev-2.0.0-20261222-VC-CVD-03013',
-            'reference' => '4125be8020d63c17240a9edc35003da48b0dddaf',
+            'reference' => '9da265ba55355e7fb585503a2ecc25e31562f5ba',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

@@ -345,6 +345,13 @@ function getAllUsersRoles(&$db,$order_by = null)
 function getTestersForHtmlOptions(&$db,$tplanID,$tproject,$users = null, 
                                   $additional_testers = null,$activeStatus = 'active')
 {
+  // OOM-safe path: when no preloaded user map is supplied, resolve the allowed
+  // testers from plain DB rows instead of building one tlUser (plus its tlRole/
+  // tlRight object graph) per user. See PLAN-OBJECT-CLASS-315-MEMORY.md.
+  if ($users === null) {
+    return getTestersForTplanLightweight($db,$tplanID,$tproject,$additional_testers,$activeStatus);
+  }
+
   $orOperand = false;
   $activeTarget = 1;
   switch ($activeStatus)
@@ -464,4 +471,246 @@ function getGrantsForUserMgmt(&$dbHandler,&$userObj,$tprojectID=null,$tplanID=nu
 function setUserSessionFromObj(&$db,$userObj) {
   return setUserSession($db,$userObj->login,$userObj->dbID,
                         $userObj->globalRoleID,$userObj->emailAddress);
+}
+
+/**
+ * Lightweight, object-free map of user id => display name.
+ *
+ * Same display-name format and inactive-user prefix as buildUserMap(), but reads
+ * only the id/name columns instead of building one tlUser (plus its tlRole and
+ * tlRight object graph) per user. With thousands of users that object graph
+ * exhausted memory_limit (128M); see PLAN-OBJECT-CLASS-315-MEMORY.md.
+ *
+ * @param resource &$dbHandler reference to database handler
+ * @return array id => display name, ordered by login (inactive users prefixed)
+ */
+function getUserNamesMap(&$dbHandler)
+{
+  $tables = tlObject::getDBTables('users');
+  $sql = " SELECT id,login,first,last,email,active FROM {$tables['users']} ORDER BY login ";
+  $rs = $dbHandler->get_recordset($sql);
+  $fmt = config_get('username_format');
+  $inactivePrefix = lang_get('tag_for_inactive_users');
+  $nameKeys = array('%first%','%last%','%login%','%email%');
+  $map = array();
+  foreach((array)$rs as $row)
+  {
+    $name = trim(str_replace($nameKeys,
+                             array($row['first'],$row['last'],$row['login'],$row['email']),$fmt));
+    $map[$row['id']] = ($row['active'] == 0) ? $inactivePrefix . ' ' . $name : $name;
+  }
+  return $map;
+}
+
+/**
+ * Fetch a small set of users (id => row with id,login,first,last,email,active)
+ * for the e-mail helpers. Replaces reading tlUser objects out of a full
+ * tlUser::getAll() map, which OOMs on large user tables; see
+ * PLAN-OBJECT-CLASS-315-MEMORY.md.
+ *
+ * @param resource &$dbHandler reference to database handler
+ * @param array $userIds user ids to fetch
+ * @return array id => user row
+ */
+function get_user_info_for_mail(&$dbHandler, array $userIds)
+{
+  $out = array();
+  $ids = array();
+  foreach((array)$userIds as $uid)
+  {
+    $uid = intval($uid);
+    if($uid > 0)
+    {
+      $ids[$uid] = $uid;
+    }
+  }
+  if(count($ids) == 0)
+  {
+    return $out;
+  }
+  $tables = tlObject::getDBTables('users');
+  $sql = " SELECT id,login,first,last,email,active FROM {$tables['users']} " .
+         " WHERE id IN (" . implode(',',$ids) . ") ";
+  $rs = $dbHandler->get_recordset($sql);
+  foreach((array)$rs as $row)
+  {
+    $out[$row['id']] = $row;
+  }
+  return $out;
+}
+
+/**
+ * OOM-safe variant of getTestersForHtmlOptions(): resolves the users allowed to
+ * execute on ($tplanID) from plain DB rows instead of building one tlUser (plus
+ * its tlRole/tlRight object graph) per user. With thousands of users that object
+ * graph exhausted memory_limit (128M), see PLAN-OBJECT-CLASS-315-MEMORY.md.
+ *
+ * Faithful row-based replica of the decision chain:
+ *   get_tproject_effective_role() -> get_tplan_effective_role() -> the
+ *   active/rights filter in getTestersForHtmlOptions().
+ *
+ * Returns the same map shape as buildUserMap(): id => display name, with
+ * $additional_testers (or a leading "0 => ''" option) when the result is
+ * non-empty, and null when there are no matching testers (mirrors
+ * buildUserMap() which returns null for an empty user set).
+ *
+ * @param resource &$dbHandler reference to database handler
+ * @param integer $tplanID test plan id
+ * @param array $tproject test project row (must contain 'id')
+ * @param array|null $additional_testers leading options, or null for a blank option
+ * @param string $activeStatus 'active','inactive','any'
+ *
+ * @return array|null id => display name, or null when empty
+ */
+function getTestersForTplanLightweight(&$dbHandler,$tplanID,$tproject,
+                                       $additional_testers = null,$activeStatus = 'active')
+{
+  $orOperand = false;
+  $activeTarget = 1;
+  switch ($activeStatus)
+  {
+    case 'any':
+      $orOperand = true;
+    break;
+
+    case 'inactive':
+      $activeTarget = 0;
+    break;
+
+    case 'active':
+      default:
+    break;
+  }
+
+  $tplanID    = intval($tplanID);
+  $tprojectID = intval(is_array($tproject) && isset($tproject['id']) ? $tproject['id'] : 0);
+
+  $tables = tlObject::getDBTables(array('users','testplans','testprojects','role_rights','rights',
+                                        'user_testplan_roles','user_testproject_roles'));
+
+  // is_public flags (same values get_tplan_effective_role()/
+  // get_tproject_effective_role() read from the testplan / testproject rows)
+  $tplanRow = $dbHandler->fetchFirstRow(
+    "SELECT is_public FROM {$tables['testplans']} WHERE id = {$tplanID}");
+  $tplanIsPublic = is_array($tplanRow) ? !empty($tplanRow['is_public']) : true;
+
+  $tprojRow = $dbHandler->fetchFirstRow(
+    "SELECT is_public FROM {$tables['testprojects']} WHERE id = {$tprojectID}");
+  $tprojIsPublic = is_array($tprojRow) ? !empty($tprojRow['is_public']) : true;
+
+  // roles granting 'testplan_execute' (case-insensitive, mirrors tlRole::hasRight())
+  $execRoleIDs = array();
+  $rs = $dbHandler->get_recordset(
+    "SELECT DISTINCT rr.role_id FROM {$tables['role_rights']} rr " .
+    "JOIN {$tables['rights']} r ON r.id = rr.right_id " .
+    "WHERE LOWER(TRIM(r.description)) = 'testplan_execute'");
+  foreach((array)$rs as $rr)
+  {
+    $execRoleIDs[intval($rr['role_id'])] = true;
+  }
+
+  $roleInhMode = config_get('testplan_role_inheritance_mode');
+
+  // one row per user: identity + the 3 role ids that drive the effective role
+  $rows = $dbHandler->get_recordset(
+    "SELECT u.id, u.login, u.first, u.last, u.email, u.active, " .
+    " u.role_id AS global_role_id, " .
+    " utr.role_id AS tplan_role_id, " .
+    " utp.role_id AS tproject_role_id " .
+    "FROM {$tables['users']} u " .
+    "LEFT JOIN {$tables['user_testplan_roles']} utr " .
+    " ON utr.user_id = u.id AND utr.testplan_id = {$tplanID} " .
+    "LEFT JOIN {$tables['user_testproject_roles']} utp " .
+    " ON utp.user_id = u.id AND utp.testproject_id = {$tprojectID} " .
+    "ORDER BY u.login");
+
+  $userFilter = array();
+  foreach((array)$rows as $u)
+  {
+    $g = (isset($u['global_role_id']) && $u['global_role_id'] !== null)
+         ? intval($u['global_role_id']) : 0;
+
+    // -- layer: test project (get_tproject_effective_role) --
+    // effective role is a real tlRole object only when a role is actually assigned
+    $effIsObject     = ($g != 0);
+    $effectiveRoleID = $g;
+    if( ($g != TL_ROLES_ADMIN) && !$tprojIsPublic )
+    {
+      $effectiveRoleID = TL_ROLES_NO_RIGHTS;
+      $effIsObject     = false;      // legacy marks this with the string '<no rights>'
+    }
+    if( isset($u['tproject_role_id']) && $u['tproject_role_id'] !== null )
+    {
+      $effectiveRoleID = intval($u['tproject_role_id']);
+      $effIsObject     = true;
+    }
+
+    // -- layer: test plan (get_tplan_effective_role) --
+    if( isset($u['tplan_role_id']) && $u['tplan_role_id'] !== null )
+    {
+      $effectiveRoleID = intval($u['tplan_role_id']);
+      $effIsObject     = true;
+    }
+    elseif( ($g != TL_ROLES_ADMIN) && !$tplanIsPublic )
+    {
+      $effectiveRoleID = TL_ROLES_NO_RIGHTS;
+      $effIsObject     = false;
+    }
+    else
+    {
+      switch($roleInhMode)
+      {
+        case 'testproject':
+          // keep the project-layer effective role
+        break;
+
+        case 'global':
+          $effectiveRoleID = $g;
+          $effIsObject     = ($g != 0);
+        break;
+      }
+    }
+
+    // -- filter (getTestersForHtmlOptions) --
+    if( $effIsObject && isset($execRoleIDs[$effectiveRoleID]) &&
+        ($orOperand || intval($u['active']) == $activeTarget) )
+    {
+      $userFilter[$u['id']] = $u;
+    }
+  }
+
+  // buildUserMap() returns null for an empty user set; mirror that exactly.
+  if( empty($userFilter) )
+  {
+    return null;
+  }
+
+  $usersMap = null;
+  if( !is_null($additional_testers) )
+  {
+    foreach((array)$additional_testers as $code => $verbose_code)
+    {
+      $usersMap[$code] = $verbose_code;
+    }
+  }
+  else
+  {
+    $usersMap[0] = '';
+  }
+
+  $fmt = config_get('username_format');
+  $inactivePrefix = lang_get('tag_for_inactive_users');
+  $nameKeys = array('%first%','%last%','%login%','%email%');
+
+  foreach($userFilter as $uid => $u)
+  {
+    $displayName = trim(str_replace($nameKeys,
+      array($u['first'],$u['last'],$u['login'],$u['email']),$fmt));
+    if( intval($u['active']) == 0 )
+    {
+      $displayName = $inactivePrefix . ' ' . $displayName;
+    }
+    $usersMap[$uid] = $displayName;
+  }
+  return $usersMap;
 }

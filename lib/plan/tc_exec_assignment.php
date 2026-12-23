@@ -16,6 +16,7 @@ require_once("common.php");
 require_once("treeMenu.inc.php");
 require_once('email_api.php');
 require_once("specview.php");
+require_once("users.inc.php");
 require_once('Zend/Validate/EmailAddress.php');
 
 testlinkInitPage($db,false,false);
@@ -385,9 +386,9 @@ function initializeGui(&$dbHandler,$argsObj,&$tplanMgr,&$tcaseMgr)
     $tproject_mgr = new testproject($dbHandler);
     $tproject_info = $tproject_mgr->get_by_id($argsObj->tproject_id);
 
-    $gui->all_users = tlUser::getAll($dbHandler,null,"id",null);
-    $gui->users = getUsersForHtmlOptions($dbHandler,null,null,null,$gui->all_users);
-    $gui->testers = getTestersForHtmlOptions($dbHandler,$argsObj->tplan_id,$tproject_info,$gui->all_users);
+    $gui->users   = getUserNamesMap($dbHandler);
+    $gui->testers = getTestersForHtmlOptions($dbHandler,$argsObj->tplan_id,$tproject_info);
+    // $gui->all_users removed: a full tlUser per user OOMs (PLAN-OBJECT-CLASS-315-MEMORY.md).
   }
 
   return $gui;
@@ -420,8 +421,6 @@ function send_mail_to_testers(&$dbHandler,&$tcaseMgr,&$guiObj,&$argsObj,$feature
   $tcaseSet=null;
   $tcnames=null;
 
-  $assigner=$guiObj->all_users[$argsObj->user_id]->firstName . ' ' .
-            $guiObj->all_users[$argsObj->user_id]->lastName ;
               
 
   $email=array();
@@ -487,6 +486,22 @@ function send_mail_to_testers(&$dbHandler,&$tcaseMgr,&$guiObj,&$argsObj,$feature
     $flat_path[$tcase_id]=implode('/',$pieces) . '/' . $tcnames[$tcase_id];  
   }
 
+  // Build a small id => row map for the mail recipients only (no tlUser objects).
+  $mailIdSet = array();
+  foreach($testers as $_tt => $_tset) {
+    if( !is_null($_tset) ) {
+      foreach($_tset as $_uid => $v) {
+        if($_uid > 0) { $mailIdSet[$_uid] = $_uid; }
+      }
+    }
+  }
+  $mailIdSet[$argsObj->user_id] = $argsObj->user_id;
+  $mailerInfo = get_user_info_for_mail($dbHandler, array_keys($mailIdSet));
+
+  // $assigner is the current user; read from the small mailer lookup (no all_users).
+  $assigner = isset($mailerInfo[$argsObj->user_id])
+      ? ($mailerInfo[$argsObj->user_id]['first'] . ' ' . $mailerInfo[$argsObj->user_id]['last'])
+      : $argsObj->user_id;
   $validator = new Zend_Validate_EmailAddress();
   foreach($testers as $tester_type => $tester_set)
   {
@@ -501,8 +516,12 @@ function send_mail_to_testers(&$dbHandler,&$tcaseMgr,&$guiObj,&$argsObj,$feature
           continue;
         }  
 
-        $userObj=$guiObj->all_users[$user_id];
-        $email['to_address'] = trim($userObj->emailAddress);
+        if(!isset($mailerInfo[$user_id]))
+        {
+          continue;
+        }
+        $mailer = $mailerInfo[$user_id];
+        $email['to_address'] = trim($mailer['email']);
         if($email['to_address'] == '' || !$validator->isValid($email['to_address']))
         {
           continue;
@@ -510,7 +529,7 @@ function send_mail_to_testers(&$dbHandler,&$tcaseMgr,&$guiObj,&$argsObj,$feature
 
         $email['body'] = $body_header;
         $email['body'] .= sprintf($mail_details[$tester_type],
-                          $userObj->firstName . ' ' .$userObj->lastName,$assigner);
+                          $mailer['first'] . ' ' .$mailer['last'],$assigner);
 
         foreach ($set2work as $pid => $value) 
         {

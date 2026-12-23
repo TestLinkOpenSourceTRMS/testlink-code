@@ -277,23 +277,3 @@ function buildExtTable($gui,$show_icon,$charset)
   return($table);
 }
 
-/**
- * Lightweight replacement for getUsersForHtmlOptions(): map user id => display name
- * (same format and inactive prefix as buildUserMap) without creating tlUser objects.
- */
-function getUserNamesMap(&$dbHandler)
-{
-  $tables = tlObject::getDBTables('users');
-  $sql = " SELECT id,login,first,last,email,active FROM {$tables['users']} ORDER BY login ";
-  $rs = $dbHandler->get_recordset($sql);
-  $fmt = config_get('username_format');
-  $inactivePrefix = lang_get('tag_for_inactive_users');
-  $keys = array('%first%','%last%','%login%','%email%');
-  $map = array();
-  foreach((array)$rs as $row)
-  {
-    $name = trim(str_replace($keys,array($row['first'],$row['last'],$row['login'],$row['email']),$fmt));
-    $map[$row['id']] = ($row['active'] == 0) ? $inactivePrefix . ' ' . $name : $name;
-  }
-  return $map;
-}

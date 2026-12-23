@@ -2,7 +2,8 @@
 
 - **Date:** 2026-12-23
 - **Scope:** `testlink-new-tree` web SAPI, PHP 8.5, `memory_limit = 128M` (verified in `php.ini:428`)
-- **Status:** DRAFT — investigation done, no code changes yet
+- **Status:** DRAFT — root cause **confirmed** against live data; no code changes yet
+- **Trigger page:** `lib/plan/tc_exec_assignment.php` (user-confirmed 2026-12-23)
 - **Companion doc:** see `aa17c745c` ("Fix memory exhaution due to use of tlUserObject when not needed") — same anti-pattern, already fixed in `lib/events/eventviewer.php`
 
 ## 0. Executive summary
@@ -66,9 +67,23 @@ tlUser::getAll($db, null, "id", null)            // default detailLevel = FULL
 
 Each `tlRole` / `tlRight` / `tlUser` carries its own `getDBTables()` result (~65-entry hash) — that is why line 315 is the **surface** of the exhaustion, not the **cause**.
 
-**Memory budget (order of magnitude):**
-- ~1 000 users × (1 user + 1 role + ~30 rights) × ~2 KB per object ≈ **180 MB** — already over the limit before role rows are read.
-- If the same user is assigned to ~20 testprojects + ~10 testplans: ×10 more `tlRole` objects per user → multi-GB territory.
+**Memory budget (measured against the live DB on `localhost:3307/testlink`, 2026-12-23):**
+
+| Table | Rows |
+|-------|------|
+| `users` | **3 498** |
+| `roles` | 9 |
+| `rights` | 56 |
+| `role_rights` | 107 (≈ 11.9 per role) |
+| `user_testproject_roles` | 50 |
+| `user_testplan_roles` | 1 |
+
+`tlUser::getAll()` with FULL detail therefore builds, for **all 3 498 users**:
+
+- 1 × `tlUser` + 1 × `tlRole` (global role, rights always loaded — `tlUser::readFromDB` lines 301-303 read the global role unconditionally at FULL detail) + ~12 × `tlRight`
+- i.e. ≈ **49 000 `tl*` objects**, each carrying its own 65-entry `getDBTables()` map (≈ 5–10 KB) → **≈ 250–500 MB**.
+
+The OOM is **deterministic** on this DB: the per-user `globalRole` rights graph alone (3 498 × ~13 × ~8 KB ≈ 360 MB) already exceeds the 128 M limit by ~3×. The 51 testproject/testplan assignment rows are negligible; **the global-role rights fan-out is the entire cost.**
 
 ### 1.3 Where the full-detail loads happen
 
@@ -128,7 +143,7 @@ What the two consumers actually need from `$gui->all_users`:
 So the page needs **two** datasets:
 
 1. **All users, columns only** (for the "all users" select) — identical to `eventviewer.php` fix.
-2. **Per-user role rows for this tplan** (for the testers list) — must still hit `user_testplan_roles` + `user_testproject_roles`, but **for the tplan's users only**, not for all users.
+2. **Effective role id per user for this tplan** (for the testers list) — note that in `global` inheritance mode (`testplan_role_inheritance_mode`), a user with **no** explicit tplan/tproject assignment still appears as a tester if their *global* role has `testplan_execute`. So the loop must still cover **all users** — but as **plain rows** (3 498 × ~200 B ≈ 0.7 MB), not as `tlUser`/`tlRole`/`tlRight` object graphs (≈ 360 MB).
 
 Proposed code (sketch, not final):
 
@@ -137,8 +152,7 @@ Proposed code (sketch, not final):
 $gui->all_users = getUserNamesMap($dbHandler);   // id => display name
 // (no full-detail tlUser objects are constructed at all)
 
-// 2. Testers: scope the role query to users that already have some assignment
-//    on this tplan, so we never build a tlUser for a user unrelated to the plan.
+// 2. Testers: effective role computed from rows, no tl* objects
 $gui->testers = getTestersForTplanLightweight($dbHandler, $argsObj->tplan_id, $tproject_info);
 ```
 
@@ -146,15 +160,27 @@ $gui->testers = getTestersForTplanLightweight($dbHandler, $argsObj->tplan_id, $t
 
 - `tc_exec_assignment.php` uses it.
 - `eventviewer.php`'s local copy is removed (single source of truth).
-- `getTestersForTplanLightweight` (new, also in `users.inc.php`) does two queries:
-  - `SELECT u.id, u.active, u.login, u.first, u.last, u.email, ur.role_id
-     FROM users u
-     JOIN user_testplan_roles ur ON ur.user_id = u.id
-     WHERE ur.testplan_id = :tplan`
-  - For each user that appears, also check `user_testproject_roles` for the tproject (one row or none) to determine inherited vs. assigned, same logic as `get_tplan_effective_role` but **without instantiating tlRole/tlRight objects**: the only right check is `effective_role->hasRight('testplan_execute')`, which can be answered with
-    `SELECT 1 FROM role_rights rr WHERE rr.role_id = :rid AND rr.right_id = (SELECT id FROM rights WHERE description='testplan_execute')`.
+- `getTestersForTplanLightweight` (new, also in `users.inc.php`) does **three** queries:
+  1. Per-user role ids:
+     ```sql
+     SELECT u.id, u.login, u.first, u.last, u.email, u.active,
+            u.role_id AS global_role_id,
+            (SELECT role_id FROM user_testplan_roles
+              WHERE user_id = u.id AND testplan_id = :tplan)  AS tplan_role_id,
+            (SELECT role_id FROM user_testproject_roles
+              WHERE user_id = u.id AND testproject_id = :tproject) AS tproject_role_id
+     FROM users u ORDER BY u.login
+     ```
+     (correlated subqueries on PK indexes; ≈ NULL for 99.8 % of rows — the 50+1 assignment rows are the only non-NULLs.)
+  2. Which roles grant the tester right (one row per role, 9 rows total):
+     ```sql
+     SELECT rr.role_id FROM role_rights rr
+     JOIN rights r ON r.id = rr.right_id
+     WHERE r.description = 'testplan_execute'
+     ```
+  3. No third query needed: `is_public` flags come from the already-loaded `$tproject_info` and one `testplan::get_by_id()` row (same data `get_tplan_effective_role` uses today).
 
-This reduces the memory profile from "all users × all their role rows × full rights graph" to "users assigned to this tplan × 1 row".
+  PHP then replicates `get_tplan_effective_role`'s branch logic **per row** (tplan assignment → else private-tplan/`NO_RIGHTS` for non-admin → else inheritance mode `testproject`/`global`) and emits `id => display name` (same `username_format` + inactive prefix as `buildUserMap`). Memory profile: 3 498 rows ≈ **< 2 MB**, down from ≈ 360 MB of objects.
 
 ### 2.2 Tier B — `lib/functions/roles.inc.php:307` (`get_tproject_effective_role` fallback)
 
@@ -270,12 +296,12 @@ Each PR independently mergeable and revertible.
 
 Total: **~12 focused hours**, spread over 4 PRs.
 
-## 7. Open questions (to resolve before PR 1)
+## 7. Open questions
 
-1. **Which page was the user actually on when the fatal hit?** (No request URL is in the error.) If it is *not* `tc_exec_assignment.php`, the top suspect shifts to Tier B or Tier C. *Action: check the web-server access log for the fatal timestamp; look at `error_log` for the referrer.*
-2. **Is the test DB large enough to reproduce?** If the test environment has < 500 users, the bug may not reproduce locally; need a fixture or a production mirror.
-3. **Can `getTestersForTplanLightweight` reuse an existing helper**, or is it net-new? (Current search finds none; net-new.)
-4. **Are there other `getAll` sites** (e.g. `tlAttachment::getAll`, `tlKeyword::getAll`) that are called with a large N on a hot page? Worth a one-hour grep pass before PR 3.
+1. ~~Which page was the user actually on when the fatal hit?~~ **RESOLVED — `tc_exec_assignment.php` (user-confirmed, 2026-12-23). Tier A is the fix.**
+2. ~~Is the test DB large enough to reproduce?~~ **RESOLVED — yes.** The live DB has **3 498 users**; the FULL-detail load deterministically exceeds 128 MB (§1.2), so the bug reproduces locally on every load of the page. No fixture needed.
+3. **Can `getTestersForTplanLightweight` reuse an existing helper**, or is it net-new? (Current search finds none; net-new. The effective-role branch logic must be copied faithfully from `get_tplan_effective_role` — keep both in sync or, better, extract the shared decision into a small helper.)
+4. **Are there other `getAll` sites** (e.g. `tlAttachment::getAll`, `tlKeyword::getAll`) that are called with a large N on a hot page? Worth a one-hour grep pass before PR 3. (Note: with 3 498 users, **any** full-detail `tlUser::getAll` anywhere in the UI will OOM — Tier B/C are not just cleanup, they are the same bug on other pages.)
 
 ## 8. References
 

@@ -284,7 +284,7 @@ function initializeGui(&$dbh,&$argsObj,&$tplanMgr) {
   $pp = (array)array_flip(is_null($argsObj->platSet) ? array() : $argsObj->platSet);
   if( !isset($pp[0]) ) {
     // we have platforms
-    foreach( $argsObj->platSet as $pk ) {
+    foreach( array_keys($pp) as $pk ) {
       $guiObj->platSet[$pk] = $pk;
     }
   }

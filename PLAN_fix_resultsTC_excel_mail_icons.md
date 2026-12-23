@@ -165,7 +165,14 @@ POST /tl20-git/lib/results/resultsTC.php?format=3&do_action=result&tplan_id=2&tp
 - `{literal}` inside `<script>` matches the existing convention (e.g. `execute/execExport.tpl`).
 - Sibling reports (`resultsGeneral.tpl` etc.) untouched.
 
-**Still manual (needs a logged-in browser):**
-- [ ] Excel icon -> `.xls` downloaded; matrix page stays visible; icons remain visible.
-- [ ] Mail icon (SMTP not configured, as in this env) -> alert "SMTP host not properly configured!" - no download, no silent no-op.
-- [ ] Mail icon (SMTP configured) -> "Spreadsheet sent by mail: mail sent to <addr>".
+**Manual browser check (confirmed by user, 2026-12-23):**
+- [x] Excel icon -> `.xls` downloaded; matrix page stays visible; icons remain visible.
+- [x] Mail icon (SMTP not configured, as in this env) -> alert "SMTP host not properly configured!" - no download, no silent no-op.
+- [ ] Mail icon (SMTP configured) -> "Spreadsheet sent by mail: mail sent to <addr>" (untestable in this env; success path covered by code-level verification below).
+
+**Backend code-level verification (executed 2026-12-23):** the committed `createSpreadsheet()` + `spreadsheetMailJsonResponse()` were extracted verbatim and driven through 4 scenarios in an isolated PHP runner (stubs for config/lang/spreadsheet/mail):
+- Mail, `smtp_host = [smtp_host_not_configured]` -> `{"ok":false,"msg":"SMTP host not properly configured!"}`, `email_send_wrapper` not called.
+- Mail, SMTP ok but user has no email address -> `{"ok":false,"msg":"Email for this user is not specified, "}`, no send.
+- Mail, SMTP ok + recipient -> `email_send_wrapper` called, `{"ok":true,"msg":"mail sent to user@example.com"}`.
+- Excel (`getSpreadsheetBy='download'`) -> `downloadXls()` called with a generated file, mail path untouched.
+Routing also confirmed: `sendSpreadSheetByMail_x` -> `email`, `exportSpreadSheet_x` -> `download` (`displayMgr.php::initArgsForReports`).

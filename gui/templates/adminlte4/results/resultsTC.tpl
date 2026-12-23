@@ -80,90 +80,9 @@ show Test Results and Metrics
 <p>{$labels.elapsed_seconds} {$gui->elapsed_time}</p>
 </div>
 
-<!-- Excel / Mail action handler (Phase 2: fetch-based, page stays put, icons stay visible) -->
-<script type="text/javascript">
-// <!--
-{literal}
-/* resultsTC.tpl - export & mail action.
-   Both icons POST this form with fetch(). The backend tells the two icons
-   apart by the presence of the clicked image button's coordinate fields
-   ('sendSpreadSheetByMail_x' for mail, 'exportSpreadSheet_x' for export),
-   so buildFormData() appends them explicitly for whichever icon was clicked.
-   - Excel: the response IS the .xls file -> saved via a temporary <a download>.
-   - Mail:  the response is JSON {ok,msg}  -> shown to the user.
-   The main window never navigates and the icons are never hidden, so the
-   matrix stays visible after every action. */
-(function () {
-  var form    = document.getElementById('resultsTC');
-  var exportB = document.getElementById('exportSpreadSheet');
-  var mailB   = document.getElementById('sendSpreadSheetByMail');
-  if (!form) { return; }
-
-  // Copy the form fields, then append the coordinate fields for the icon
-  // that was clicked, so the server selects the right action.
-  function buildFormData(iconName) {
-    var fd = new FormData(form);
-    fd.append(iconName + '_x', '0');
-    fd.append(iconName + '_y', '0');
-    return fd;
-  }
-
-  // Save a fetched spreadsheet response, keeping the server filename when
-  // it is present in Content-Disposition.
-  function downloadBlob(res, blob) {
-    var cd = res.headers.get('Content-Disposition');
-    var fname = 'resultsTC_export.xls';
-    if (cd) {
-      var m = cd.match(/filename="?([^";]+)"?/i);
-      if (m && m[1]) { fname = m[1]; }
-    }
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = fname;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(a.href);
-  }
-
-  // Excel -> download (response is the spreadsheet file)
-  if (exportB) {
-    exportB.addEventListener('click', function (e) {
-      e.preventDefault();
-      fetch(form.action, { method: 'POST', body: buildFormData('exportSpreadSheet'),
-                           credentials: 'same-origin' })
-        .then(function (res) {
-          if (!res.ok) { throw new Error('HTTP ' + res.status); }
-          return res.blob().then(function (blob) { downloadBlob(res, blob); });
-        })
-        .catch(function (err) { alert('Spreadsheet export failed: ' + err.message); });
-    });
-  }
-
-  // Mail -> send (response is JSON feedback)
-  if (mailB) {
-    mailB.addEventListener('click', function (e) {
-      e.preventDefault();
-      fetch(form.action, { method: 'POST', body: buildFormData('sendSpreadSheetByMail'),
-                           credentials: 'same-origin' })
-        .then(function (res) {
-          if (!res.ok) { throw new Error('HTTP ' + res.status); }
-          return res.json();
-        })
-        .then(function (data) {
-          if (data && data.ok) {
-            alert('Spreadsheet sent by mail: ' + (data.msg || 'ok'));
-          } else {
-            alert((data && data.msg) ? data.msg : 'Mail could not be sent.');
-          }
-        })
-        .catch(function (err) { alert('Mail action failed: ' + err.message); });
-    });
-  }
-})();
-{/literal}
-// -->
-</script>
+<!-- Excel / Mail action handler (fetch-based; shared include) -->
+{include file="results/include/spreadsheetMailAction.inc.tpl"
+         formId="resultsTC" downloadFname="resultsTC_export.xls"}
 
 </body>
 </html>

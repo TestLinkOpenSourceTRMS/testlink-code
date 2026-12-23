@@ -8,7 +8,8 @@
   Both icons POST the surrounding form with fetch(); the page never
   navigates and the icons stay visible:
     - Excel: the response IS the .xls file  -> saved via <a download>.
-    - Mail:  the response is JSON {ok,msg}  -> shown to the user.
+    - Mail:  the response is JSON {ok,msg}  -> shown via the AdminLTE4
+      dialog (TLDialog, loaded below; native alert() only as fallback).
 
   Requirements on the including template:
     * a form with the id given by formId, whose action points at the
@@ -26,10 +27,15 @@
 
   @filesource	spreadsheetMailAction.inc.tpl
 *}
+{* AdminLTE4 dialogs (tl_dialogs.js + localised button labels; guarded) *} {include file="inc_tl_dialogs.tpl"}
+{lang_get s='warning' var="sma_warning"}
+{lang_get s='send_spreadsheet_by_email' var="sma_mail_title"}
 <script type="text/javascript">
 // <!--
 var __smaFormId = "{$formId}";
 var __smaFallbackFname = "{$downloadFname}";
+var __smaWarning   = "{$sma_warning|escape:'javascript'}";
+var __smaMailTitle = "{$sma_mail_title|escape:'javascript'}";
 {literal}
 /* spreadsheetMailAction.inc.tpl - export & mail action (shared).
    The backend tells the two icons apart by the presence of the clicked
@@ -49,6 +55,26 @@ var __smaFallbackFname = "{$downloadFname}";
     fd.append(iconName + '_x', '0');
     fd.append(iconName + '_y', '0');
     return fd;
+  }
+
+  // HTML-escape, like alert_message() in include/inc_del_onclick.tpl.
+  function escHtml(s) {
+    return String(s)
+      .replace(/&/g, '&amp;')
+      .replace(/>/g, '&gt;')
+      .replace(/</g, '&lt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&apos;');
+  }
+
+  // AdminLTE4 dialog (TLDialog from tl_dialogs.js, loaded via
+  // inc_tl_dialogs.tpl above). Native alert() only if TLDialog is absent.
+  function smaAlert(title, msg) {
+    if (window.TLDialog) {
+      TLDialog.alert(escHtml(title), escHtml(msg));
+    } else {
+      alert(msg);
+    }
   }
 
   // Save a fetched spreadsheet response, keeping the server filename when
@@ -79,7 +105,7 @@ var __smaFallbackFname = "{$downloadFname}";
           if (!res.ok) { throw new Error('HTTP ' + res.status); }
           return res.blob().then(function (blob) { downloadBlob(res, blob); });
         })
-        .catch(function (err) { alert('Spreadsheet export failed: ' + err.message); });
+        .catch(function (err) { smaAlert(__smaWarning, 'Spreadsheet export failed: ' + err.message); });
     });
   }
 
@@ -95,12 +121,12 @@ var __smaFallbackFname = "{$downloadFname}";
         })
         .then(function (data) {
           if (data && data.ok) {
-            alert('Spreadsheet sent by mail: ' + (data.msg || 'ok'));
+            smaAlert(__smaMailTitle, 'Spreadsheet sent by mail: ' + (data.msg || 'ok'));
           } else {
-            alert((data && data.msg) ? data.msg : 'Mail could not be sent.');
+            smaAlert(__smaWarning, (data && data.msg) ? data.msg : 'Mail could not be sent.');
           }
         })
-        .catch(function (err) { alert('Mail action failed: ' + err.message); });
+        .catch(function (err) { smaAlert(__smaWarning, 'Mail action failed: ' + err.message); });
     });
   }
 })();

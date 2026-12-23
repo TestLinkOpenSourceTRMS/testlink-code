@@ -4,6 +4,8 @@
 **Scope:** every page that carries the Excel-export icon and/or the send-by-mail icon.
 **Context:** the Test Result Matrix (`resultsTC`) icons were fixed in commit `6d06b8bf9` (fetch-based template handler + JSON mail feedback, see `PLAN_fix_resultsTC_excel_mail_icons.md`). This plan documents what the same icons look like **everywhere else**, what is broken or divergent, and the actions to make the behavior uniform.
 
+**Scope note (2026-12-23):** the **dashio theme is being deprecated** — all template changes below target `gui/templates/adminlte4/` only. dashio copies are left as-is (they keep working through their existing native/Pattern-B behavior until the theme is removed).
+
 ---
 
 ## 1. Complete inventory (verified by repo sweep, 2026-12-23)
@@ -12,7 +14,7 @@ Two themes carry report templates: `gui/templates/adminlte4/results/` and `gui/t
 
 | # | Page (report) | Template (both themes) | Excel icon | Mail icon | Icon routing on submit | Current state |
 |---|---|---|---|---|---|---|
-| 1 | Test Result Matrix | `resultsTC.tpl` | `exportSpreadSheet` (image) | `sendSpreadSheetByMail` (image) | one form; `name_x`/`name_y` of clicked icon | **adminlte4: FIXED** (fetch JS + JSON backend, `6d06b8bf9`). **dashio: NOT synced** — still the old iframe form. |
+| 1 | Test Result Matrix | `resultsTC.tpl` | `exportSpreadSheet` (image) | `sendSpreadSheetByMail` (image) | one form; `name_x`/`name_y` of clicked icon | **adminlte4: FIXED** (fetch JS + JSON backend, `6d06b8bf9`). **dashio: out of scope** (theme being deprecated; still the old iframe form). |
 | 2 | Never Run by Platform | `neverRunByPP.tpl` | `exportSpreadSheet` (image) | `sendSpreadSheetByMail` (image) | one form, `target="avoidPageRefreshWhenSendindMail"`, hidden iframe | Pattern A (see 2.1). Native submit → mail **works but no feedback**; download navigates to `.xls`. |
 | 3 | Results by Status | `resultsByStatus.tpl` | `exportSpreadSheet` (image) | `sendSpreadSheetByMail` (image) | one form + hidden iframe, same as #2 | Pattern A. Same behavior as #2. |
 | 4 | Results by Test Suite | `resultsByTSuite.tpl` | `exportSpreadSheet` (image) | `reportByMail` (image, **separate form** with hidden `sendByEmail=1`) | two forms, separate actions | Pattern B (see 2.2). **Latent bug:** backend action URLs point at `resultsGeneral.php` (see 2.3). |
@@ -21,7 +23,7 @@ Two themes carry report templates: `gui/templates/adminlte4/results/` and `gui/t
 | 7 | Test Result Matrix (flat) | `resultsTCFlatLauncher.tpl` | — none in template | — none | n/a | `resultsTCFlat.php` has a download-only `createSpreadsheet()` (no mail branch). Export icon absent by design? (see 2.4) |
 | 8 | Absolute Latest Matrix | `resultsTCAbsoluteLatest.php` | — no template in repo | — no template | n/a | Backend-only dead mail branch (see 2.5). |
 
-All of #2–#6 exist in **both** themes and the two theme copies are byte-identical in the icon/form regions.
+All of #2–#6 exist in **both** themes and the two theme copies are byte-identical in the icon/form regions. **Only the adminlte4 copies are in scope** (dashio is being deprecated).
 
 ### 1.1 Why the icons work (or don't) at the protocol level
 
@@ -35,7 +37,7 @@ All of #2–#6 exist in **both** themes and the two theme copies are byte-identi
 
 ## 2. Findings
 
-### 2.1 Pattern A (one form + hidden iframe) — `neverRunByPP`, `resultsByStatus` (both themes), and old `resultsTC` (dashio copy)
+### 2.1 Pattern A (one form + hidden iframe) — `neverRunByPP`, `resultsByStatus`, and old `resultsTC` (dashio copy out of scope)
 
 Front-end:
 ```html
@@ -53,9 +55,9 @@ Behavior today:
   * on **success**: nothing is sent back → the hidden iframe goes blank. User sees **no confirmation at all** (silent success).
   * on **SMTP-unconfigured**: `email_send()` returns `$op` without erroring (it only `exit`s when `Send()` throws), so the response is a **200 with empty body** → silent no-op.
   * on **send failure**: `exit_on_error=true` → `echo "PROBLEMS SENDING MAIL TO: ..."` + `exit` — plain text is written **into the hidden iframe**, which the user never sees → silent failure.
-* **dashio `resultsTC.tpl`**: still the *pre-fix* variant of this exact pattern (form `target="avoidPageRefreshWhenSendindMail"`, iframe at line 82, no fetch JS). The backend (`resultsTC.php`) is now the **fixed** version expecting JSON consumers, so dashio's mail icon = iframe receives JSON blob → blank, **silent success/failure**, and download still works. This is a **direct leftover of the Phase-2 fix** (adminlte4 only was patched).
+* **dashio `resultsTC.tpl`**: still the *pre-fix* variant of this exact pattern (form `target="avoidPageRefreshWhenSendindMail"`, iframe at line 82, no fetch JS); its mail icon ends up **silent** against the now-JSON backend. **Out of scope** — the dashio theme is being deprecated and will be removed rather than synced.
 
-### 2.2 Pattern B (two forms + hidden `sendByEmail` + `FORMAT_MAIL_HTML`) — `resultsGeneral`, `execTimelineStats`, `resultsByTSuite` (both themes)
+### 2.2 Pattern B (two forms + hidden `sendByEmail` + `FORMAT_MAIL_HTML`) — `resultsGeneral`, `execTimelineStats`, `resultsByTSuite` (adminlte4 in scope; dashio copies out of scope)
 
 Front-end: two independent POST forms; mail form posts to `{$gui->actionSendMail}` (`format=FORMAT_MAIL_HTML`), spreadsheet form to `{$gui->actionSpreadsheet}` (`format=FORMAT_XLS&spreadsheet=1`). No iframe, no JS.
 
@@ -94,12 +96,11 @@ The Pattern A email branch is copy-pasted with `exit_on_error=true` + bare `exit
 
 Priority order; each step is independently shippable.
 
-### Step 1 (P0) — sync the dashio `resultsTC` template to the fixed version
-* Port the Phase-2 fetch handler into `gui/templates/dashio/results/resultsTC.tpl`: remove `target=` + the hidden iframe, add the same `{literal}`-wrapped fetch script as adminlte4 (`buildFormData(icon)` appends `exportSpreadSheet_x`/`sendSpreadSheetByMail_x`; Excel → blob save with server filename; Mail → JSON `{ok,msg}` → `alert()`).
-* The backend (`lib/results/resultsTC.php`) already supports both themes — no PHP change.
-* This is the same user-facing bug that was reported and fixed for adminlte4; dashio users still see silent mail.
+### Step 1 (P0) — ~~sync the dashio `resultsTC` template~~ — **DROPPED**
+* The dashio theme is being deprecated, so `gui/templates/dashio/results/resultsTC.tpl` is **out of scope** (leave as-is). Its silent-mail leftover (see 2.1) disappears with the theme. No PHP change was needed or made.
 
 ### Step 2 (P1) — extract a shared backend mail helper, then apply to Pattern A pages
+*(was Step 2; Step 1 dropped)*
 * Move the mail logic out of each `createSpreadsheet()`. Suggested home: `lib/results/displayMgr.php` (already required by all four backends) — or a new `lib/results/spreadsheetMail.php`:
   ```php
   function spreadsheetMailSendAndRespond($gui, $args, $tmpfname, $prefix) {
@@ -117,8 +118,8 @@ Priority order; each step is independently shippable.
 * Verify each with the isolated 4-scenario runner used for `resultsTC` (SMTP-unset / no-recipient / OK-SMTP / download) — all must emit the same JSON shapes.
 
 ### Step 3 (P1) — front-end: fetch handler for Pattern A pages + shared template include
-* Create a shared Smarty include (per theme or theme-agnostic): `gui/templates/{theme}/results/include/spreadsheet_mail_action.inc.tpl` holding the `{literal}` fetch handler from Step 1, parameterized by `{$formId}` / icon element ids (adminlte4/dashio icon markup is identical, so one JS body serves both).
-* In `neverRunByPP.tpl` and `resultsByStatus.tpl` (both themes):
+* Create a shared Smarty include: `gui/templates/adminlte4/results/include/spreadsheet_mail_action.inc.tpl` holding the `{literal}` fetch handler from the fixed adminlte4 `resultsTC.tpl`, parameterized by `{$formId}` / icon element ids.
+* In `neverRunByPP.tpl` and `resultsByStatus.tpl` (adminlte4 only):
   * remove `target="avoidPageRefreshWhenSendindMail"` from the form and delete the hidden iframe;
   * keep the optional `platSet[]`/`build_set` selects (they remain normal form fields, cloned by `FormData`);
   * add the shared fetch include; wire `exportSpreadSheet` → blob download, `sendSpreadSheetByMail` → JSON alert.
@@ -130,7 +131,7 @@ Priority order; each step is independently shippable.
 
 ### Step 5 (P2, optional) — bring Pattern B to the same UX
 Pattern B is functional; convert only if consistent UX is wanted:
-* `resultsGeneral`, `execTimelineStats`, `resultsByTSuite` (both themes): replace the mail form POST with a fetch of the existing `actionSendMail` URL; have the `FORMAT_MAIL_HTML` path return JSON instead of rendering `emailSent.tpl` / the special-cased inline block (i.e., `displayReport()`/`generateHtmlEmail()` gains a `json=1` mode reusing the same helper as Step 2); show the result via `alert()`.
+* `resultsGeneral`, `execTimelineStats`, `resultsByTSuite` (adminlte4 only): replace the mail form POST with a fetch of the existing `actionSendMail` URL; have the `FORMAT_MAIL_HTML` path return JSON instead of rendering `emailSent.tpl` / the special-cased inline block (i.e., `displayReport()`/`generateHtmlEmail()` gains a `json=1` mode reusing the same helper as Step 2); show the result via `alert()`.
 * Decisions needed: (a) keep sending an HTML-report email (Pattern B) or switch to the `.xls` attachment (Pattern A) for uniform artifacts; (b) whether the `emailSent.tpl` navigation is relied upon by any workflow.
 * If left as-is: at minimum unify the feedback (make `execTimelineStats`/`resultsByTSuite` use the inline `mailFeedBack` branch instead of page-leave to `emailSent.tpl`).
 
@@ -138,7 +139,7 @@ Pattern B is functional; convert only if consistent UX is wanted:
 * `resultsTCAbsoluteLatest.php`: either create the missing `resultsTCAbsoluteLatest.tpl` (then bring it into line with Steps 2-3) or remove the dead `createSpreadsheet()` email branch + `_x` routing and the report entry in `cfg/reports.cfg.php`. Decide with the product owner which is intended.
 * `resultsTCFlat.php`: add a download-only export icon to `resultsTCFlatLauncher.tpl` (reuse Step 3's include with mail disabled) if the flat matrix export is wanted in the GUI; otherwise document the omission.
 
-### Step 7 — QA checklist (manual, both themes)
+### Step 7 — QA checklist (manual, adminlte4 theme)
 For each of `resultsTC`, `neverRunByPP`, `resultsByStatus` (and after Step 4/5: `resultsByTSuite`, `resultsGeneral`, `execTimelineStats`):
 1. Excel icon → real `.xls` downloaded (server filename), page + both icons stay visible.
 2. Mail icon, SMTP unset → alert "SMTP host not properly configured!" — no download, no silent no-op.
@@ -150,6 +151,7 @@ For each of `resultsTC`, `neverRunByPP`, `resultsByStatus` (and after Step 4/5: 
 ---
 
 ## 4. Non-goals / notes
+* **dashio theme is being deprecated — out of scope.** No template changes under `gui/templates/dashio/`; the dashio `resultsTC` silent-mail leftover (see 2.1) is accepted and removed with the theme. Backend fixes (Steps 2, 4) are theme-agnostic PHP and apply regardless.
 * No change to report data/content, `downloadXls()` filename scheme, or `lnl.php` direct links.
 * `lib/functions/common.php` (`downloadXls` PhpSpreadsheet aliases) already landed in `6d06b8bf9` and serves all pages.
 * Pattern A `platSet[]` multi-select (neverRunByPP) must keep working through the fetch path (`FormData` handles arrays natively; the server's `R_PARAMS` for `platSet` stays untouched).

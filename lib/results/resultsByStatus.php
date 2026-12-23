@@ -24,6 +24,7 @@ use PhpOffice\PhpSpreadsheet\Style\Fill;
 
 require_once('common.php');
 require_once('displayMgr.php');
+require_once('spreadsheetMail.php');
 require_once('users.inc.php');
 require_once('exttable.class.php');
 require_once('exec.inc.php'); // used for bug string lookup
@@ -806,20 +807,7 @@ function createSpreadsheet($gui,$args,$media,$customFieldColumns=null)
   $objWriter->save($tmpfname);
 
   if($args->getSpreadsheetBy == 'email') {
-    require_once('email_api.php');
-    $ema = new stdClass();
-    $ema->from_address = config_get('from_email');
-    $ema->to_address = $args->user->emailAddress;;
-    $ema->subject = $gui->mailCfg->subject;
-    $ema->message = $gui->mailCfg->subject;
-    
-    $dum = uniqid("resultsByStatus_") . '.xls';
-    $oops = array('attachment' => 
-                  array('file' => $tmpfname, 'newname' => $dum),
-                  'exit_on_error' => true, 'htmlFormat' => true);
-    $email_op = email_send_wrapper($ema,$oops);
-    unlink($tmpfname);
-    exit(); 
+    spreadsheetMailSendAndRespond($gui, $args, $tmpfname, 'resultsByStatus_');
   } else {
     downloadXls($tmpfname,$xlsType,$gui,'resultsByStatus_');
   } 

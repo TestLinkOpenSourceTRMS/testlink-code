@@ -28,7 +28,6 @@ show Test Results by Status
 </head>
 <body>
 <form name="resultsByStatus" id="resultsByStatus" METHOD="POST"
-      target="avoidPageRefreshWhenSendindMail"
       action="lib/results/resultsByStatus.php?type={$gui->type}&format=3&tplan_id={$gui->tplan_id}&tproject_id={$gui->tproject_id}">
 
 <h1 class="title">{$gui->title|escape}
@@ -75,8 +74,9 @@ show Test Results by Status
 {/if}
 </div>
 
-<!-- To avoid refresh when sending mail --> 
-<iframe name="avoidPageRefreshWhenSendindMail" style="display:none;"></iframe>
+<!-- Excel / Mail action handler (fetch-based; shared include) -->
+{include file="include/spreadsheetMailAction.inc.tpl"
+         formId="resultsByStatus" downloadFname="resultsByStatus_export.xls"}
 
 </body>
 </html>

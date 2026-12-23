@@ -30,7 +30,6 @@ show Test Results and Metrics
 {if $gui->printDate == ''}
 {* Form to launch Excel Export *}
 <form name="neverRunByPP" id="neverRunByPP" METHOD="POST"
-      target="avoidPageRefreshWhenSendindMail"
       action="{$gui->urlSendExcelByEmail}">
 
   {if $gui->apikey != ''}
@@ -88,8 +87,9 @@ show Test Results and Metrics
 <p>{$labels.elapsed_seconds} {$gui->elapsed_time}</p>
 </div>
 
-<!-- To avoid refresh when sending mail --> 
-<iframe name="avoidPageRefreshWhenSendindMail" style="display:none;"></iframe>
+<!-- Excel / Mail action handler (fetch-based; shared include) -->
+{include file="include/spreadsheetMailAction.inc.tpl"
+         formId="neverRunByPP" downloadFname="neverRunByPP_export.xls"}
 
 </body>
 </html>

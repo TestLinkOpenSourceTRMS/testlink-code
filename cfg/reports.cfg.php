@@ -84,17 +84,6 @@ $tlCfg->reports_list['metrics_tp_general'] = array(
 	'format' => 'format_html,format_pseudo_ods'
 );
 
-$tlCfg->reports_list['report_by_tsuite'] = 
-  array('title' => 'link_report_by_tsuite',
-        'url' => 'lib/results/resultsByTSuite.php',
-        'enabled' => 'all',
-        'directLink' => 
-          '%slnl.php?apikey=%s&tproject_id=%s&tplan_id=%s&format=0&type=report_by_tsuite',
-        'format' => 'format_html'
-);
-
-
-
 $tlCfg->reports_list['results_by_tester_per_build'] = array( 
 	'title' => 'link_report_by_tester_per_build',
 	'url' => 'lib/results/resultsByTesterPerBuild.php',
@@ -181,13 +170,6 @@ $tlCfg->reports_list['tcases_without_tester'] = array(
 	'title' => 'link_report_tcases_without_tester',
 	'url' => 'lib/results/testCasesWithoutTester.php',
 	'enabled' => 'all', 'directLink' => '',
-	'format' => 'format_html'
-);
-$tlCfg->reports_list['charts_basic'] = array( 
-	'title' => 'link_charts',
-	'url' => 'lib/results/charts.php',
-	'enabled' => 'all', 
-	'directLink' => '%slnl.php?apikey=%s&tproject_id=%s&tplan_id=%s&type=charts_basic',
 	'format' => 'format_html'
 );
 $tlCfg->reports_list['results_requirements'] = array( 

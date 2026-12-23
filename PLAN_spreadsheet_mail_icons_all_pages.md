@@ -156,3 +156,49 @@ For each of `resultsTC`, `neverRunByPP`, `resultsByStatus` (and after Step 4/5: 
 * `lib/functions/common.php` (`downloadXls` PhpSpreadsheet aliases) already landed in `6d06b8bf9` and serves all pages.
 * Pattern A `platSet[]` multi-select (neverRunByPP) must keep working through the fetch path (`FormData` handles arrays natively; the server's `R_PARAMS` for `platSet` stays untouched).
 * `email_sent`/`emailSent.tpl` templates stay as-is unless Step 5 is executed.
+
+---
+
+## 5. ACTUALS (2026-12-23) — shipped, verified, and remaining
+
+### 5.1 What landed
+
+**Commit `81c9e2d56` — backend shared mail helper (Pattern A):**
+* New `lib/results/spreadsheetMail.php`: `spreadsheetMailSendAndRespond($gui,$args,$tmpfname,$prefix)` (pre-checks SMTP host + recipient, `email_send_wrapper(... exit_on_error=false)` in try/catch, success/failure message) and `spreadsheetMailJsonResponse(&$op)` (flushes output buffers, `Content-Type: application/json`, echoes `{"ok":...,"msg":...}`, `exit()`).
+* Applied to `neverRunByPP.php` and `resultsByStatus.php` (replaced the old `exit_on_error=true` + bare `exit()` blocks from 2.1/2.6).
+* Fixed `resultsByTSuite.php` action URLs (2.3): `actionSendMail` / `actionSpreadsheet` now point at `resultsByTSuite.php`, not `resultsGeneral.php`.
+
+**Commit `1145864fe` — front-end fetch handler (Pattern A):**
+* New shared include `gui/templates/adminlte4/results/include/spreadsheetMailAction.inc.tpl` (the `{literal}` `fetch()` handler, parameterized by form id + icon ids). Clones the form `FormData` and appends the *clicked* icon's `name_x`/`name_y` coordinate fields, so the backend's `_x`-based routing works under `fetch`.
+* Wired into `neverRunByPP.tpl` and `resultsByStatus.tpl` (adminlte4): removed `target="avoidPageRefreshWhenSendindMail"` and the hidden iframe. Excel → blob download via a temp `<a download>` (server `Content-Disposition` filename); Mail → JSON → `alert()`. Page never navigates, icons never hidden.
+
+**Uncommitted hardening (this change, 6 files):**
+* `lib/results/neverRunByPP.php`:
+  * `buildMatrix($dataSet, &$args, $options, $platforms, $cfSet)` → reordered to `buildMatrix($dataSet, &$args, $platforms, $options, $cfSet)` so a required-by-value parameter is not preceded by one with a default (PHP 8.0 deprecation that was prepended as text to the `.xls`/JSON body).
+  * `array_flip($argsObj->platSet)` guarded with `is_null(...)` (a `null` `platSet` otherwise triggered `array_flip(null)`).
+  * `createSpreadsheet()`: empty-dataset guard — `is_null($gui->dataSet)` now answers the GUI with a localized `no_spreadsheet_data` JSON message instead of a `count(null)` TypeError (PHP 8). Uses a `stdClass` `$op` because `spreadsheetMailJsonResponse()` reads object props.
+* `lib/results/resultsByStatus.php`: same `buildMatrix()` parameter reorder + same empty-dataset guard in its `createSpreadsheet()`.
+* `locale/{en_US,en_GB,de_DE,cs_CZ}/strings.txt`: added `$TLS_no_spreadsheet_data`. English (en_US/en_GB) + German (de_DE) are fully translated; **cs_CZ carries the English message as an untranslated placeholder** (TestLink convention for unfilled locale entries).
+
+### 5.2 Verification (real HTTP e2e, MySQL `localhost:3307` / `testlink20`)
+
+Seeded a platform-linked test case, then drove both icons per page over HTTP with an API key:
+
+| Page | Excel icon | Mail icon (SMTP unset) |
+|---|---|---|
+| `resultsTC` | real OLE2 `.xls` | `{"ok":false,"msg":"SMTP host not properly configured!"}` |
+| `resultsByStatus` | clean `.xls` (5120 B) | JSON; empty dataset → localized `no_spreadsheet_data` JSON (no TypeError) |
+| `neverRunByPP` | clean `.xls` (4608 B, OLE2, **no deprecation text in body**) | JSON (same as above) |
+| `resultsByTSuite` | suite spreadsheet (URL fixed) | suite report HTML mail |
+
+* **Bug 2 (mail icon downloaded the file) is gone** — every mail icon returns `Content-Type: application/json` and no attachment.
+* **Deprecation no longer corrupts output** — export `.xls` bodies are clean (buildMatrix parameter reorder).
+* **Empty report no longer fatals** — returns a localized message (new guard).
+* `php -l` clean on both backends; template JS `node --check` clean.
+* All seeded rows removed and `script_key`s cleared; `platforms` restored to 3 rows, `testplan_platforms` to 0, `testplan_tcversions id=4` platform back to 0.
+
+### 5.3 Remaining (not done)
+
+* **Manual browser check** — the Browser Agent Bridge was unresponsive, so the in-browser flow (Excel icon → `.xls` with matrix + icons still visible; Mail icon → alert) was verified at the HTTP/protocol level only, not by clicking. Re-run the Step 7 QA checklist once the bridge is up.
+* **Step 5** (Pattern B JSON UX) and **Step 6** (dead-code cleanup: `resultsTCAbsoluteLatest.php`, `resultsTCFlat`) are still open P2/optional items.
+* SMTP is **not configured** in this environment (`[smtp_host_not_configured]`), so the mail icon correctly surfaces "SMTP host not properly configured!" rather than delivering; a real-delivery test needs a configured SMTP relay.

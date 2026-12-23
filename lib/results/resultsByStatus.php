@@ -310,8 +310,8 @@ switch ($args->format) {
                       'format' => $args->format,
                       'show_platforms' => $gui->show_platforms);
 
-    $gui->tableSet[] = buildMatrix($gui->dataSet, $args, $tableOpt ,
-                                   $gui->platformSet,$cfSet);
+    $gui->tableSet[] = buildMatrix($gui->dataSet, $args, $gui->platformSet,
+                                   $tableOpt, $cfSet);
   break;
 } 
 
@@ -527,7 +527,7 @@ function buildMailCfg(&$guiObj)
  * return tlExtTable
  *
  */
-function buildMatrix($dataSet, &$args, $options = array(), $platforms,$customFieldColumns=null)
+function buildMatrix($dataSet, &$args, $platforms, $options = array(), $customFieldColumns = null)
 {
   $default_options = array('bugInterfaceOn' => false,'show_platforms' => false,
                            'status_not_run' => false,'format' => FORMAT_HTML);
@@ -773,6 +773,17 @@ function createSpreadsheet($gui,$args,$media,$customFieldColumns=null)
 
   // Now process data  
   $startingRow++;
+  if( is_null($gui->dataSet) ) {
+    // Zero executions for the selected status: nothing to write. Answer the
+    // GUI with a readable message instead of a count(null) TypeError (PHP8).
+    // Note: spreadsheetMailJsonResponse() reads $op->status_ok / $op->msg
+    // (object props), so this must be a stdClass, not an array.
+    $op = new stdClass();
+    $op->status_ok = false;
+    $op->msg = lang_get('no_spreadsheet_data');
+    spreadsheetMailJsonResponse($op);
+    exit();
+  }
   $qta_loops = count($gui->dataSet);
   for ($idx = 0; $idx < $qta_loops; $idx++) {
     $line2write = $gui->dataSet[$idx];

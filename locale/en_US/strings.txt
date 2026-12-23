@@ -2516,6 +2516,7 @@ $TLS_wrong_old_password = "Wrong old password!";
 
 // ----- lib/functions/email_api.php -----
 $TLS_stmp_host_unconfigured = "SMTP host not properly configured!";
+$TLS_no_spreadsheet_data = "No data: report is empty, there is nothing to export or to send by mail.";
 
 
 

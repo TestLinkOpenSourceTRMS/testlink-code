@@ -468,8 +468,10 @@ function setUpBuilds(&$args,&$gui)
  */
 function buildSpreadsheetData(&$db,&$args,&$gui,&$exec,$labels)
 {
-  $userSet = getUsersForHtmlOptions($db,null,null,null,null,
-                                    array('userDisplayFormat' => '%first% %last%'));
+  // Only user display names (tester/assignee) are needed here. Reading the
+  // id/name columns directly instead of building a tlUser object for every
+  // user avoids exhausting memory_limit on large user bases.
+  $userSet = getUserNamesMap($db);
 
   $det = array(TESTCASE_EXECUTION_TYPE_MANUAL => 
                $labels['execution_type_manual'],

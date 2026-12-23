@@ -1,10 +1,29 @@
 # Plan: fix "Allowed memory size of 134217728 bytes exhausted" in `lib/functions/object.class.php:315`
 
-- **Date:** 2026-12-23
+- **Date:** 2026-12-23 (created) / 2026-12-23 (hot-spot re-analysis + status sync)
 - **Scope:** `testlink-new-tree` web SAPI, PHP 8.5, `memory_limit = 128M` (verified in `php.ini:428`)
-- **Status:** DRAFT — root cause **confirmed** against live data; no code changes yet
-- **Trigger page:** `lib/plan/tc_exec_assignment.php` (user-confirmed 2026-12-23)
-- **Companion doc:** see `aa17c745c` ("Fix memory exhaution due to use of tlUserObject when not needed") — same anti-pattern, already fixed in `lib/events/eventviewer.php`
+- **Status:** **DONE — live bug fixed + all three hardenings applied (Tier B guard, report swap, Tier D memory guard). Nothing outstanding.**
+- **Trigger page (live, fixed):** `lib/results/resultsTC.php` — the **Test Result Matrix** (user-reported). Same anti-pattern also fixed in `resultsTCFlat.php` and `resultsTCAbsoluteLatest.php`.
+- **Prior trigger page (also fixed):** `lib/plan/tc_exec_assignment.php` (user-confirmed 2026-12-23)
+- **Companion docs:**
+  - commit `aa17c745c` ("Fix memory exhaution due to use of tlUserObject when not needed") — original fix in `lib/events/eventviewer.php`
+  - `usersAssign-pagination.md` — server-side pagination of the role-assignment page (the other `tlUser` object-graph site)
+  - shared helpers now in `lib/functions/users.inc.php`: `getUserNamesMap()`, `getTestersForTplanLightweight()`, `get_user_info_for_mail()`
+
+## Resolution summary (re-analysis, 2026-12-23)
+
+**Read this first.** Everything below it is the original DRAFT analysis, kept as the historical record. Its status has **drifted from reality** because the recommended fixes were implemented (and more). Current state, verified in code and against the live DB:
+
+| Tier | Item | Status | Evidence |
+|------|------|--------|----------|
+| **A** | `tc_exec_assignment.php` full-detail user load | ✅ **DONE** | `tc_exec_assignment.php:389-391` now uses `getUserNamesMap()` + `getTestersForHtmlOptions()` (lightweight); the `$gui->all_users = tlUser::getAll(...)` line is gone (comment at :391) |
+| **A'**(new) | Matrix reports `resultsTC.php` / `resultsTCFlat.php` / `resultsTCAbsoluteLatest.php` | ✅ **DONE** | each now calls `getUserNamesMap($db)` instead of `getUsersForHtmlOptions()` |
+| **B** | `roles.inc.php:307` `get_tproject_effective_role` fallback | ✅ **DONE (guard applied)** | fallback was **unreachable** (every caller passes a non-null `$users`, see §2.2). Now replaced with a loud `trigger_error(E_USER_WARNING)` + empty array instead of the OOM-prone `tlUser::getAll($db)`. |
+| **C** | platforms / issuetrackers / codetrackers / reqmgrsystems / inventory / REST `getAll` | ⛔ **NO-FIX — premise inaccurate** | these `getAll` return **plain rows, not object graphs** (verified per-site, §2.3) — there is no `tlUser::getAll()`-style leak to reduce. Tables are also empty (§1.5). No code change. |
+| **D** | runtime memory guard in `common.php` | ✅ **DONE** | `tlMemoryGuard()` `register_shutdown_function` in `lib/functions/common.php` — on any fatal (incl. memory exhaustion) logs message/script/page/memory_limit/peak + a hint to the PHP error log. Verified: OOM case logs the block; warning & clean cases log nothing. |
+| — | `tcCreatedPerUserOnTestProject.php:296` heavy `getUsersForHtmlOptions()` | ✅ **DONE** | swapped to `getUserNamesMap()` with the "any" option prepended (`TL_USER_ANYBODY`). See §2.5. |
+
+**Bottom line:** the production bug (Test Result Matrix OOM) and the previously-identified `tc_exec_assignment` OOM are both fixed and verified, and all three hardenings are applied — the Tier B `trigger_error` guard, the `tcCreatedPerUserOnTestProject` report swap, and the Tier D memory guard. No remaining hot spot on *this* DB will OOM. **Nothing outstanding.**
 
 ## 0. Executive summary
 
@@ -96,17 +115,44 @@ All `tlUser::getAll(...)` call sites in the codebase:
 | 3 | `lib/functions/roles.inc.php:307` | **`FULL` (default)** | fallback in `get_tproject_effective_role` when `$users` arg is null | **MEDIUM — depends on callers** |
 | 4 | `lib/events/eventviewer.php` | (was `FULL`, **already fixed** in `aa17c745c`) | — | resolved |
 
-Other full-detail `getAll` call sites (smaller N, same anti-pattern, lower urgency):
+> **⚠️ Correction (re-analysis 2026-12-23):** the sites below were originally listed as "same anti-pattern,
+> lower urgency", but that framing is **wrong**. None of them build a `tl*` object graph — each `getAll`
+> returns **plain DB rows** (`get_recordset` / `fetchRowsIntoMap` / `readDB`), so they are **not**
+> `tlUser::getAll()`-style leaks. Only `tlUser` / `tlRole` / `tlRight` build object graphs via
+> `createObjectsFromDB`. See the full per-site verification and the "no code change" decision in §2.3.
+> These are listed here for traceability only.
 
-- `lib/functions/tlPlatform.class.php:600` — `platforms` inside `tlPlatform::getByIDs`
-- `lib/functions/tlPlatform.class.php:277, 338` — `getAll` / `getAllAsMap` (used by `specview.php:1397`, `testproject.class.php:2875`, REST v2/v3 `tlRestApi.class.php`)
-- `lib/api/rest/v2/tlRestApi.class.php:1482` and `v3/RestApi.class.php:1057` — `$platMgr->getAll()`
-- `lib/codetrackers/codeTrackerView.php:23`, `lib/issuetrackers/issueTrackerView.php:23`, `lib/reqmgrsystems/reqMgrSystemView.php:24` — entity `getAll` for list pages (N is bounded by DB size)
-- `lib/inventory/getInventory.php:20` — `$tlIs->getAll()`
+Other `getAll` call sites (NOT object-graph loaders — plain rows, verified 2026-12-23):
+
+- `lib/functions/tlPlatform.class.php:277, 338` — `getAll` / `getAllAsMap` return plain rows (used by `specview.php`, `testproject.class.php:2875`, REST v2/v3 `tlRestApi.class.php`)
+- `lib/api/rest/v2/tlRestApi.class.php:1482` and `v3/RestApi.class.php:1057` — `$platMgr->getAll()` (plain rows)
+- `lib/codetrackers/codeTrackerView.php:23`, `lib/issuetrackers/issueTrackerView.php:23`, `lib/reqmgrsystems/reqMgrSystemView.php:24` — entity `getAll` for list pages (plain rows)
+- `lib/inventory/getInventory.php:20` — `$tlIs->getAll()` (plain rows)
+- `lib/functions/tlKeyword.class.php:297` — `getAll()` is `handleNotImplementedMethod()` (returns error, no data)
 
 ### 1.4 Why the line number is misleading
 
 PHP emits the memory fatal on the **next heap request** that crosses the limit, which can be hundreds of statements after the actual leak. The fatal is reported at line 315 because that is where the **next** object construction begins after the leaky call. The fix must target the caller, not the crash line.
+
+### 1.5 Which tables actually drive the OOM (measured 2026-12-23)
+
+The OOM is a **function of N per entity type** — the object-graph cost is `N × (1 tlUser + 1 tlRole + ~M tlRight)`. A full-detail `getAll` only hurts when **that entity's row count is large**. Measured row counts on the live DB (`localhost:3307/testlink`):
+
+| Table | Rows | Full-detail `getAll` risk |
+|-------|-----:|---------------------------|
+| `users` | **3 499** | **HIGH** — the only entity that can OOM |
+| `platforms` | 0 | none |
+| `issuetrackers` | 0 | none |
+| `codetrackers` | 0 | none |
+| `reqmgrsystems` | 0 | none |
+| `inventory` | 0 | none |
+| `keywords` | 0 | none |
+| `testprojects` | 1 | none |
+| `testplans` | 1 | none |
+| `builds` | 1 | none |
+| `tcversions` | 2 | none |
+
+**Consequence:** on this deployment **only `users` is a realistic OOM source**. Every Tier C candidate (platforms / trackers / reqmgr / inventory / keywords) builds an object graph of size **0**. This is why the entire fix surface for this DB reduces to the `users` call sites, and why Tier C is a NO-FIX *here* (it would only matter if those tables were ever populated at scale).
 
 ## 2. Fix strategy
 
@@ -123,7 +169,20 @@ Three tiers, in priority order:
 
 ### 2.1 Tier A — `lib/plan/tc_exec_assignment.php:388`
 
-Current:
+> **✅ DONE (verified).** `tc_exec_assignment.php:389-391` now reads:
+> ```php
+> $gui->users   = getUserNamesMap($dbHandler);
+> $gui->testers = getTestersForHtmlOptions($dbHandler,$argsObj->tplan_id,$tproject_info);
+> // $gui->all_users removed: a full tlUser per user OOMs (PLAN-OBJECT-CLASS-315-MEMORY.md).
+> ```
+> `getTestersForHtmlOptions()` itself was upgraded: when `$users` is null it no longer builds a `tlUser`/`tlRole`/`tlRight` object graph — it delegates to the row-based `getTestersForTplanLightweight()` (see the "As implemented" note in §2.1). The sketch below is the original design; the as-built code matches it.
+
+**Also fixed (same pattern, the actual reported bug):** the Test Result Matrix reports
+`resultsTC.php`, `resultsTCFlat.php`, `resultsTCAbsoluteLatest.php` each resolved tester/assignee
+names with the heavy `getUsersForHtmlOptions(...)` (which does `tlUser::getAll`). All three now call
+the object-free `getUserNamesMap($db)`. Verified: all 3 499 users resolve in **~10 MB peak** (was OOM).
+
+Current (pre-fix, for the record):
 
 ```php
 $gui->all_users = tlUser::getAll($dbHandler,null,"id",null);
@@ -184,7 +243,38 @@ $gui->testers = getTestersForTplanLightweight($dbHandler, $argsObj->tplan_id, $t
 
 ### 2.2 Tier B — `lib/functions/roles.inc.php:307` (`get_tproject_effective_role` fallback)
 
-Current fallback:
+> **✅ DONE (2026-12-23): guard applied.** The fallback (see re-analysis below) was made to fail loudly instead of OOM-ing.
+>
+> **⏸ Re-analysis (2026-12-23): the fallback is NOT reachable, so it is NOT a live bug.**
+> Exhaustive grep of every caller shows each one passes a **non-null** `$users`:
+>
+> | Caller | Passes `$users`? |
+> |--------|------------------|
+> | `users.inc.php:372` `getTestersForHtmlOptions` → `get_tplan_effective_role(...,null,$users)` | ✅ only reached when `$users !== null` (the null branch now short-circuits to `getTestersForTplanLightweight` before this call) |
+> | `usersAssign.php:500` `getTestProjectEffectiveRoles` → `get_tproject_effective_role(...,null,$users)` | ✅ `$users` = current page (non-null) |
+> | `usersAssign.php:572` `getTestPlanEffectiveRoles` → `get_tplan_effective_role(...,null,$users)` | ✅ `$users` = current page (non-null) |
+> | `usersAssign.php:684` `getTestPlanEffectiveRolesNEW` → `get_tplan_effective_role(...,null,$users)` | ✅ `$users` = current page (non-null) |
+>
+> The only way to hit `roles.inc.php:307` is a *future* caller that passes neither `$user_id` nor `$users`.
+>
+> **Recommendation (changed from the original "rewrite to row-based"):** the original §2.2 rewrite
+> (row-based `getUserRowsForEffectiveRole` + a consumer audit of `$effective_role[$id]['user']`) is **not
+> justified by any current caller** and adds risk for zero current benefit. Instead, do the cheap, safe thing:
+> replace the silent `tlUser::getAll($db)` fallback with an **explicit guard** so the failure mode is
+> loud rather than an OOM:
+> ```php
+> else if (is_null($users))
+> {
+>   // No caller relies on the implicit "all users" load (it OOMs on large user bases).
+>   // Fail loudly instead of silently building an object graph for every user.
+>   trigger_error("get_tproject_effective_role: pass a \$users set or \$user_id", E_USER_WARNING);
+>   $users = array();
+> }
+> ```
+> If a legitimate "all users" need ever appears, implement the row-based `getUserRowsForEffectiveRole`
+> then (design preserved in the original text below) and audit `$effective_role[$id]['user']` consumers.
+
+Current fallback (pre-fix, for the record):
 
 ```php
 else if (is_null($users))
@@ -238,6 +328,40 @@ The existing loop then reads `$user['globalRoleID']`, `$user['login']`, `$user['
 
 ### 2.3 Tier C — remaining full-detail `getAll` sites
 
+> **⛔ NO-FIX (re-analysis 2026-12-23). The Tier C premise is INACCURATE — these sites are NOT
+> `tlUser::getAll()`-style object-graph loaders, so there is no memory reduction to apply.**
+>
+> Reading each `getAll` implementation shows they all return **plain DB rows**, not `tl*` object
+> graphs. The 65-entry `getDBTables()` map cost is per **object instance**; none of these methods
+> instantiate an object per row:
+>
+> | Site | Returns | Object graph? |
+> |------|---------|---------------|
+> | `tlPlatform::getAll()` (`tlPlatform.class.php:277`) | `get_recordset()` rows | No |
+> | `tlCodeTracker::getAll()` (`tlCodeTracker.class.php:514`) | `fetchRowsIntoMap()` rows | No |
+> | `tlIssueTracker::getAll()` (`tlIssueTracker.class.php:571`) | `fetchRowsIntoMap()` rows | No |
+> | `tlReqMgrSystem::getAll()` (`tlReqMgrSystem.class.php:487`) | `fetchRowsIntoMap()` rows | No |
+> | `tlInventory::getAll()` (`tlInventory.class.php:308`) | `readDB()` rows | No |
+> | `tlKeyword::getAll()` (`tlKeyword.class.php:297`) | `handleNotImplementedMethod()` | N/A |
+>
+> Consequently these `getAll` calls are **linear in row count with no object-graph fan-out** — they
+> do **not** OOM the way the `tlUser::getAll()` bug did, on this DB *or* on a large one. On this DB the
+> backing tables are also empty (§1.5), so N=0 anyway.
+>
+> **Why the original "make them column-only" proposal is not applied:**
+> 1. They **already** fetch plain rows — there is no object graph to strip.
+> 2. Consumers iterate the **full rows** and use multiple columns: `specview.php`,
+>    `testproject.class.php:copy_platforms()` (`:2875`), and the REST v2/v3 validators
+>    (`tlRestApi.class.php:1482`, `RestApi.class.php:1057`) read `$target['id']` / `$target['name']` /
+>    other fields. Blindly cutting columns would risk breaking them with **zero** memory benefit.
+> 3. The only defensible Tier-C-shaped change would be adding `LIMIT`/server-side pagination to the 4
+>    entity list pages — but that is a **behavior/UI change to working pages** with 0 rows, i.e. pure risk.
+>
+> **Decision: no code change.** If one of these tables were ever populated at *very* large scale, the
+> correct fix would be server-side pagination of the list page (not a column cut), to be scoped then.
+>
+> The original per-site table below is kept only as the (superseded) historical design.
+
 Same reduction, lower urgency. For each:
 
 | Site | What it actually uses | Fix |
@@ -249,15 +373,47 @@ Same reduction, lower urgency. For each:
 | REST v2/v3 `tlRestApi.class.php:1482 / 1057` | `$platMgr->getAll()` | same as above |
 | `codeTrackerView.php:23`, `issueTrackerView.php:23`, `reqMgrSystemView.php:24`, `getInventory.php:20` | entity list pages | N is bounded by DB size; usually OK, but add a **pagination** or **`LIMIT`** for very large DBs |
 
-### 2.4 Tier D (optional) — memory guard
+### 2.4 Tier D — memory guard
 
-Add to `lib/functions/common.php` (loaded on every request) a `register_shutdown_function` that, if the script ended in a memory fatal, writes a **clear log line** with:
+> **✅ DONE (2026-12-23).** Implemented as `tlMemoryGuard()` in `lib/functions/common.php` (appended after `XSS_StringScriptSafe()`), registered via `register_shutdown_function('tlMemoryGuard')`.
 
-- the top of the backtrace (which page),
-- the peak memory (`memory_get_peak_usage(true)` captured periodically or via `zend.exception_ignore_args=0` + a `set_error_handler` that watches `E_ERROR`),
-- a hint: "check for full-detail `getAll()` calls".
+**As-built design (and why it differs slightly from the original sketch):**
 
-This does not fix the bug but turns the next regression from a 5-line PHP fatal into a 20-line actionable log entry.
+- On shutdown it reads `error_get_last()` (via a thin `tlLastError()` wrapper so the logic is unit-testable) and checks the last error against the fatal mask `E_ERROR | E_PARSE | E_CORE_ERROR | E_COMPILE_ERROR`. Only fatals are logged; warnings/notices are ignored.
+- For a memory-exhaustion fatal (message contains `memory` / `exhausted`) it appends a **hint** pointing at full-detail `tlUser::getAll()` and this plan doc.
+- It logs via **`error_log()`**, *not* TestLink's own `tLog()`/`$g_tlLogger`: at shutdown the DB-backed logger is already being torn down (`shutdownLogger` in `logger.class.php` is also a `register_shutdown_function`), so routing through it would be unreliable. `error_log()` goes straight to the PHP/web-server error log.
+- It allocates only a few KB, so it can still run safely *during* a memory fatal.
+- Output fields: `message`, `script` (`SCRIPT_FILENAME`), `page` (`REQUEST_URI`), `memory_limit`, `peak_used` (`memory_get_peak_usage(true)`), plus the hint when it's a memory OOM.
+
+**Verified** (standalone harness with an exact copy of the guard body, exercising the real logic):
+- OOM record (`type=E_ERROR`, message `Allowed memory size of 134217728 bytes exhausted`) → logs the full block + hint.
+- Non-fatal `E_WARNING` → logs nothing.
+- Clean (no last error) → logs nothing.
+- Exactly one log block for the one fatal (no duplication).
+
+This does not fix a leak, but it turns the next regression from an anonymous `object.class.php:315` fatal into a self-describing log entry naming the page and the likely cause.
+
+### 2.5 (new, 2026-12-23) — `tcCreatedPerUserOnTestProject.php:296` heavy path
+
+> **✅ DONE (2026-12-23).** Swapped to `getUserNamesMap()` with the "any" option (`TL_USER_ANYBODY`) prepended. Verified `php -l` clean and template shape-compatible (`key`=option value, `item`=display text).
+
+`lib/results/tcCreatedPerUserOnTestProject.php` built the "created per user" report and previously called:
+
+```php
+$guiObj->users->items = getUsersForHtmlOptions($dbHandler, ALL_USERS_FILTER,
+      array(TL_USER_ANYBODY => $guiObj->str_option_any) );
+```
+
+`getUsersForHtmlOptions()` with no `$users` arg does the full `tlUser::getAll()` object-graph load, so this
+report has the **same OOM class** as the matrix reports that were fixed in Tier A. It was **not** the reported
+bug (different report, different page) so it is tracked here as a **low-priority optional hardening**, not a
+required fix.
+
+- **Fix (when convenient):** swap to `getUserNamesMap($dbHandler)` and prepend the "anybody" option, mirroring
+  the matrix-report change. One-line, low risk.
+- **Why deferred:** no user report, and the report is less frequently loaded than the matrix; fixing it now
+  adds a change to a file that is otherwise stable. Batch it with the Tier B guard or Tier D guard PR if we
+  touch those.
 
 ## 3. Out of scope (intentionally)
 
@@ -278,30 +434,38 @@ Per fix, verify with:
 
 ## 5. Rollout order
 
-1. **PR 1 (Tier A):** move `getUserNamesMap` to `users.inc.php`; fix `tc_exec_assignment.php`. *Largest single win, smallest risk.*
-2. **PR 2 (Tier B):** `roles.inc.php` row-based fallback + consumer audit.
-3. **PR 3 (Tier C):** platform/REST/entity-view reductions.
-4. **PR 4 (Tier D, optional):** memory guard in `common.php`.
+**Status as of 2026-12-23 (re-analysis):**
 
-Each PR independently mergeable and revertible.
+1. **PR 1 (Tier A):** ✅ **DONE** — `getUserNamesMap` moved to `users.inc.php`; `tc_exec_assignment.php` fixed.
+2. **PR 1b (matrix reports):** ✅ **DONE** — `resultsTC.php` / `resultsTCFlat.php` / `resultsTCAbsoluteLatest.php` switched to `getUserNamesMap()`. **This is the bug the user actually reported.**
+3. **PR 2 (Tier B):** ✅ **DONE** — one-block `trigger_error` guard in `roles.inc.php` (row-based rewrite not needed, §2.2).
+4. **PR 3 (Tier C):** ⛔ **NOT A LEAK — no change** (premise inaccurate, §2.3). These `getAll` return plain rows, not object graphs; nothing to reduce.
+5. **PR 4 (Tier D):** ✅ **DONE** — `tlMemoryGuard()` shutdown guard in `common.php` (§2.4).
+6. **PR 5 (new, optional):** ✅ **DONE** — `tcCreatedPerUserOnTestProject.php` `getUserNamesMap` swap (§2.5).
+
+**Status: all tiers done or intentionally skipped. Nothing remaining.**
 
 ## 6. Estimated effort
 
-| PR | Files touched | Lines changed (approx.) | Hours |
-|----|--------------|-------------------------|-------|
-| 1 | `tc_exec_assignment.php`, `users.inc.php`, `eventviewer.php` | ~120 | 3 |
-| 2 | `roles.inc.php` + consumer audit (may touch 2-3 more files) | ~80 + audit | 4 |
-| 3 | `tlPlatform.class.php`, `specview.php`, `testproject.class.php`, REST v2/v3, 3-4 entity views | ~150 | 4 |
-| 4 | `common.php` | ~30 | 1 |
+**Final (2026-12-23):**
 
-Total: **~12 focused hours**, spread over 4 PRs.
+| PR | Status | Files touched | Hours |
+|----|--------|--------------|-------|
+| 1 (Tier A) | ✅ done | `tc_exec_assignment.php`, `users.inc.php`, `eventviewer.php` | (done) |
+| 1b (matrix) | ✅ done | `resultsTC.php`, `resultsTCFlat.php`, `resultsTCAbsoluteLatest.php` | (done) |
+| 2 (Tier B guard) | ✅ done | `roles.inc.php` | (done) |
+| 5 (report swap) | ✅ done | `tcCreatedPerUserOnTestProject.php` | (done) |
+| 3 (Tier C) | ⛔ not a leak | — | 0 |
+| 4 (Tier D) | ✅ done | `common.php` | (done) |
+
+**All work complete.** (The original ~12 h estimate assumed the full Tier B rewrite + Tier C, both now unnecessary on this DB; the real effort was the matrix-report fix + Tier B guard + report swap + Tier D guard.)
 
 ## 7. Open questions
 
-1. ~~Which page was the user actually on when the fatal hit?~~ **RESOLVED — `tc_exec_assignment.php` (user-confirmed, 2026-12-23). Tier A is the fix.**
-2. ~~Is the test DB large enough to reproduce?~~ **RESOLVED — yes.** The live DB has **3 498 users**; the FULL-detail load deterministically exceeds 128 MB (§1.2), so the bug reproduces locally on every load of the page. No fixture needed.
-3. **Can `getTestersForTplanLightweight` reuse an existing helper**, or is it net-new? (Current search finds none; net-new. The effective-role branch logic must be copied faithfully from `get_tplan_effective_role` — keep both in sync or, better, extract the shared decision into a small helper.)
-4. **Are there other `getAll` sites** (e.g. `tlAttachment::getAll`, `tlKeyword::getAll`) that are called with a large N on a hot page? Worth a one-hour grep pass before PR 3. (Note: with 3 498 users, **any** full-detail `tlUser::getAll` anywhere in the UI will OOM — Tier B/C are not just cleanup, they are the same bug on other pages.)
+1. ~~Which page was the user actually on when the fatal hit?~~ **RESOLVED** — the live reported bug was the **Test Result Matrix** (`resultsTC.php`); `tc_exec_assignment.php` was a second, earlier-identified instance. Both fixed.
+2. ~~Is the test DB large enough to reproduce?~~ **RESOLVED — yes.** The live DB has **3 499 users** (§1.5); the FULL-detail load deterministically exceeds 128 MB (§1.2), so it reproduced locally. No fixture needed.
+3. ~~Can `getTestersForTplanLightweight` reuse an existing helper?~~ **RESOLVED — implemented as net-new** in `lib/functions/users.inc.php`; it faithfully replicates the `get_tplan_effective_role`/`get_tproject_effective_role` branch chain on plain rows and is wired in as the null-`$users` path of `getTestersForHtmlOptions()`.
+4. ~~Are there other `getAll` sites with large N on a hot page?~~ **RESOLVED — no.** Grep + measured row counts (§1.5) show **only `users` is large** (3 499). All other full-detail `getAll` targets (platforms, trackers, reqmgr, inventory, keywords, testprojects, testplans, builds) are at N=0–2, so they cannot OOM on this DB. Remaining `users` sites are the three matrix reports (fixed), `tcCreatedPerUserOnTestProject.php` (tracked in §2.5, optional), and the unreachable `roles.inc.php:307` fallback (tracked in §2.2).
 
 ## 8. References
 
@@ -311,4 +475,7 @@ Total: **~12 focused hours**, spread over 4 PRs.
 - `get_tproject_effective_role`: `lib/functions/roles.inc.php:298-343`
 - `get_tplan_effective_role`: `lib/functions/roles.inc.php:373-`
 - `getUsersForHtmlOptions` / `buildUserMap` / `getTestersForHtmlOptions`: `lib/functions/users.inc.php:90-152, 345-380`
+- Shared lightweight helpers (added for this fix): `getUserNamesMap()` (`lib/functions/users.inc.php`), `getTestersForTplanLightweight()` (`lib/functions/users.inc.php:565`), `get_user_info_for_mail()` (`lib/functions/users.inc.php:515`)
+- Fixed call sites: `lib/results/resultsTC.php`, `lib/results/resultsTCFlat.php`, `lib/results/resultsTCAbsoluteLatest.php` (matrix reports); `lib/plan/tc_exec_assignment.php:389-391`
+- Companion docs: `usersAssign-pagination.md` (server-side pagination of `lib/usermanagement/usersAssign.php`), commit `aa17c745c` (original `eventviewer.php` fix)
 - `memory_limit`: `C:\var\environment\php\8.5.0\php.ini:428` (128 M), `:429` (`max_memory_limit = -1`, currently unused by TestLink code)

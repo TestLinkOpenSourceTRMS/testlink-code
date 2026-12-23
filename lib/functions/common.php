@@ -2164,3 +2164,76 @@ function XSS_StringScriptSafe($content)
   }
   return true;
 }
+
+
+// ----------------------------------------------------------------------------
+// Memory-exhaustion guard (PLAN-OBJECT-CLASS-315-MEMORY.md, Tier D)
+//
+// PHP reports a "Allowed memory size of ... exhausted" fatal on the FIRST heap
+// allocation that crosses memory_limit, which is often deep inside
+// tlObject::getDBTables() (object.class.php) -- i.e. the crash line is misleading
+// and points away from the real cause (a full-detail tlUser::getAll()-style load).
+//
+// This register_shutdown_function runs after every request (including when the
+// request died in a memory fatal) and, only in that case, writes an actionable
+// entry to the PHP / web-server error log: which page, the memory limit, the
+// peak reached, and a hint at the likely cause. It must NOT rely on TestLink's
+// own logger (tLog/$g_tlLogger) or the DB: at shutdown the logger is already
+// being torn down (see shutdownLogger in logger.class.php), so we log straight
+// through error_log(). It also must not allocate much: during a memory fatal
+// only a few KB can be safely requested.
+register_shutdown_function('tlMemoryGuard');
+
+// Thin wrapper around error_get_last() kept in a single, overridable place so the
+// guard's logic can be unit-tested without forcing a real fatal. In production it
+// just returns PHP's last error record (the one that killed the request).
+function tlLastError()
+{
+  return error_get_last();
+}
+
+function tlMemoryGuard()
+{
+  $err = tlLastError();
+  // E_ERROR | E_PARSE | E_CORE_ERROR | E_COMPILE_ERROR are the "fatal" classes
+  // (E_ERROR = fatal runtime error, incl. memory exhaustion; the others are the
+  // other fatal script errors). We do NOT act on E_RECOVERABLE_ERROR, which is
+  // handled by PHP as an Error object.
+  $fatalMasks = E_ERROR | E_PARSE | E_CORE_ERROR | E_COMPILE_ERROR;
+  if (!is_array($err) || (($err['type'] & $fatalMasks) === 0)) {
+    return;
+  }
+
+  $msg = $err['message'];
+  // memory_limit exhaustion is what this guard is primarily for, but we surface
+  // any fatal with context so a future regression is never an anonymous line 315.
+  $isMemExhausted = (stripos($msg, 'memory') !== false)
+                    || (stripos($msg, 'memory_limit') !== false)
+                    || (stripos($msg, 'exhausted') !== false);
+
+  $limit = (int) ini_get('memory_limit');          // bytes (-1 = unlimited)
+  $peak  = (int) memory_get_peak_usage(true);      // best-effort; may be 0 if OOM
+  $limitStr = ($limit < 0) ? 'unlimited' : $limit . ' bytes';
+  $peakStr  = $peak ? $peak . ' bytes' : 'n/a (allocation failed)';
+  $page  = isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '(CLI)';
+  $script = isset($_SERVER['SCRIPT_FILENAME']) ? $_SERVER['SCRIPT_FILENAME'] : 'unknown';
+
+  $parts = array(
+    'TestLink FATAL (caught by tlMemoryGuard):',
+    "  message : {$msg}",
+    "  script  : {$script}",
+    "  page    : {$page}",
+    "  memory_limit : {$limitStr}",
+    "  peak_used  : {$peakStr}",
+  );
+  if ($isMemExhausted) {
+    $parts[] = '  HINT: a page built an object graph for every row of a large table.';
+    $parts[] = '        On large user bases this is almost always a full-detail tlUser::getAll()';
+    $parts[] = '        (or a helper that calls it) instead of a column-only query.';
+    $parts[] = '        See PLAN-OBJECT-CLASS-315-MEMORY.md.';
+  }
+
+  // Log to the PHP/web-server error log. This path is independent of TestLink's
+  // own (DB-backed) logger, which is torn down at shutdown.
+  @error_log(implode("\n", $parts));
+}

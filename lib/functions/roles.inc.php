@@ -304,7 +304,13 @@ function get_tproject_effective_role(&$db,$tproject,$user_id = null,$users = nul
   }
   else if (is_null($users))
   {
-    $users = tlUser::getAll($db);
+    // No current caller relies on the implicit "all users" load. It builds one
+    // tlUser (+ tlRole + tlRight) object graph per user, which exhausts
+    // memory_limit on large user bases (see PLAN-OBJECT-CLASS-315-MEMORY.md).
+    // Fail loudly instead of silently OOM-ing; pass a $users set or $user_id.
+    trigger_error("get_tproject_effective_role: pass a \$users set or a \$user_id " .
+                  "(the implicit full tlUser::getAll() load is OOM-prone)", E_USER_WARNING);
+    $users = array();
   }
 
   if ($users)

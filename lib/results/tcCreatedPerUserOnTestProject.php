@@ -293,8 +293,12 @@ function initializeGuiForInput(&$dbHandler,$argsObj,&$guiObj) {
   $guiObj->searchDone = 0;
   
 	$guiObj->users = new stdClass();
-	$guiObj->users->items = getUsersForHtmlOptions($dbHandler, ALL_USERS_FILTER,
-		array(TL_USER_ANYBODY => $guiObj->str_option_any) );
+	// Object-free user list (id => display name). getUsersForHtmlOptions() built a
+	// full tlUser object graph for every user and OOMs on large user bases; see
+	// PLAN-OBJECT-CLASS-315-MEMORY.md. The leading "any" option is prepended to
+	// match the previous dropdown (key = TL_USER_ANYBODY).
+	$guiObj->users->items = array(TL_USER_ANYBODY => $guiObj->str_option_any);
+	$guiObj->users->items += getUserNamesMap($dbHandler);
 
   $guiObj->user_id = intval($argsObj->user_id);
 

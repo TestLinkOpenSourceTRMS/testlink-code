@@ -456,8 +456,10 @@ function setUpBuilds(&$args,&$gui) {
  */
 function buildDataSet(&$db,&$args,&$gui,&$metrics,$labels,$forceFormat=null)
 {
-  $userSet = getUsersForHtmlOptions($db,null,null,null,null,
-                                    array('userDisplayFormat' => '%first% %last%'));
+  // Only user display names (tester/assignee) are needed here. Reading the
+  // id/name columns directly instead of building a tlUser object for every
+  // user avoids exhausting memory_limit on large user bases.
+  $userSet = getUserNamesMap($db);
 
   // invariant pieces  => avoid wasting time on loops
   $dlink = '<a href="' . str_replace(" ", "%20", $args->basehref) . 

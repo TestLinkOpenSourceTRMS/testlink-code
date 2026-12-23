@@ -88,7 +88,7 @@ show Test Results and Metrics
 </div>
 
 <!-- Excel / Mail action handler (fetch-based; shared include) -->
-{include file="include/spreadsheetMailAction.inc.tpl"
+{include file="results/include/spreadsheetMailAction.inc.tpl"
          formId="neverRunByPP" downloadFname="neverRunByPP_export.xls"}
 
 </body>

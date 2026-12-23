@@ -75,7 +75,7 @@ show Test Results by Status
 </div>
 
 <!-- Excel / Mail action handler (fetch-based; shared include) -->
-{include file="include/spreadsheetMailAction.inc.tpl"
+{include file="results/include/spreadsheetMailAction.inc.tpl"
          formId="resultsByStatus" downloadFname="resultsByStatus_export.xls"}
 
 </body>

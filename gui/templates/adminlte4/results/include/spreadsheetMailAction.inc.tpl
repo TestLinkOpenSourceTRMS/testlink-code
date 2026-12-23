@@ -17,8 +17,8 @@
     * <input type="image"> buttons named/id'd "exportSpreadSheet" and
       "sendSpreadSheetByMail".
 
-  Include with:
-    {include file="include/spreadsheetMailAction.inc.tpl"
+  Include with (paths are relative to the template root, gui/templates/<theme>):
+    {include file="results/include/spreadsheetMailAction.inc.tpl"
              formId="<form id>" downloadFname="<fallback .xls name>"}
 
   (formId / downloadFname are plain identifiers: no quotes or special

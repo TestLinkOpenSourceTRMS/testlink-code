@@ -452,24 +452,71 @@ function createSpreadsheet($gui,$args,$media) {
   {
     require_once('email_api.php');
 
-    $ema = new stdClass();
-    $ema->from_address = config_get('from_email');
-    $ema->to_address = $args->user->emailAddress;;
-    $ema->subject = $gui->mailCfg->subject;
-    $ema->message = $gui->mailCfg->subject;
-    
-    $dum = uniqid("resultsTC_") . '.xls';
-    $oops = array('attachment' => 
-                  array('file' => $tmpfname, 'newname' => $dum),
-                  'exit_on_error' => true, 'htmlFormat' => true);
-    $email_op = email_send_wrapper($ema,$oops);
-    unlink($tmpfname);
+    // Pre-checks so the user gets a readable, localized message instead of
+    // a silent no-op (the old code called exit() with nothing shown).
+    $smtpHost  = config_get('smtp_host');
+    $toAddress = ( !is_null($args->user) && is_object($args->user) ) ? $args->user->emailAddress : '';
+
+    $op = null;
+    if( is_blank($smtpHost) || $smtpHost == '[smtp_host_not_configured]' )
+    {
+      $op = new stdClass();
+      $op->status_ok = false;
+      $op->msg = lang_get('stmp_host_unconfigured');
+    }
+    else if( is_blank($toAddress) )
+    {
+      $op = new stdClass();
+      $op->status_ok = false;
+      $op->msg = lang_get('error_sendreport_no_email_credentials');
+    }
+    else
+    {
+      $ema = new stdClass();
+      $ema->from_address = config_get('from_email');
+      $ema->to_address = $toAddress;
+      $ema->subject = $gui->mailCfg->subject;
+      $ema->message = $gui->mailCfg->subject;
+
+      $dum = uniqid("resultsTC_") . '.xls';
+      $oops = array('attachment' => 
+                    array('file' => $tmpfname, 'newname' => $dum),
+                    'exit_on_error' => false, 'htmlFormat' => true);
+      try {
+        $op = email_send_wrapper($ema,$oops);
+      } catch (Exception $e) {
+        $op = new stdClass();
+        $op->status_ok = false;
+        $op->msg = lang_get('send_mail_ko') . $e->getMessage();
+      }
+    }
+
+    if( !is_null($op) && $op->status_ok )
+    {
+      $op->msg = sprintf(lang_get('mail_sent_to'), $toAddress);
+    }
+    @unlink($tmpfname);
+    // GUI expects JSON feedback; never exit silently.
+    spreadsheetMailJsonResponse($op);
     exit(); 
   } 
   else
   {
     downloadXls($tmpfname,$xlsType,$gui,'resultsTC_');
   } 
+}
+
+
+/**
+ * Sends the JSON status of the "send spreadsheet by mail" action back to the
+ * GUI. The matrix page fetch()-POSTs the form (see resultsTC.tpl) and shows
+ * the result to the user, so this branch must never exit silently.
+ */
+function spreadsheetMailJsonResponse(&$op) {
+  while( ob_get_level() > 0 ) { ob_end_clean(); }
+  header('Content-Type: application/json; charset=utf-8');
+  echo json_encode(array('ok' => ( !is_null($op) && $op->status_ok ),
+                         'msg' => ( !is_null($op) ? (string)$op->msg : '' )));
 }
 
 

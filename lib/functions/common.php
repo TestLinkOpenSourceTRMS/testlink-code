@@ -566,7 +566,9 @@ function downloadContentsToFile($content,$fileName,$opt=null)
 {
   $my = array();
   $my['opt'] = array('Content-Type' => 'text/plain');
-  $my['opt'] = array_merge($my['opt'], (array)$opt);
+  if (is_array($opt) && isset($opt['Content-Type']) && $opt['Content-Type'] !== '') {
+    $my['opt']['Content-Type'] = $opt['Content-Type'];
+  }
   $charSet = config_get('charset');
 
   ob_get_clean();
@@ -1359,6 +1361,9 @@ function downloadXls($fname,$xlsType,$gui,$filePrefix)
                              'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
   $sets['Excel5'] = array('ext' => '.xls', 
                           'Content-Type' => 'application/vnd.ms-excel');
+  // Aliases: some callers pass the PhpSpreadsheet writer types ('Xls' / 'Xlsx').
+  $sets['Xls']  = $sets['Excel5'];
+  $sets['Xlsx'] = $sets['Excel2007'];
 
 
   $dct = array('Content-Type' =>  $sets[$xlsType]['Content-Type']);

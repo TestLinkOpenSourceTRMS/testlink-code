@@ -48,3 +48,6 @@ config_db.inc.php-2.0
 /.specstory/
 /.vscode/
 /.cursorindexingignore
+
+# Installer lock file
+install/install.lock

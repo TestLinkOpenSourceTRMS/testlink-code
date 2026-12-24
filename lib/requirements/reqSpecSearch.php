@@ -15,7 +15,7 @@
  */
 require_once("../../config.inc.php");
 require_once("common.php");
-require_once('exttable.class.php');
+require_once('dttable.class.php');
 testlinkInitPage($db);
 
 $templateCfg = templateConfiguration();
@@ -30,9 +30,6 @@ $args = init_args();
 
 $commandMgr = new reqSpecCommands($db,$args->tprojectID);
 $gui = $commandMgr->initGuiBean();
-
-$edit_label = lang_get('requirement_spec');
-$edit_icon = TL_THEME_IMG_DIR . "edit_icon.png";
 
 $gui->main_descr = lang_get('caption_search_form_req_spec');
 $gui->warning_msg = '';
@@ -127,7 +124,7 @@ else
   $gui->warning_msg=lang_get('no_records_found');
 }
 
-$table = buildExtTable($gui, $charset);
+$table = buildDataTable($gui);
 if (!is_null($table)) {
   $gui->tableSet[] = $table;
 }
@@ -137,12 +134,11 @@ $smarty->assign('gui',$gui);
 $smarty->display($templateCfg->template_dir . $tpl);
 
 
-function buildExtTable($gui, $charset) 
+function buildDataTable($gui) 
 {
   $lbl = array('edit' => 'requirement_spec', 'rev' => 'revision_short','req_spec' => 'req_spec',
          'revision_tag' => 'revision_tag', 'open_on_new_window' => 'open_on_new_window');
   $labels = init_labels($lbl);
-  $edit_icon = TL_THEME_IMG_DIR . "edit_icon.png";
   $table = null;
 
   // $gui->resultSet - 
@@ -161,7 +157,7 @@ function buildExtTable($gui, $charset)
   if( is_array($gui->resultSet) && count($gui->resultSet) > 0) {
     $matrixData = array();
     $columns = array();
-    $columns[] = array('title_key' => 'req_spec', 'type' => 'text', 'groupable' => 'false', 
+    $columns[] = array('title_key' => 'req_spec', 'type' => 'actions', 'groupable' => 'false', 
                        'hideable' => 'false');
   
     $key2loop = array_keys($gui->resultSet);
@@ -171,28 +167,31 @@ function buildExtTable($gui, $charset)
 
       $itemSet = $gui->resultSet[$rspec_id];
       $rfx = &$itemSet[0];
-      $path = ($gui->path_info[$rfx['id']]) ? $gui->path_info[$rfx['id']] . " / " : "";
-      $edit_link = "<a href=\"javascript:openLinkedReqSpecWindow(" . $rfx['id'] . ")\">" .
-             "<img title=\"{$labels['edit']}\" src=\"{$edit_icon}\" /></a> ";
+      // plain text: the browser escapes it
+      $title = $rfx['doc_id'] . ":" . $rfx['name'];
 
-      $title = htmlentities($rfx['doc_id'], ENT_QUOTES, $charset) . ":" .
-             htmlentities($rfx['name'], ENT_QUOTES, $charset);
-      $cm = '<a href="javascript:openReqSpecRevisionWindow(%s)" title="' . $labels['open_on_new_window'] .'" >' . 
-          $labels['revision_tag'] . ' </a>'; 
-      $matches = '';
+      // edit icon, then one text link per matching revision
+      $actions = array(array('id' => 'edit', 'title' => $labels['edit'],
+                             'icon' => 'fa-solid fa-pencil',
+                             'args' => array('req_spec_id' => $rfx['id'])));
+      $tags = array();
       foreach ($itemSet as $rx) {
-        $matches .= sprintf($cm,$rx['revision_id'],$rx['revision']);
+        $tag = sprintf($labels['revision_tag'], $rx['revision']);
+        $tags[] = $tag;
+        $actions[] = array('id' => 'revision', 'title' => $labels['open_on_new_window'], 'label' => $tag,
+                           'args' => array('revision_id' => $rx['revision_id']));
       }
-      $rowData[] = $edit_link . $title . ' ' . $matches;
+      $rowData[] = tlDataTable::cell($title, $title, $title . ' ' . implode(' ', $tags),
+                                     null, null, null, null, $actions);
       $matrixData[] = $rowData;
     } 
       
-    $table = new tlExtTable($columns, $matrixData, 'tl_table_req_spec_search');
+    $table = new tlDataTable($columns, $matrixData, 'tl_table_req_spec_search');
     $table->setSortByColumnName($labels['req_spec']);
     $table->sortDirection = 'ASC';
     
     $table->showToolbar = false;
-    $table->addCustomBehaviour('text', array('render' => 'columnWrap'));
+    $table->addCustomBehaviour('actions', array('render' => 'rowActions'));
     $table->storeTableState = false;
   }
   return($table);

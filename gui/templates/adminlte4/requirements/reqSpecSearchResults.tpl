@@ -5,18 +5,28 @@ Purpose: show results for requirement specification search.
 
 {include file="inc_head.tpl" openHead='yes'}
 {foreach from=$gui->tableSet key=idx item=matrix name="initializer"}
-  {$tableID=$matrix->tableID}
   {if $smarty.foreach.initializer.first}
     {$matrix->renderCommonGlobals()}
-    {if $matrix instanceof tlExtTable}
-        {include file="inc_ext_js.tpl" bResetEXTCss=1}
-        {include file="inc_ext_table.tpl"}
+    {if $matrix instanceof tlDataTable}
+      {include file="inc_dt_table.tpl"}
     {/if}
   {/if}
   {$matrix->renderHeadSection()}
 {/foreach}
-
+<script>
+(function() {
+  document.addEventListener('tl-dt-action', function(e) {
+    var d = e.detail, a = d.args || {};
+    if (d.action === 'edit') {
+      openLinkedReqSpecWindow(a.req_spec_id);
+    } else if (d.action === 'revision') {
+      openReqSpecRevisionWindow(a.revision_id);
+    }
+  });
+})();
+</script>
 </head>
+<body>
 
 <h1 class="title">{$gui->pageTitle}</h1>
 

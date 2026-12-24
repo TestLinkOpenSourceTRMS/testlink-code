@@ -36,6 +36,18 @@
     "important": 2,
     "hex-colour": 36
    }
+  },
+  {
+   "date": "2026-12-24",
+   "totals": {
+    "inline-style": 451,
+    "font-tag": 0,
+    "bgcolor": 3,
+    "align-attr": 97,
+    "plain-button": 104,
+    "important": 2,
+    "hex-colour": 36
+   }
   }
  ],
  "files": {
@@ -74,7 +86,7 @@
    "align-attr": 4
   },
   "gui/templates/adminlte4/events/eventviewer.tpl": {
-   "inline-style": 7
+   "inline-style": 1
   },
   "gui/templates/adminlte4/execute/bugAdd.tpl": {
    "plain-button": 4
@@ -215,7 +227,7 @@
    "inline-style": 4
   },
   "gui/templates/adminlte4/plan/buildEdit.tpl": {
-   "inline-style": 15
+   "inline-style": 14
   },
   "gui/templates/adminlte4/plan/buildView.tpl": {
    "inline-style": 2
@@ -242,7 +254,7 @@
    "plain-button": 2
   },
   "gui/templates/adminlte4/plan/planMilestonesEdit.tpl": {
-   "inline-style": 11
+   "inline-style": 9
   },
   "gui/templates/adminlte4/plan/planMilestonesView.tpl": {
    "inline-style": 6
@@ -330,7 +342,7 @@
    "plain-button": 1
   },
   "gui/templates/adminlte4/requirements/reqSearchForm.tpl": {
-   "inline-style": 7,
+   "inline-style": 3,
    "plain-button": 1
   },
   "gui/templates/adminlte4/requirements/reqSpecCompareRevisions.tpl": {
@@ -388,7 +400,7 @@
    "inline-style": 1
   },
   "gui/templates/adminlte4/results/neverRunByPP.tpl": {
-   "inline-style": 3
+   "inline-style": 2
   },
   "gui/templates/adminlte4/results/neverRunByPPLauncher.tpl": {
    "inline-style": 1,
@@ -401,9 +413,6 @@
   "gui/templates/adminlte4/results/resultsBugs.tpl": {
    "inline-style": 1
   },
-  "gui/templates/adminlte4/results/resultsByStatus.tpl": {
-   "inline-style": 1
-  },
   "gui/templates/adminlte4/results/resultsByTSuite.tpl": {
    "inline-style": 1
   },
@@ -414,7 +423,7 @@
    "inline-style": 11
   },
   "gui/templates/adminlte4/results/resultsMoreBuildsGUI.tpl": {
-   "inline-style": 3,
+   "inline-style": 1,
    "align-attr": 5,
    "plain-button": 1
   },
@@ -426,7 +435,7 @@
    "plain-button": 1
   },
   "gui/templates/adminlte4/results/resultsTC.tpl": {
-   "inline-style": 2
+   "inline-style": 1
   },
   "gui/templates/adminlte4/results/resultsTCFlatLauncher.tpl": {
    "inline-style": 1,
@@ -437,7 +446,6 @@
    "plain-button": 1
   },
   "gui/templates/adminlte4/results/tcCreatedPerUserOnTestProjectGUI.inc.tpl": {
-   "inline-style": 2,
    "align-attr": 5
   },
   "gui/templates/adminlte4/results/tcNotRunAnyPlatform.tpl": {
@@ -456,14 +464,14 @@
    "inline-style": 4
   },
   "gui/templates/adminlte4/searchForm.tpl": {
-   "inline-style": 7,
+   "inline-style": 3,
    "plain-button": 1
   },
   "gui/templates/adminlte4/search/searchForm.tpl": {
-   "inline-style": 7
+   "inline-style": 3
   },
   "gui/templates/adminlte4/search/searchGUI.inc.tpl": {
-   "inline-style": 19
+   "inline-style": 15
   },
   "gui/templates/adminlte4/testcases/containerDeleteTC.tpl": {
    "align-attr": 2,
@@ -565,7 +573,7 @@
    "plain-button": 1
   },
   "gui/templates/adminlte4/usermanagement/usersEdit.tpl": {
-   "inline-style": 15,
+   "inline-style": 14,
    "plain-button": 2
   },
   "gui/templates/adminlte4/usermanagement/usersView.tpl": {
@@ -580,7 +588,7 @@
   }
  },
  "totals": {
-  "inline-style": 484,
+  "inline-style": 451,
   "font-tag": 0,
   "bgcolor": 3,
   "align-attr": 97,

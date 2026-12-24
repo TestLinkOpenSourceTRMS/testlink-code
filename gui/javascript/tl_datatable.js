@@ -316,6 +316,8 @@
     this.dt = null;
     this.$table = null;
     this.$filterRow = null;
+    this.numFilters = {};        // data-col -> {op, n}  active numeric filters
+    this.numFilterFn = null;     // this table's $.fn.dataTable.ext.search callback
   }
 
   Table.prototype.colIndexById = function (colId) {
@@ -423,22 +425,15 @@
       if ($el.attr('data-list')) {
         self.dt.column(i).search(v ? '^' + escRegExp(v) + '$' : '', true, false);
       } else if ($el.attr('data-numeric') === '1') {
-        // numeric filter: match rows whose numeric sort face satisfies "<n", ">n", ">=n", "<=n" or "n"
-        if (!v) { self.dt.column(i).search(''); self.dt.draw(); return; }
-        var m = /^([<>]=?|=)?(.*)$/.exec(v), op = m[1] || '', n = parseFloat(m[2]);
-        var test = isNaN(n) ? null : function (row) {
-          var c = row[i], val = (isObj(c) && c.sort !== undefined) ? c.sort : c;
-          var x = parseFloat(val);
-          if (isNaN(x)) { return false; }
-          switch (op) {
-            case '<':  return x < n;
-            case '>':  return x > n;
-            case '<=': return x <= n;
-            case '>=': return x >= n;
-            default:   return x === n;
-          }
-        };
-        self.dt.column(i).search(test, false, false, true);
+        // numeric filter: keep rows whose numeric sort face satisfies "<n", ">n", ">=n",
+        // "<=n" or "n".  DataTables 1.x has no per-cell search(fn) predicate, so the
+        // active filters live in this.numFilters and are applied by a single
+        // $.fn.dataTable.ext.search callback (see applyNumericFilters), then return
+        // (that method draws; do not also run the trailing self.dt.draw()).
+        var m = /^([<>]=?|=)?(.*)$/.exec(v || ''), op = m[1] || '', n = parseFloat(m[2]);
+        if (v && !isNaN(n)) { self.numFilters[i] = { op: op, n: n }; } else { delete self.numFilters[i]; }
+        self.applyNumericFilters();
+        return;
       } else {
         self.dt.column(i).search(v, false, false);   // plain (regex off, smart off), case-insensitive substring (like the Ext filter), not word search
       }
@@ -452,6 +447,40 @@
     });
     // never let a click in a filter box reach the sorting handler
     this.$filterRow.on('click', function (e) { e.stopPropagation(); });
+  };
+
+  // Apply this table's numeric filters.  DataTables 1.x has no per-row column
+  // search(fn) predicate, so each table with an active numeric filter registers ONE
+  // callback in the GLOBAL $.fn.dataTable.ext.search array; the callback is a no-op
+  // for any other table (matched by table node) and keeps a row only if that row
+  // satisfies every numeric filter this table currently has.  Re-registering on each
+  // change keeps the single callback in sync and drops it when all filters clear.
+  Table.prototype.applyNumericFilters = function () {
+    var self = this, myTable = this.$table[0], ext = $.fn.dataTable.ext.search;
+    if (self.numFilterFn) { var ix = ext.indexOf(self.numFilterFn); if (ix >= 0) { ext.splice(ix, 1); } self.numFilterFn = null; }
+    var has = false; for (var k in self.numFilters) { has = true; break; }
+    if (has) {
+      self.numFilterFn = function (settings) {
+        if (settings.nTable !== myTable) { return true; }
+        var rowData = arguments[3];   // (settings, filterData, dataIndex, row, displayIndex)
+        for (var col in self.numFilters) {
+          var f = self.numFilters[col], x = parseFloat(face(rowData[col], 'sort'));
+          if (isNaN(x)) { return false; }
+          var keep;
+          switch (f.op) {
+            case '<':  keep = x <  f.n; break;
+            case '>':  keep = x >  f.n; break;
+            case '<=': keep = x <= f.n; break;
+            case '>=': keep = x >= f.n; break;
+            default:   keep = x === f.n;
+          }
+          if (!keep) { return false; }
+        }
+        return true;
+      };
+      ext.push(self.numFilterFn);
+    }
+    self.dt.draw();
   };
 
   // put the saved column searches (state) back into the boxes
@@ -541,9 +570,10 @@
 
   Table.prototype.resetFilters = function () {
     if (this.$filterRow) { this.$filterRow.find('.tl-dt-filter').val(''); }
+    this.numFilters = {};
     this.dt.search('');
     this.dt.columns().search('');
-    this.dt.draw();
+    this.applyNumericFilters();   // drops any registered ext.search callback and draws
   };
 
   Table.prototype.refresh = function () { this.dt.rows().invalidate('data').draw(false); };
@@ -554,6 +584,8 @@
     this.collapsed = {};
     for (var i = 0; i < this.cols.length; i++) { this.dt.column(i).visible(this.defaultVisible[i], false); }
     if (this.$filterRow) { this.$filterRow.find('.tl-dt-filter').val(''); }
+    this.numFilters = {};
+    if (this.numFilterFn) { var e2 = $.fn.dataTable.ext.search, ix2 = e2.indexOf(this.numFilterFn); if (ix2 >= 0) { e2.splice(ix2, 1); } this.numFilterFn = null; }
     this.dt.search('');
     this.dt.columns().search('');
     this.dt.order(this.sortIdx >= 0 ? [[this.sortIdx, this.cfg.sortDirection]] : []);
@@ -722,6 +754,7 @@
   };
 
   Table.prototype.destroy = function () {
+    if (this.numFilterFn) { var ext = $.fn.dataTable.ext.search, ix = ext.indexOf(this.numFilterFn); if (ix >= 0) { ext.splice(ix, 1); } this.numFilterFn = null; }
     if (this.dt) { this.dt.destroy(); }
     delete instances[this.id];
   };

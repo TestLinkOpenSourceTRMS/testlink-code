@@ -10,7 +10,7 @@
  **/
 require('../../config.inc.php');
 require_once('common.php');
-require_once('exttable.class.php');
+require_once('dttable.class.php');
 $templateCfg = templateConfiguration();
 
 list($args,$gui) = initEnv($db);
@@ -38,19 +38,22 @@ if(count($gui->tplan_metrics) > 0)
   $matrixData = array();
   if(isset($gui->tplan_metrics['testplans']))
   {  
-    foreach ($gui->tplan_metrics['testplans'] as $tplan_metrics)
+    foreach ($gui->tplan_metrics['testplans'] as $tplan_id => $tplan_metrics)
     {
       foreach($tplan_metrics['platforms'] as $key => $platform_metric) 
       {
         $rowData = array();
-        
-        // if test plan does not use platforms a overall status is not necessary
+
+        // group column: the text the old Ext group header showed, "<name> - Overall
+        // Progress: X%" (plus the per-status details when show_test_plan_status is on).
+        // The browser group renderer draws "Test Plan: <this text> (N Items)" from it,
+        // so the old and new group headers read exactly the same.
         $tplan_string = strip_tags($platform_metric['tplan_name']);
         if ($show_all_status_details) 
         {
-          // add information for all exec statuses
-          $tplan_string .= "<br>";
-          foreach( $statusSetForDisplay as $status_verbose => &$status_label)
+          // add information for all exec statuses (plain text; the old <br> is a space)
+          $tplan_string .= ' ';
+          foreach( $statusSetForDisplay as $status_verbose => $status_label)
           {
             $tplan_string .= lang_get($status_label). ": " .
                      $tplan_metrics['overall'][$status_verbose] .
@@ -77,37 +80,39 @@ if(count($gui->tplan_metrics) > 0)
         
         if( isset($platform_metric['total']) )
         {
-          $rowData[] = $platform_metric['total'];
+          $rowData[] = tlDataTable::cell($platform_metric['total'], (int)$platform_metric['total']);
         }
         else
         {
-          $rowData[] = 0;
+          $rowData[] = tlDataTable::cell(0, 0);
         }
         
         foreach ($statusSetForDisplay as $status_verbose => $status_label)
         {
           if( isset($platform_metric[$status_verbose]) )
           {
-            $rowData[] = $platform_metric[$status_verbose];
-            $rowData[] = getPercentage($platform_metric[$status_verbose], $platform_metric['active'],
-                                         $round_precision);
+            $rowData[] = tlDataTable::cell($platform_metric[$status_verbose], (int)$platform_metric[$status_verbose]);
+            $pct = getPercentage($platform_metric[$status_verbose], $platform_metric['active'],
+                                 $round_precision);
+            $rowData[] = tlDataTable::cell($pct, (float)$pct);
           }
           else
           {
-            $rowData[] = 0;
-            $rowData[] = 0;
+            $rowData[] = tlDataTable::cell(0, 0);
+            $rowData[] = tlDataTable::cell(0, 0.0);
           }
         }
 
-        $rowData[] = getPercentage($platform_metric['executed'], $platform_metric['active'],
-                                   $round_precision);
+        $pct = getPercentage($platform_metric['executed'], $platform_metric['active'],
+                             $round_precision);
+        $rowData[] = tlDataTable::cell($pct, (float)$pct);
           
         $matrixData[] = $rowData;
       }
     }
   }
   
-  $table = new tlExtTable($columns, $matrixData, 'tl_table_metrics_dashboard');
+  $table = new tlDataTable($columns, $matrixData, 'tl_table_metrics_dashboard');
 
   // if platforms are to be shown -> group by test plan
   // if no platforms are to be shown -> no grouping
@@ -296,35 +301,39 @@ function getPercentage($denominator, $numerator, $round_precision)
 /**
  * get Columns definition for table to display
  *
+ * tlDataTable twin of the old tlExtTable columns. The counts and percentages
+ * are real numbers in the row data, so the browser sorts them numerically
+ * (sortTypes.numeric, column types 'int'/'float'). The per-status count
+ * columns stay hidden (revealed through "Show all Columns"); the percent
+ * columns are the ones displayed. The test plan column doubles as the group
+ * column (hidden, drawn as group headers by tl_datatable.js).
  */
 function getColumnsDefinition($showPlatforms, $statusLbl, $labels, $platforms)
 {
   $colDef = array();
 
-  $colDef[] = array('title_key' => 'test_plan', 'width' => 60, 'type' => 'text', 'sortType' => 'asText',
-                    'filter' => 'string');
+  $colDef[] = array('title_key' => 'test_plan', 'width' => 60, 'hidden' => true, 'filter' => false);
 
   if ($showPlatforms)
   {
-    $colDef[] = array('title_key' => 'platform', 'width' => 60, 'sortType' => 'asText',
+    $colDef[] = array('title_key' => 'platform', 'width' => 60, 'type' => 'text',
                       'filter' => 'list', 'filterOptions' => $platforms);
   }
 
-  $colDef[] = array('title_key' => 'th_active_tc', 'width' => 40, 'sortType' => 'asInt',
-                    'filter' => 'numeric');
+  $colDef[] = array('title_key' => 'th_active_tc', 'width' => 40, 'type' => 'int', 'filter' => 'numeric');
   
-  // create 2 columns for each defined status
-  foreach($statusLbl as $lbl)
+  // create 2 columns for each defined status (hidden count + percent)
+  foreach($statusLbl as $status_verbose => $lbl)
   {
-    $colDef[] = array('title_key' => $lbl, 'width' => 40, 'hidden' => true, 'type' => 'int',
-                      'sortType' => 'asInt', 'filter' => 'numeric');
+    $colDef[] = array('title' => lang_get($lbl), 'col_id' => 'id_' . $status_verbose,
+                      'hidden' => true, 'type' => 'int', 'filter' => 'numeric');
     
-    $colDef[] = array('title' => lang_get($lbl) . " " . $labels['in_percent'], 'width' => 40,
-                      'col_id' => 'id_'. $lbl .'_percent', 'type' => 'float', 'sortType' => 'asFloat',
-                      'filter' => 'numeric');
+    $colDef[] = array('title' => lang_get($lbl) . " " . $labels['in_percent'],
+                      'col_id' => 'id_' . $status_verbose . '_percent', 'type' => 'float',
+                      'width' => 40, 'filter' => 'numeric');
   }
   
-  $colDef[] = array('title_key' => 'progress', 'width' => 40, 'sortType' => 'asFloat', 'filter' => 'numeric');
+  $colDef[] = array('title_key' => 'progress', 'width' => 40, 'type' => 'float', 'filter' => 'numeric');
 
   return $colDef;
 }

@@ -16,7 +16,7 @@
  **/
 require_once("../../config.inc.php");
 require_once("common.php");
-require_once('exttable.class.php');
+require_once('dttable.class.php');
 testlinkInitPage($db);
 
 
@@ -320,7 +320,7 @@ function buildExtTable($gui, $charset, $edit_icon, $history_icon)  {
     
     $columns = [];    
     $columns[] = ['title_key' => 'test_suite'];
-    $columns[] = ['title_key' => 'test_case', 'type' => 'text'];
+    $columns[] = ['title_key' => 'test_case', 'type' => 'actions'];
     $columns[] = ['title_key' => 'summary'];
   
     // Extract the relevant data and build a matrix
@@ -331,28 +331,30 @@ function buildExtTable($gui, $charset, $edit_icon, $history_icon)  {
     foreach($gui->resultSet as $result) 
     {
       $rowData = [];
-      $rowData[] = htmlentities($gui->path_info[$result['testcase_id']], ENT_QUOTES, $charset);
+      $rowData[] = $gui->path_info[$result['testcase_id']];
       
       $tcase_id = $result['testcase_id'];
 
-      // build test case link
-      $history_link = "<a href=\"javascript:openExecHistoryWindow({$tcase_id});\">" .
-                      "<img title=\"". lang_get('execution_history') . "\" src=\"{$history_icon}\" /></a> ";
+      // test case title is plain text; history/edit links become rowActions
+      // (tl-dt-action) instead of javascript: URLs / HTML comments.
+      $actions = array(
+        array('id' => 'history', 'title' => lang_get('execution_history'),
+              'icon' => 'fa-solid fa-clock-rotate-left',
+              'args' => array('tc_id' => $tcase_id)),
+        array('id' => 'edit', 'title' => lang_get('design'),
+              'icon' => 'fa-solid fa-pen-to-square',
+              'args' => array('tc_id' => $tcase_id, 'tproject_id' => $tproject_id))
+      );
+      $tcaseName = $gui->tcasePrefix . $result['tc_external_id'] . 
+                   " [v" . $result['version'] . "]" . $titleSep . $result['name'];
 
-      $edit_link = "<a href=\"javascript:openTCEditWindow({$tcase_id},undefined,$tproject_id);\">" .
-                   "<img title=\"". lang_get('design') . "\" src=\"{$edit_icon}\" /></a> ";
-      
-      $tcaseName = htmlentities($gui->tcasePrefix, ENT_QUOTES, $charset) . $result['tc_external_id'] . 
-                   " [v" . $result['version'] . "]" . $titleSep .
-                   htmlentities($result['name'], ENT_QUOTES, $charset);
-
-      $rowData[] = $history_link . $edit_link . $tcaseName;
-      $rowData[] = ($designType == 'none' ? nl2br($result['summary']) : $result['summary']);
+      $rowData[] = tlDataTable::cell($tcaseName, null, null, null, null, null, null, $actions);
+      $rowData[] = $result['summary'];
 
       $matrixData[] = $rowData;
     }
     
-    $table = new tlExtTable($columns, $matrixData, 'tl_table_test_case_search');
+    $table = new tlDataTable($columns, $matrixData, 'tl_table_test_case_search');
     
     $table->setGroupByColumnName($labels['test_suite']);
     $table->setSortByColumnName($labels['test_case']);
@@ -363,7 +365,7 @@ function buildExtTable($gui, $charset, $edit_icon, $history_icon)  {
     $table->toolbarRefreshButton = false;
     $table->toolbarShowAllColumnsButton = false;
     
-    $table->addCustomBehaviour('text', array('render' => 'columnWrap'));
+    $table->addCustomBehaviour('actions', array('render' => 'rowActions'));
     $table->storeTableState = false;
   }
   return($table);

@@ -6,7 +6,7 @@
   the Event Viewer DataTables work (commit `b0787a47c`) is **already in this
   branch's history** (verified: `git ls-tree HEAD` has `dttable.class.php`,
   `tl_datatable.js`, `inc_dt_table.tpl`, `tl-datatable.css`).
-- Status: **IN PROGRESS** - Phases 0-2 complete; Phase 3 in progress (A1, A2 migrated)
+- Status: **IN PROGRESS** - Phases 0-2 complete; Phase 3 in progress (A1-A3 migrated)
 - Reference pattern: the Event Viewer migration, already done and documented in
   `docs/PLAN_adminlte4_datatables_eventviewer.md` (Phases 0-5 complete) and
   `docs/TLDataTable_API.md` (the how-to, section 12 "Ext to DataTables, step by step").
@@ -397,8 +397,9 @@ braces); `requirement_spec_mgr::create` defaults to the undefined constant
 |---|---|---|
 | A1 neverRunByPP | `70e2b6f67` | Chromium: 19/19 checks, 0 console errors, no Ext requests; A3 Ext regression page renders |
 | A2 resultsBugs | `b8059de79` | Chromium: 15/15 checks; table with 2 rows/1 group, 2 action buttons per row, history/edit popups open, safe bug-link cell, no Ext/console errors |
+| A3 tcSearch | `ad12c7258` | Chromium: 15/15 checks; 6 rows/2 groups match baseline, 12 action buttons, history/edit popups open, toolbar matches, no Ext/console errors |
 
-Remaining: A3-A6, B1/B3/B4/B6-B12, C1-C4 (C4 also covers `resultsTCAbsoluteLatest`).
+Remaining: A4-A6, B1/B3/B4/B6-B12, C1-C4 (C4 also covers `resultsTCAbsoluteLatest`).
 
 ### Phase 4 - Whole-site verification
 

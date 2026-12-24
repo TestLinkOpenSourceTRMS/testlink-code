@@ -418,22 +418,26 @@ braces); `requirement_spec_mgr::create` defaults to the undefined constant
 
 Remaining: B12, C1-C4 (C4 also covers `resultsTCAbsoluteLatest`).
 
-#### Popup pages fail without a test project id (found 2026-12-24, not fixed)
+#### Popup pages (found and fixed 2026-12-24, `ae2d1be61`)
 
-The verify scripts check the popup **address**, not the page inside it. Opening those addresses
-directly in Chromium (seed data, logged in) showed:
+The page verify scripts check the popup **address**, not the page inside it. Opening the popups
+directly showed failures that the table migration did not cause:
 
-| Popup page | Result | With `&tproject_id=` added |
+| Popup page | Cause | Fix |
 |---|---|---|
-| `reqView.php` (B8-B10 actions) | PHP fatal `Bad Test Project ID` | loads, with 2 JS errors |
-| `reqSpecView.php` (B11 edit) | PHP fatal | loads |
-| `reqSpecViewRevision.php` (B11 revision) | PHP fatal | not tried |
-| `execHistory.php` (`tproject_id=undefined`) | PHP fatal | not tried |
-| `execSetResults.php` | renders, JS errors (`Ext is not defined`, `Nifty is not defined`), a 404 | not tried |
-| `archiveData.php` (test case edit) | loads | loads |
+| `reqView`, `reqSpecView`, revision views, `execHistory` | PHP fatal: the callers send no `tproject_id` | derive it from the item (`getTestProjectIDByNode` in `common.php`); a passed id still wins |
+| `execSetResults` (also the execution frame) | `Ext is not defined`: ExtJS load lost in `ba334c9f9` | explicit `inc_ext_js.tpl` |
+| `execSetResults` | `Nifty is not defined`: `gui/niftycube` is no longer in the repo | calls removed |
+| `execSetResults` popup | showed "Build is closed" and no test case: the opener sends `setting_build`/`setting_platform`, the page read `build_id`/`platform_id` | both names accepted |
+| `reqView` monitors list | invalid `DataTable.ajax.load()` call; endpoint returned `null` with no monitors | call removed; returns `[]` |
 
-The openers in `testlink_library.js` are unchanged on this branch and the Ext links called them,
-so this is not caused by the table migration. Fix it separately, before Phase 4.
+Checked in Chromium with `pw-work/p3-popups-verify.js`: no PHP or page errors on `reqView`
+(3 variants), `reqSpecView`, revision view, `execHistory`, `execSetResults`, `archiveData`.
+Also checked: monitor lists of requirements 69, 71, 73, and the execution popup rendering test
+case P2S-3 on build 6. **Not checked:** `reqViewRevision.php` (seed has no requirement revisions),
+saving a result from the popup, Firefox/WebKit.
+
+Still open: `execDashboard.tpl` and `feedback/error.tpl` also load the missing `niftycube.js`.
 
 Note: the A1-A6 and B1 verify scripts each end with a "reference page still Ext" check. Those reference pages are now migrated, so that one check fails by design; all other checks passed on 2026-12-24 after the B10 change.
 

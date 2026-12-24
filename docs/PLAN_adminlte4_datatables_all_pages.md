@@ -2,11 +2,11 @@
 
 - Project: `tl20-git` (TestLink 2.0, template `gui/templates/adminlte4`)
 - Date: 2026-12-23 (re-verified on the working branch, 2026-12-23)
-- Working branch: `2.0.0.20261223-migration-to-phpoffice-phpspreadsheet` -
+- Working branch: `2.0.0.20261223-migration-from-extjstable-to-datatables` -
   the Event Viewer DataTables work (commit `b0787a47c`) is **already in this
   branch's history** (verified: `git ls-tree HEAD` has `dttable.class.php`,
   `tl_datatable.js`, `inc_dt_table.tpl`, `tl-datatable.css`).
-- Status: **IN PROGRESS** - Phases 0-2 complete; Phase 3 in progress (A1-B4 migrated)
+- Status: **IN PROGRESS** - Phases 0-2 complete; Phase 3 in progress (11 of 20 pages: A1-A6, B1, B3, B4, B6, B7 migrated)
 - Reference pattern: the Event Viewer migration, already done and documented in
   `docs/PLAN_adminlte4_datatables_eventviewer.md` (Phases 0-5 complete) and
   `docs/TLDataTable_API.md` (the how-to, section 12 "Ext to DataTables, step by step").
@@ -402,9 +402,12 @@ braces); `requirement_spec_mgr::create` defaults to the undefined constant
 | A5 tcAssignedToUser | `20ea0a233` | Chromium: 28/28 checks; 12 rows/2 groups/8 visible headers match baseline, status+priority renders/sorts, list filters platform/priority/status work, 56 action buttons replace 32 links (quick exec/exec/history/edit), popups + quick-exec form submit verified, no Ext/console errors |
 | A6 resultsByStatus (failed/blocked/notrun) | `b8a8e3c46` | Chromium: 66/66 checks; failed 2 rows, blocked 1 row, notrun 7 rows/2 groups match baseline; hidden grouped Build column, platform list + text filters, Reset Filters, history/exec/edit popups with args, plain bug text (no raw HTML/unsafe links), toolbar; no Ext/console errors; B1 Ext regression renders. Fixed shared plain-text filter guard in `tl_datatable.js` (`data-numeric='0'` was truthy): `6b3773d4c` |
 | B1 freeTestCases | `6cd50da5f` | Chromium: 19/19 checks; 1 row/1 group match baseline, edit action button replaces the Ext edit link (popup opens archiveData with edit=testcase&id=63), importance list filter (Low/Medium/High), hidden grouped Test Suite column, toolbar Columns hint; no Ext/console errors; B3 Ext regression page renders |
+| B3 tcCreatedPerUserOnTestProject | `b62cc4901` | Chromium: 18/18 checks; 6 rows/1 group match baseline, importance labels, 6 edit action buttons replace links, edit popup opens archiveData, toolbar Columns hint; no Ext/console errors |
 | B4 testCasesWithoutTester | `d143aa6d1` | Chromium: 4 rows/1 group match baseline (visible cells), 8 action buttons (history+edit per row) replace 8 Ext links, edit popup opens archiveData with edit=testcase&id=…, history popup opens execHistory, priority list filter (Low/Medium/High), hidden grouped Test Suite column, toolbar Columns hint; no Ext/console errors |
+| B6 testCasesWithCF | `4eaa1f60b` | Chromium: 21/21 checks; 3 rows/2 build groups match baseline, status colors, dynamic custom-field columns, 9 action buttons (history/exec/edit) replace links, popups open; no Ext/console errors |
+| B7 testPlanWithCF | `bc971559e` | Chromium: 17/17 checks; 2 rows/1 group match baseline, dynamic custom-field columns, 2 edit action buttons replace links, edit popup opens archiveData; no Ext/console errors |
 
-Remaining: B3/B6-B12, C1-C4 (C4 also covers `resultsTCAbsoluteLatest`).
+Remaining: B8-B12, C1-C4 (C4 also covers `resultsTCAbsoluteLatest`).
 
 ### Phase 4 - Whole-site verification
 

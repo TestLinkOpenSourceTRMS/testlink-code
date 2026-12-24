@@ -15,7 +15,7 @@
 
 require_once("../../config.inc.php");
 require_once("common.php");
-require_once('exttable.class.php');
+require_once('dttable.class.php');
 $templateCfg = templateConfiguration();
 
 testlinkInitPage($db);
@@ -96,47 +96,52 @@ foreach ($matrix as $build_id => $build_execution_map)
   foreach ($build_execution_map as $user_id => $statistics) 
   {
     $current_row = array();
+    // group column (hidden): the text the old Ext group header showed,
+    // "<build> - Progress X% - Total time (hh:mm:ss) hh:mm:ss". The browser group
+    // renderer draws "Build: <this text> (N Items)" from it (see tl_datatable.js).
     $current_row[] = $first_row;
-    
-    // add username and link it to tcAssignedToUser.php
-    // $username = $names[$user_id]['login'];
-    $name = "<a href=\"javascript:openAssignmentOverviewWindow(" .
-            "{$user_id}, {$build_id}, {$args->tplan_id});\">{$names[$user_id]['login']}</a>";
-    $current_row[] = $name;
-    
+    // user login: the displayed text is carried by the action LABEL (so it is
+    // rendered once, as a clickable text link); the display face is empty. The
+    // action fires the assignment-overview popup (openAssignmentOverviewWindow,
+    // testlink_library.js) - a window.open() call, so it is a tl-dt-action, not a
+    // 'links' cell (those only allow http/https/relative URLs).
+    $current_row[] = tlDataTable::cell('', $names[$user_id]['login'], $names[$user_id]['login'],
+                                        null, null, null, null,
+                                        array(array('id' => 'assignmentOverview',
+                                                  'label' => $names[$user_id]['login'],
+                                                  'title' => lang_get('open_assignment_overview'),
+                                                  'args' => array('user_id' => $user_id,
+                                                                   'build_id' => $build_id,
+                                                                   'tplan_id' => $args->tplan_id))));
     // total count of testcases assigned to this user on this build
-    $current_row[] = $statistics['total'];
-    
-    // add count and percentage for each possible status
+    $current_row[] = tlDataTable::cell($statistics['total'], (int)$statistics['total']);
+    // count and percentage for each status (real numbers -> numeric sort + filter)
     foreach ($statusCfg as $status => $code) 
     {
-      $current_row[] = $statistics[$status]['count'];
-      $current_row[] = $statistics[$status]['percentage'];
+      $current_row[] = tlDataTable::cell($statistics[$status]['count'], (int)$statistics[$status]['count']);
+      $current_row[] = tlDataTable::cell($statistics[$status]['percentage'], (float)$statistics[$status]['percentage']);
     }
-    
-    $current_row[] = $statistics['progress'];
-
+    $current_row[] = tlDataTable::cell($statistics['progress'], (float)$statistics['progress']);
     $current_row[] = minutes2HHMMSS($statistics['total_time']);
-    
-    // add this row to the others
     $rows[] = $current_row;
   }
 }
 
 $columns = getTableHeader($statusCfg);
-$smartTable = new tlExtTable($columns, $rows, 'tl_table_results_by_tester_per_build');
-$smartTable->title = lang_get('results_by_tester_per_build');
-$smartTable->setGroupByColumnName(lang_get('build'));
-
-// enable default sorting by progress column
-$smartTable->setSortByColumnName(lang_get('progress'));
-
+$table = new tlDataTable($columns, $rows, 'tl_table_results_by_tester_per_build');
+// the user login is a clickable text link (rowActions) that opens the assignment popup
+$table->addCustomBehaviour('userLink', array('render' => 'rowActions'));
+$table->title = lang_get('results_by_tester_per_build');
+$table->setGroupByColumnName(lang_get('build'));
+// default sorting by progress, descending (the old Ext default direction)
+$table->setSortByColumnName(lang_get('progress'));
+$table->sortDirection = 'DESC';
 //define toolbar
-$smartTable->showToolbar = true;
-$smartTable->toolbarExpandCollapseGroupsButton = true;
-$smartTable->toolbarShowAllColumnsButton = true;
-
-$gui->tableSet = array($smartTable);
+$table->showToolbar = true;
+$table->toolbarExpandCollapseGroupsButton = true;
+$table->toolbarShowAllColumnsButton = true;
+$table->showGroupItemsCount = true;
+$gui->tableSet = array($table);
 
 // show warning message instead of table if table is empty
 $gui->warning_message = (count($rows) > 0) ? '' : lang_get('no_testers_per_build');
@@ -252,32 +257,32 @@ function init_gui(&$argsObj)
  */
 function getTableHeader($statusCfg)
 {
-	$resultsCfg = config_get('results');	
-
-	$colCfg = array();	
-	$colCfg[] = array('title_key' => 'build', 'width' => 50, 
-                    'type' => 'text', 'sortType' => 'asText','filter' => 'string');
+	// tlDataTable twin of the old tlExtTable columns. Same column ids as before so
+	// the browser layout key is stable; the Ext-only 'sortType' keys become a
+	// 'type' (int/float -> the browser sorts the numeric sort face, see guessType).
+	// The group (Build) column is hidden (hideGroupedColumn) and carries the group
+	// text. Unlike metricsDashboard the per-status COUNT columns are shown.
+	$resultsCfg = config_get('results');
+	$colCfg = array();
+	$colCfg[] = array('title_key' => 'build', 'width' => 50, 'hidden' => true, 'filter' => false);
 	$colCfg[] = array('title_key' => 'user', 'width' => 50, 
-                    'type' => 'text', 'sortType' => 'asText','filter' => 'string');
-	$colCfg[] = array('title_key' => 'th_tc_assigned', 
-                    'width' => 50, 'sortType' => 'asFloat','filter' => 'numeric');
-
+	                  'type' => 'userLink', 'filter' => 'string');
+	$colCfg[] = array('title_key' => 'th_tc_assigned', 'width' => 50, 
+	                  'type' => 'int', 'filter' => 'numeric');
 	foreach ($statusCfg as $status => $code) 
 	{
 		$label = $resultsCfg['status_label'][$status];
-		$colCfg[] = array('title_key' => $label, 'width' => 20, 'sortType' => 'asInt','filter' => 'numeric');
+		$colCfg[] = array('title_key' => $label, 'width' => 20, 
+				              'type' => 'int', 'filter' => 'numeric');
 		$colCfg[] = array('title' => lang_get($label).' '.lang_get('in_percent'),
-		                  'col_id' => 'id_'.$label.'_percent', 'width' => 30, 
-		                  'type' => 'float', 'sortType' => 'asFloat', 'filter' => 'numeric');
+					          'col_id' => 'id_'.$label.'_percent', 'width' => 30, 
+					          'type' => 'float', 'filter' => 'numeric');
 	}
-	
 	$colCfg[] = array('title_key' => 'progress', 'width' => 30, 
-                    'type' => 'float','sortType' => 'asFloat', 'filter' => 'numeric');
-
-  $colCfg[] = array('title' => lang_get('total_time_hhmmss'), 'width' => 30, 
-                    'type' => 'text','sortType' => 'asText', 'filter' => 'string');
-
-	return $colCfg;	                   
+	                  'type' => 'float', 'filter' => 'numeric');
+	$colCfg[] = array('title' => lang_get('total_time_hhmmss'), 'width' => 30, 
+	                  'type' => 'text', 'filter' => 'string');
+	return $colCfg;
 }
 
 /**
@@ -327,5 +332,3 @@ function checkRights(&$db,&$user,$context = null)
   $check = $user->hasRight($db,'testplan_metrics',$context->tproject_id,$context->tplan_id,$context->getAccessAttr);
   return $check;
 }
-
-

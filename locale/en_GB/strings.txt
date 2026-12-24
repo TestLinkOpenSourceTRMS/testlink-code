@@ -1886,6 +1886,7 @@ $TLS_no_blocked_with_tester = 'There are no blocked test cases (WITH TESTER ASSI
 $TLS_caption_results_by_tester_per_build = "Results by Tester per Build";
 $TLS_results_by_tester_per_build = "Results by Tester per Build";
 $TLS_progress = "Progress [%]";
+$TLS_open_assignment_overview = "Open the detailed overview of the Test Cases assigned to this tester";
 $TLS_no_testers_per_build = "There are no tester assignments to OPEN builds in this testplan.";
 
 $TLS_total_time_hhmmss = "Total time (hh:mm:ss)";

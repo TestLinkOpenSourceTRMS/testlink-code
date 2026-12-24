@@ -14,14 +14,21 @@ Lists results and progress by tester per build in a grouping ExtJS table.
 	{$tableID="table_$idx"}
 	{if $smarty.foreach.initializer.first}
 		{$matrix->renderCommonGlobals()}
-		{if $matrix instanceof tlExtTable}
-			{include file="inc_ext_js.tpl" bResetEXTCss=1}
-			{include file="inc_ext_table.tpl"}
+		{if $matrix instanceof tlDataTable}
+			{include file="inc_dt_table.tpl"}
 		{/if}
 	{/if}
-	{$matrix->renderHeadSection($tableID)}
+	{$matrix->renderHeadSection()}
 {/foreach}
 
+
+<script type="text/javascript">
+document.addEventListener('tl-dt-action', function (e) {
+  var d = e.detail, a = d.args || {};
+  if (d.action !== 'assignmentOverview') { return; }
+  openAssignmentOverviewWindow(a.user_id, a.build_id, a.tplan_id);
+});
+</script>
 </head>
 <body>
 <h1 class="title">{$gui->pageTitle|escape}</h1>
@@ -44,7 +51,7 @@ Lists results and progress by tester per build in a grouping ExtJS table.
 {if $gui->warning_message == ''}
 	{foreach from=$gui->tableSet key=idx item=matrix}
 		{$tableID="table_$idx"}
-   		{$matrix->renderBodySection($tableID)}
+   		{$matrix->renderBodySection()}
 	{/foreach}
 	
 	<br />

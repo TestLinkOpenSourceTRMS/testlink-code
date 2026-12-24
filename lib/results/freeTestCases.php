@@ -12,7 +12,7 @@
  */
 require_once("../../config.inc.php");
 require_once("common.php");
-require_once('exttable.class.php');
+require_once('dttable.class.php');
 testlinkInitPage($db,true,false,"checkRights");
 
 $templateCfg = templateConfiguration();
@@ -23,7 +23,6 @@ $tprojMgr = new testproject($db);
 list($args,$gui) = initScript($db,$tprojMgr);
 
 $msg_key = 'all_testcases_has_testplan';
-$edit_img = TL_THEME_IMG_DIR . "edit_icon.png";
 
 if( !is_null($gui->freeTestCases['items'])) {
 	
@@ -33,9 +32,9 @@ if( !is_null($gui->freeTestCases['items'])) {
                             'test_suite' => null, 'design' => null));
 	$il = config_get('importance_levels');
 	$impCols = array();
-	$impCols[$il[LOW]] = "<!-- 1 -->" . $l10n['low_importance'];
-	$impCols[$il[MEDIUM]] = "<!-- 2 -->" . $l10n['medium_importance'];
-	$impCols[$il[HIGH]] = "<!-- 3 -->" . $l10n['high_importance'];
+	$impCols[$il[LOW]] = $l10n['low_importance'];
+	$impCols[$il[MEDIUM]] = $l10n['medium_importance'];
+	$impCols[$il[HIGH]] = $l10n['high_importance'];
 	
   if ($gui->freeTestCases['allfree']) { 
     // has no sense display all test cases => display just message.
@@ -48,35 +47,44 @@ if( !is_null($gui->freeTestCases['items'])) {
         															  array('output_format' => 'path_as_string'));
   	unset($tcaseSet);
 
-		$columns = getColumnsDefinition($gui->tprojOpt->testPriorityEnabled);
+		$priorityMgmtEnabled = $gui->tprojOpt->testPriorityEnabled;
+		$columns = getColumnsDefinition($priorityMgmtEnabled);
 	
 		// Extract the relevant data and build a matrix
 		$matrixData = array();
 		foreach ($gui->freeTestCases['items'] as &$tcases)  {
 			$rowData = array();
 			$rowData[] = strip_tags($tsuites[$tcases['id']]);
-			$rowData[] = "<!-- " . sprintf("%010d", $tcases['tc_external_id']) . 
-         " -->" . 
-		     "<a href=\"javascript:openTCEditWindow({$tcases['id']});\">" .
-				 "<img title=\"{$l10n['design']}\" src=\"{$edit_img}\" /></a> " .
-				 $tcasePrefix . $tcases['tc_external_id'] . ':' . 
-         strip_tags($tcases['name']);
+			$editActions = array(
+				array('id' => 'edit', 'title' => $l10n['design'],
+				      'icon' => 'fa-solid fa-pen-to-square', 'args' => array('tc_id' => $tcases['id']))
+			);
+			$rowData[] = tlDataTable::cell($tcasePrefix . $tcases['tc_external_id'] . ':' . strip_tags($tcases['name']),
+			    sprintf("%010d", $tcases['tc_external_id']), null, null, null, null, null, $editActions);
 			
 			// only add importance column if 
 			if($gui->tprojOpt->testPriorityEnabled) {
-				$rowData[] = $impCols[$tcases['importance']];
+			$rowData[] = tlDataTable::cell($impCols[$tcases['importance']], null, null, null, null, null, $tcases['importance']);
 			}
 			$matrixData[] = $rowData;
 		}
 		
-		$table = new tlExtTable($columns, $matrixData, 'tl_table_test_cases_not_assigned_to_any_test_plan');
+		$table = new tlDataTable($columns, $matrixData, 'tl_table_test_cases_not_assigned_to_any_test_plan');
 		$table->setGroupByColumnName($l10n['test_suite']);
 		$table->setSortByColumnName(lang_get(($priorityMgmtEnabled) ? 'importance' : 'test_case'));
 		$table->sortDirection = 'DESC';
 		$table->showToolbar = true;
 		$table->toolbarExpandCollapseGroupsButton = true;
 		$table->toolbarShowAllColumnsButton = true;
+		$table->allowMultiSort = true;
 		
+		// row action (edit) and importance (codeLabel) renderers/sort types (Gap-1)
+		$table->addCustomBehaviour('actions', array('render' => 'rowActions'));
+		if ($priorityMgmtEnabled) {
+		    $table->addCustomBehaviour('importance', array('render' => 'codeLabel', 'sort' => 'byLabelOrder'));
+		    $table->maps['importance_label'] = array(LOW => 'low_importance', MEDIUM => 'medium_importance', HIGH => 'high_importance');
+		    $table->maps['importance_order'] = array(LOW => 1, MEDIUM => 2, HIGH => 3);
+		}
 		$gui->tableSet = array($table);
   }
 }
@@ -99,10 +107,10 @@ function getColumnsDefinition($priorityMgmtEnabled)
 	$colDef = array();
 	
 	$colDef[] = array('title_key' => 'test_suite', 'type' => 'text');
-	$colDef[] = array('title_key' => 'test_case', 'type' => 'text');
+	$colDef[] = array('title_key' => 'test_case', 'type' => 'actions');
 	if ($priorityMgmtEnabled) {
-		$urgencies_for_filter = array(lang_get('urgency_low'),lang_get('urgency_medium'),lang_get('urgency_high'));
-		$colDef[] = array('title_key' => 'importance', 'width' => 20, 'filter' => 'ListSimpleMatch', 'filterOptions' => $urgencies_for_filter);
+		$impForFilter = array(lang_get('low_importance'),lang_get('medium_importance'),lang_get('high_importance'));
+		$colDef[] = array('title_key' => 'importance', 'width' => 20, 'filter' => 'list', 'filterOptions' => $impForFilter, 'type' => 'importance');
 	}
 
 	return $colDef;

@@ -14,13 +14,23 @@ Purpose: For a test plan, list test cases that has no tester assigned
 {foreach from=$gui->tableSet key=idx item=matrix name="initializer"}
   {if $smarty.foreach.initializer.first}
     {$matrix->renderCommonGlobals()}
-    {if $matrix instanceof tlExtTable}
-        {include file="inc_ext_js.tpl" bResetEXTCss=1}
-        {include file="inc_ext_table.tpl"}
+    {if $matrix instanceof tlDataTable}
+        {include file="inc_dt_table.tpl"}
     {/if}
   {/if}
   {$matrix->renderHeadSection()}
 {/foreach}
+<script type="text/javascript">
+document.addEventListener('tl-dt-action', function (e) {
+  var d = e.detail || {}, a = d.args || {};
+  if (a.tc_id === undefined || a.tc_id === null) { return; }
+  if (d.action === 'history') {
+    openExecHistoryWindow(a.tc_id);
+  } else if (d.action === 'edit') {
+    openTCEditWindow(a.tc_id);
+  }
+});
+</script>
 </head>
 <body>
 <h1 class="title">{$gui->pageTitle|escape}</h1>

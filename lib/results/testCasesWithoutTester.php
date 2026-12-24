@@ -11,7 +11,7 @@
  */
 require_once("../../config.inc.php");
 require_once("common.php");
-require_once('exttable.class.php');
+require_once('dttable.class.php');
 testlinkInitPage($db,false,false,"checkRights");
 
 $templateCfg = templateConfiguration();
@@ -36,7 +36,6 @@ if($tplan_mgr->count_testcases($args->tplan_id) > 0)
   if(($gui->row_qty = count($metrics)) > 0)
   {
     $msg_key = '';
-    $links = featureLinks($gui->labels,$smarty->getImages());
     $gui->pageTitle .= " - " . $gui->labels['match_count'] . ":" . $gui->row_qty;
 
 
@@ -46,6 +45,11 @@ if($tplan_mgr->count_testcases($args->tplan_id) > 0)
     }
     
     // Collect all tcases id and get all test suite paths
+    $prioCfg = config_get('priority');
+    $prioLabelMap = array();
+    foreach ($prioCfg['code_label'] as $ci => $lc) {
+      $prioLabelMap[$ci] = lang_get($lc);
+    }
     $targetSet = array();
 
     foreach ($metrics as &$item) 
@@ -63,9 +67,14 @@ if($tplan_mgr->count_testcases($args->tplan_id) > 0)
       $row = array();
       $row[] = join(" / ", $path_info[$item['tcase_id']]);
       
-      $row[] = "<!-- " . sprintf("%010d", $item['external_id']) . " -->" . 
-               sprintf($links['full'],$item['tcase_id'],$item['tcase_id']) .
-               $item['full_external_id'] . ': ' . $item['name'];
+      $editActions = array(
+        array('id' => 'history', 'title' => $gui->labels['execution_history'],
+              'icon' => 'fa-solid fa-clock-rotate-left', 'args' => array('tc_id' => $item['tcase_id'])),
+        array('id' => 'edit', 'title' => $gui->labels['design'],
+              'icon' => 'fa-solid fa-pen-to-square', 'args' => array('tc_id' => $item['tcase_id']))
+      );
+      $row[] = tlDataTable::cell($item['full_external_id'] . ': ' . $item['name'],
+                                sprintf("%010d", $item['external_id']), null, null, null, null, null, $editActions);
       
       if ($args->show_platforms)
       {
@@ -76,7 +85,8 @@ if($tplan_mgr->count_testcases($args->tplan_id) > 0)
       {
         // THIS HAS TO BE REFACTORED, because we can no do lot of calls
         // because performance will be BAD
-        $row[] = $tplan_mgr->urgencyImportanceToPriorityLevel($item['urg_imp']);
+        $prioCode = $tplan_mgr->urgencyImportanceToPriorityLevel($item['urg_imp']);
+        $row[] = tlDataTable::cell($prioLabelMap[$prioCode], null, $prioLabelMap[$prioCode], null, null, null, $prioCode);
       }
       
       $row[] = strip_tags($item['summary']);
@@ -106,27 +116,32 @@ function buildTable($data, $tproject_id, $show_platforms, $priorityMgmtEnabled)
   }        
   $columns[] = array('title_key' => 'testsuite', 'width' => 20);
   
-  $columns[] = array('title_key' => 'testcase', 'width' => 25);
+  $columns[] = array('title_key' => 'testcase', 'width' => 25, 'type' => 'actions');
   
   if ($show_platforms){
     $columns[] = array('title_key' => 'platform', 'width' => 10);
   }
   
   if ($priorityMgmtEnabled) {
-    $columns[] = array('title_key' => 'priority', 'type' => 'priority', 'width' => 5);
+    $columns[] = array('title_key' => 'priority', 'type' => 'priority', 'width' => 5,
+                      'filter' => 'list',
+                      'filterOptions' => array(lang_get('low_priority'),lang_get('medium_priority'),lang_get('high_priority')));
   }
   
   $columns[] = array('title_key' => 'summary', 'type' => 'text', 'width' => 40);
   
-  $matrix = new tlExtTable($columns, $data, 'tl_table_tc_without_tester');
+  $matrix = new tlDataTable($columns, $data, 'tl_table_tc_without_tester');
   
   $matrix->setGroupByColumnName($labels['testsuite']);
   $matrix->setSortByColumnName($labels['testcase']);
   $matrix->addCustomBehaviour('text', array('render' => 'columnWrap'));
+  $matrix->addCustomBehaviour('actions', array('render' => 'rowActions'));
   
   if($priorityMgmtEnabled) 
   {
-    $matrix->addCustomBehaviour('priority', array('render' => 'priorityRenderer', 'filter' => 'Priority'));
+    $matrix->addCustomBehaviour('priority', array('render' => 'codeLabel', 'sort' => 'byLabelOrder'));
+    $matrix->maps['prio_label'] = array(HIGH => 'high_priority', MEDIUM => 'medium_priority', LOW => 'low_priority');
+    $matrix->maps['prio_order'] = array(LOW => 1, MEDIUM => 2, HIGH => 3);
     $matrix->setSortByColumnName($labels['priority']);
   }
   return $matrix;
@@ -161,28 +176,6 @@ function init_args(&$tplan_mgr)
   }
  
   return $args;
-}
-
-/**
- *
- *
- */
-function featureLinks($lbl,$img)
-{
-  $links = array();
-
-  // %s => test case id
-  $links['exec_history'] = '<a href="javascript:openExecHistoryWindow(%s);" >' .
-                       '<img title="' . $lbl['execution_history'] . '" ' .
-                       'src="' . $img['history_small'] . '" /></a> ';
-
-  // %s => test case id
-  $links['edit'] = '<a href="javascript:openTCEditWindow(%s);" >' .
-          '<img title="' . $lbl['design'] . '" '. 'src="' . $img['edit_icon'] . '" /></a> ';
-
-
-  $links['full'] = $links['exec_history'] . $links['edit'];
-  return $links;
 }
 
 /**

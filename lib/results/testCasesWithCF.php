@@ -11,7 +11,7 @@
  */
 require_once("../../config.inc.php");
 require_once("common.php");
-require_once('exttable.class.php');
+require_once('dttable.class.php');
 testlinkInitPage($db,false,false,"checkRights");
 
 $smarty = new TLSmarty();
@@ -44,23 +44,22 @@ if ( $args->doIt ) {
 		$dummy = end($dummy);
 		$rowData[] = $dummy['value'];
 
-		// create linked icons
-		$exec_history_link = "<a href=\"javascript:openExecHistoryWindow({$item['tcase_id']});\">" .
-		                     "<img title=\"{$labels['execution_history']}\" src=\"{$imgSet['history_small']}\" /></a> ";
-		
-		$exec_link = "<a href=\"javascript:openExecutionWindow(" .
-		             "{$item['tcase_id']}, {$item['tcversion_id']}, {$item['builds_id']}, " .
-		             "{$args->tplan_id}, {$item['platform_id']});\">" .
-		             "<img title=\"{$labels['execution']}\" src=\"{$imgSet['exec_icon']}\" /></a> ";
+// Test case title is plain text; the history/exec/edit actions are cell actions
+// (rowActions renderer -> tl-dt-action), and the external_id is the sort face.
+$tcaseName = buildExternalIdString($gui->tcasePrefix, $item['tc_external_id']) . ' : ' . $item['tcase_name'];
 
-		$edit_link = "<a href=\"javascript:openTCEditWindow({$item['tcase_id']});\">" .
-					 "<img title=\"{$labels['design']}\" src=\"{$imgSet['edit_icon']}\" /></a> ";
-
-		$tcaseName = buildExternalIdString($gui->tcasePrefix, $item['tc_external_id']) . ' : ' . $item['tcase_name'];
-
-		$tcLink = "<!-- " . sprintf("%010d", $item['tc_external_id']) . " -->" . $exec_history_link .
-		          $exec_link . $edit_link . $tcaseName;
-		$rowData[] = $tcLink;
+$tcActions = array(
+array('id' => 'history', 'title' => $labels['execution_history'],
+      'icon' => 'fa-solid fa-clock-rotate-left', 'args' => array('tc_id' => $item['tcase_id'])),
+array('id' => 'exec', 'title' => $labels['execution'],
+      'icon' => 'fa-solid fa-play',
+      'args' => array('tc_id' => $item['tcase_id'], 'tcversion_id' => $item['tcversion_id'],
+                      'build_id' => $item['builds_id'], 'tplan_id' => $args->tplan_id,
+                      'platform_id' => $item['platform_id'])),
+array('id' => 'edit', 'title' => $labels['design'],
+      'icon' => 'fa-solid fa-pen-to-square', 'args' => array('tc_id' => $item['tcase_id']))
+);
+$rowData[] = tlDataTable::cell($tcaseName, sprintf('%010d', $item['tc_external_id']), null, null, null, null, null, $tcActions);
 
 		$rowData[] = $item['tcversion_number'];
 		if ($args->showPlatforms) {
@@ -69,18 +68,16 @@ if ( $args->doIt ) {
 		$rowData[] = $item['build_name'];
 		$rowData[] = $item['tester'];
 
-		// use html comment to be able to sort table by timestamp and not by link
-		// only link is visible in table but comment is used for sorting
-		$dummy = null;
-		$rowData[] = "<!--{$item['execution_ts']}-->" .
-		             localize_dateOrTimeStamp(null, $dummy, 'timestamp_format', $item['execution_ts']);
+// sort by execution timestamp (the old HTML comment carried the sort key)
+$dummy = null;
+$rowData[] = tlDataTable::cell(localize_dateOrTimeStamp(null, $dummy, 'timestamp_format', $item['execution_ts']),
+                                 $item['execution_ts']);
 
-		// Use array for status to get correct rendering and sorting
-		$rowData[] = array(
-			'value' => $item['exec_status'],
-			'text' => $gui->status_code_labels[$item['exec_status']],
-			'cssClass' => $gui->code_status[$item['exec_status']] . '_text',
-		);
+// Use the status cell face: display/filter = localized label, status = value + cssClass
+$rowData[] = tlDataTable::cell($gui->status_code_labels[$item['exec_status']], null,
+                                 $gui->status_code_labels[$item['exec_status']], null, null,
+                                 array('value' => $item['exec_status'],
+                                       'cssClass' => $gui->code_status[$item['exec_status']] . '_text'));
 		
 		$hasValue = false;
 		
@@ -103,8 +100,10 @@ if ( $args->doIt ) {
 	}
 
 	if (count($matrixData) > 0) {
-		$table = new tlExtTable($columns, $matrixData, 'tl_table_tc_with_cf');
+		$table = new tlDataTable($columns, $matrixData, 'tl_table_tc_with_cf');
 		$table->addCustomBehaviour('text', array('render' => 'columnWrap'));
+$table->addCustomBehaviour('actions', array('render' => 'rowActions'));
+$table->addCustomBehaviour('status', array('render' => 'status', 'sort' => 'byCodeOrder'));
 
 		$table->setGroupByColumnName(lang_get('build'));
 		$table->setSortByColumnName(lang_get('date'));
@@ -114,7 +113,22 @@ if ( $args->doIt ) {
 		$table->toolbarExpandCollapseGroupsButton = true;
 		$table->toolbarShowAllColumnsButton = true;
 
-		$gui->tableSet = array($table);
+				$resultsCfg = config_get('results');
+		$statusLabels = array();
+		foreach($resultsCfg['status_label'] as $verboseStatus => $labelKey) {
+			if (isset($resultsCfg['status_code'][$verboseStatus])) {
+				$statusLabels[$resultsCfg['status_code'][$verboseStatus]] = $labelKey;
+			}
+		}
+		$statusOrder = array();
+		foreach(array_keys($resultsCfg['status_label_for_exec_ui']) as $order => $verboseStatus) {
+			if (isset($resultsCfg['status_code'][$verboseStatus])) {
+				$statusOrder[$verboseStatus] = $order;
+			}
+		}
+		$table->maps['status_label'] = $statusLabels;
+		$table->maps['status_order'] = $statusOrder;
+$gui->tableSet = array($table);
 	} else {
 		$gui->warning_msg = $labels['no_linked_tc_cf'];
 	}
@@ -247,7 +261,7 @@ function getColumnsDefinition($showPlatforms,$customFields,$platforms)
 {
 
 	$colDef = array(array('title_key' => 'test_suite', 'width' => 80, 'type' => 'text'),
-					array('title_key' => 'test_case', 'width' => 80, 'type' => 'text'),
+					array('title_key' => 'test_case', 'width' => 80, 'type' => 'actions'),
 					array('title_key' => 'version', 'width' => 20));
 		
 	if ($showPlatforms)
@@ -255,7 +269,7 @@ function getColumnsDefinition($showPlatforms,$customFields,$platforms)
 		$colDef[] = array('title_key' => 'platform', 'width' => 40, 'filter' => 'list', 'filterOptions' => $platforms);
 	}
 	array_push( $colDef,
-				array('title_key' => 'build', 'width' => 35),
+				array('title_key' => 'build', 'width' => 35, 'hidden' => true),
 				array('title_key' => 'th_owner', 'width' => 60),
 				array('title_key' => 'date', 'width' => 60),
 				array('title_key' => 'status', 'type' => 'status', 'width' => 30));

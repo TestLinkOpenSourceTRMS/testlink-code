@@ -15,13 +15,24 @@ Purpose: For a test plan, list test cases with Custom Fields at Execution
 {foreach from=$gui->tableSet key=idx item=matrix name="initializer"}
   {if $smarty.foreach.initializer.first}
     {$matrix->renderCommonGlobals()}
-    {if $matrix instanceof tlExtTable}
-        {include file="inc_ext_js.tpl" bResetEXTCss=1}
-        {include file="inc_ext_table.tpl"}
+    {if $matrix instanceof tlDataTable}
+        {include file="inc_dt_table.tpl"}
     {/if}
   {/if}
   {$matrix->renderHeadSection()}
 {/foreach}
+<script>
+(function() {
+  function openAction(d) {
+    var a = d.args || {};
+    if (a.tc_id === undefined || a.tc_id === null) { return; }
+    if (d.action === 'edit') {
+      openTCEditWindow(a.tc_id);
+    }
+  }
+  document.addEventListener('tl-dt-action', function(e) { openAction(e.detail); });
+})();
+</script>
 </head>
 <body>
 <h1 class="{#TITLE_CLASS#}">{$gui->pageTitle|escape}</h1>

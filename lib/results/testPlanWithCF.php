@@ -11,7 +11,7 @@
  */
 require_once("../../config.inc.php");
 require_once("common.php");
-require_once('exttable.class.php');
+require_once('dttable.class.php');
 testlinkInitPage($db,false,false,"checkRights");
 
 $smarty = new TLSmarty();
@@ -85,7 +85,7 @@ if ($tplan_mgr->count_testcases($args->tplan_id) > 0) {
 	}
 }
 
-$table = buildExtTable($gui,$tcase_mgr, $tplan_mgr, $args->tplan_id,$labels, $imgSet['edit_icon']);
+$table = buildDataTable($gui,$tcase_mgr, $tplan_mgr, $args->tplan_id,$labels);
 
 if (!is_null($table)) {
 	$gui->tableSet[] = $table;
@@ -97,7 +97,7 @@ $smarty->display($templateCfg->template_dir . $templateCfg->default_template);
  * 
  *
  */
-function buildExtTable($gui,$tcase_mgr,$tplan_mgr, $tplan_id, $labels, $edit_icon)
+function buildDataTable($gui,$tcase_mgr,$tplan_mgr, $tplan_id, $labels)
 {
 	
 	$charset = config_get('charset');
@@ -107,7 +107,7 @@ function buildExtTable($gui,$tcase_mgr,$tplan_mgr, $tplan_id, $labels, $edit_ico
 	if(count($gui->resultSet) > 0)  {
 		$columns = array();
 		$columns[] = array('title_key' => 'test_suite');
-		$columns[] = array('title_key' => 'test_case', 'width' => 80, 'type' => 'text');
+		$columns[] = array('title_key' => 'test_case', 'width' => 80, 'type' => 'actions');
 		
 		foreach ($gui->cfields as $cfield)
 		{
@@ -124,20 +124,21 @@ function buildExtTable($gui,$tcase_mgr,$tplan_mgr, $tplan_id, $labels, $edit_ico
 			// Get test suite path
 			$dummy = $tcase_mgr->getPathLayered(array($item['tcase_id']));
 			$dummy = end($dummy);
-			$rowData[] = $dummy['value'];
+			$rowData[] = tlDataTable::cell($dummy['value']);
 
 			$name = buildExternalIdString($gui->tcasePrefix, $item['tc_external_id']) .
 			                              $title_sep . $item['tcase_name'];
 
-			// create linked icons
-			$edit_link = "<a href=\"javascript:openTCEditWindow({$item['tcase_id']});\">" .
-						 "<img title=\"{$labels['design']}\" src=\"{$edit_icon}\" /></a> ";
+			// edit icon becomes an in-cell action (see openAction in the template)
+			$edit_action = array('id' => 'edit', 'title' => $labels['design'],
+			                     'icon' => 'fa-pencil',
+			                     'args' => array('tc_id' => $item['tcase_id']));
 
-			$rowData[] = "<!-- " . sprintf("%010d", $item['tc_external_id']) . " -->" . $edit_link . $name;;
+			$rowData[] = tlDataTable::cell($name, $name, null, null, null, null, null, array($edit_action));
 			$hasValue = false;
 			foreach ($item['cfields'] as $cf_value)
 			{
-				$rowData[] = preg_replace('!\s+!', ' ', htmlentities($cf_value, ENT_QUOTES, $charset));
+				$rowData[] = tlDataTable::cell(preg_replace('!\s+!', ' ', htmlentities($cf_value, ENT_QUOTES, $charset)));
 				$hasValue = $cf_value ? true : false;
 			}
 			
@@ -147,9 +148,10 @@ function buildExtTable($gui,$tcase_mgr,$tplan_mgr, $tplan_id, $labels, $edit_ico
 			}
 		}
 		
-		$table = new tlExtTable($columns, $matrixData, 'tl_table_tplan_with_cf');
+		$table = new tlDataTable($columns, $matrixData, 'tl_table_tplan_with_cf');
 
 		$table->addCustomBehaviour('text', array('render' => 'columnWrap'));
+		$table->addCustomBehaviour('actions', array('render' => 'rowActions'));
 		
 		$table->setGroupByColumnName(lang_get('test_suite'));
 		$table->setSortByColumnName(lang_get('test_case'));

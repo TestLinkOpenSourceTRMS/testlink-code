@@ -6,7 +6,7 @@
   the Event Viewer DataTables work (commit `b0787a47c`) is **already in this
   branch's history** (verified: `git ls-tree HEAD` has `dttable.class.php`,
   `tl_datatable.js`, `inc_dt_table.tpl`, `tl-datatable.css`).
-- Status: **IN PROGRESS** - Phases 0-2 complete; Phase 3 in progress (14 of 20 pages: A1-A6, B1, B3, B4, B6-B10 migrated)
+- Status: **IN PROGRESS** - Phases 0-2 complete; Phase 3 in progress (15 of 20 pages: A1-A6, B1, B3, B4, B6-B11 migrated)
 - Reference pattern: the Event Viewer migration, already done and documented in
   `docs/PLAN_adminlte4_datatables_eventviewer.md` (Phases 0-5 complete) and
   `docs/TLDataTable_API.md` (the how-to, section 12 "Ext to DataTables, step by step").
@@ -414,8 +414,26 @@ braces); `requirement_spec_mgr::create` defaults to the undefined constant
 | B8 reqMonitorOverview | `edb307b8c` | Chromium: 16/16 checks; 3 rows/1 group match baseline in the same order, edit popup opens reqView, monitor toggle posts and restores on the same requirement; no Ext/console errors. The old default sort named a missing column, so none is set |
 | B9 reqOverview | `992827ab8` | Chromium: 18/18 checks; 3 rows/1 group match baseline, coverage-descending sort, 3 list filters, edit popup, show-all-versions reload, user sort kept after reload and after visiting B8 (shared table id); no Ext/console errors. Custom-field columns not exercised (seed has no requirement fields) |
 | B10 reqSearch | `26838243a` (+ `5e57ae842`) | Fatal fixed; no Ext baseline, so checked against the seed: 13/13 in Chromium (3 rows/1 group, title-descending sort, edit and version popups, column filter, no Ext/console errors). `rowActions` gained an optional text `label`. Revision links not exercised (seed has no revisions) |
+| B11 reqSpecSearch | `5603ccb45` | Chromium: 11/11 checks; 1 row matches baseline, edit + revision row actions, no toolbar, column filter; no Ext/console errors on the table page. Popup checks cover the address only (see below) |
 
-Remaining: B11-B12, C1-C4 (C4 also covers `resultsTCAbsoluteLatest`).
+Remaining: B12, C1-C4 (C4 also covers `resultsTCAbsoluteLatest`).
+
+#### Popup pages fail without a test project id (found 2026-12-24, not fixed)
+
+The verify scripts check the popup **address**, not the page inside it. Opening those addresses
+directly in Chromium (seed data, logged in) showed:
+
+| Popup page | Result | With `&tproject_id=` added |
+|---|---|---|
+| `reqView.php` (B8-B10 actions) | PHP fatal `Bad Test Project ID` | loads, with 2 JS errors |
+| `reqSpecView.php` (B11 edit) | PHP fatal | loads |
+| `reqSpecViewRevision.php` (B11 revision) | PHP fatal | not tried |
+| `execHistory.php` (`tproject_id=undefined`) | PHP fatal | not tried |
+| `execSetResults.php` | renders, JS errors (`Ext is not defined`, `Nifty is not defined`), a 404 | not tried |
+| `archiveData.php` (test case edit) | loads | loads |
+
+The openers in `testlink_library.js` are unchanged on this branch and the Ext links called them,
+so this is not caused by the table migration. Fix it separately, before Phase 4.
 
 Note: the A1-A6 and B1 verify scripts each end with a "reference page still Ext" check. Those reference pages are now migrated, so that one check fails by design; all other checks passed on 2026-12-24 after the B10 change.
 

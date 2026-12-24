@@ -14,7 +14,7 @@
 
 require_once("../../config.inc.php");
 require_once("common.php");
-require_once('exttable.class.php');
+require_once('dttable.class.php');
 require_once('requirements.inc.php');
 testlinkInitPage($db,false,false,"checkRights");
 
@@ -33,12 +33,10 @@ $smarty = new TLSmarty();
 if(count($gui->reqIDSet) > 0) 
 {
   $pathCache = null;
-  $imgSet = $smarty->getImages();
 
   // get type and status labels
   $lbl = getLabels($cfg->req);
   $reqSet = $req_mgr->getByIDBulkLatestVersionRevision($gui->reqIDSet,array('outputFormat' => 'mapOfArray'));
-  $onClick = buildOnClick($args,$lbl['mixed'],$imgSet);
 
   if( $args->req_id > 0 )
   {
@@ -59,10 +57,9 @@ if(count($gui->reqIDSet) > 0)
   {
     $req = $reqSet[$id][0];
    
-    // create the link to display
-    $title = htmlentities($req['req_doc_id'], ENT_QUOTES, $cfg->charset) . $cfg->glue_char . 
-             htmlentities($req['title'], ENT_QUOTES, $cfg->charset);
-    
+    // plain text: the browser escapes it
+    $title = $req['req_doc_id'] . $cfg->glue_char . $req['title'];
+
     // reqspec-"path" to requirement
     if( !isset($pathCache[$req['srs_id']]) )
     {
@@ -71,34 +68,29 @@ if(count($gui->reqIDSet) > 0)
       {
         $path[$key] = $p['name'];
       }
-      $pathCache[$req['srs_id']] = htmlentities(implode("/", $path), ENT_QUOTES, $cfg->charset);
+      $pathCache[$req['srs_id']] = implode("/", $path);
     }         
 
     // get content for each row to display
     $result = array();
     $result[] = $pathCache[$req['srs_id']];
         
-    $edit_link = '<a href="javascript:openLinkedReqVersionWindow(' . $id . ',' . $req['version_id'] . ')">' . 
-                 '<img title="' .$lbl['mixed']['requirement'] . '" src="' . $imgSet['edit'] . '" /></a> ';
-      
-    $result[] =  '<!-- ' . $title . ' -->' . $edit_link . $title;
-          
-    // use html comment to sort properly by this columns (extjs)
-    $result[] = "<!--{$req['creation_ts']}-->" . 
-                localizeTimeStamp($req['creation_ts'],$cfg->datetime) . " ({$req['author']})";
-    
-    $action = 'on';
-    foreach($monitoredSet as $monReqID => $dummy) 
-    {
-      if($req["id"] == $monReqID) 
-      {
-        $action = 'off';
-        break;
-      }
-    }
-		$result[] = $onClick[$action]['open'] . $req["id"] . 
-                $onClick[$action]['close'];
-	 
+    // edit icon and monitor toggle are in-cell actions (see openAction in the template)
+    $edit_action = array('id' => 'edit', 'title' => $lbl['mixed']['requirement'],
+                         'icon' => 'fa-solid fa-pencil',
+                         'args' => array('req_id' => $id, 'version_id' => $req['version_id']));
+    $result[] = tlDataTable::cell($title, $title, null, null, null, null, null, array($edit_action));
+
+    $result[] = tlDataTable::cell(localizeTimeStamp($req['creation_ts'],$cfg->datetime) . " ({$req['author']})",
+                                  $req['creation_ts']);
+
+    $isMonitored = isset($monitoredSet[$req['id']]);
+    $toggle_action = array('id' => $isMonitored ? 'monitor_off' : 'monitor_on',
+                           'title' => $lbl['mixed'][$isMonitored ? 'on2off' : 'off2on'],
+                           'icon' => $isMonitored ? 'fa-solid fa-toggle-on' : 'fa-solid fa-toggle-off',
+                           'args' => array('req_id' => $req['id']));
+    $result[] = tlDataTable::cell('', $isMonitored ? 1 : 0, null, null, null, null, null, array($toggle_action));
+
     $rows[] = $result;
   }
 
@@ -107,7 +99,7 @@ if(count($gui->reqIDSet) > 0)
 
 
   // -------------------------------------------------------------------------------------------------- 
-  // Construction of EXT-JS table starts here    
+  // Construction of the table starts here    
   if(($gui->row_qty = count($rows)) > 0 ) 
   {
        
@@ -123,22 +115,20 @@ if(count($gui->reqIDSet) > 0)
      */
     $columns = array();
     $columns[] = array('title_key' => 'req_spec_short', 'width' => 150);
-    $columns[] = array('title_key' => 'title', 'width' => 150);
+    $columns[] = array('title_key' => 'title', 'width' => 150, 'type' => 'actions');
     $columns[] = array('title_key' => 'created_on', 'width' => 100);
-	  $columns[] = array('title_key' => 'monitor', 'width' => 100);
+    $columns[] = array('title_key' => 'monitor', 'width' => 100, 'type' => 'actions', 'filter' => 'none');
 
     // create table object, fill it with columns and row data and give it a title
-    $matrix = new tlExtTable($columns, $rows, 'tl_table_req_overview');
+    $matrix = new tlDataTable($columns, $rows, 'tl_table_req_overview');
     $matrix->title = $lbl['mixed']['requirements'];
         
     // group by Req Spec
     $matrix->setGroupByColumnName($lbl['mixed']['req_spec_short']);
         
-    // sort by coverage descending if enabled, otherwise by status
-    $sort_name = ($cfg->req->expected_coverage_management) ?$lbl['mixed']['th_coverage'] : $lbl['mixed']['status'];
-    $matrix->setSortByColumnName($sort_name);
-    $matrix->sortDirection = 'DESC';
-        
+    // No default sort: rows keep their order inside each Req Spec group
+    // (the Ext table asked for a column that does not exist here).
+
     // define toolbar
     $matrix->showToolbar = true;
     $matrix->toolbarExpandCollapseGroupsButton = true;
@@ -146,8 +136,7 @@ if(count($gui->reqIDSet) > 0)
     $matrix->toolbarRefreshButton = true;
     $matrix->showGroupItemsCount = true;
     
-    // show custom field content in multiple lines
-    $matrix->addCustomBehaviour('text', array('render' => 'columnWrap'));
+    $matrix->addCustomBehaviour('actions', array('render' => 'rowActions'));
     $gui->tableSet= array($matrix);
   }
 
@@ -203,6 +192,7 @@ function initializeGui(&$argsObj,&$tprojectMgr)
   
   $gui->pageTitle = lang_get('caption_req_monitor_overview');
   $gui->tproject_name = $argsObj->tproject_name;
+  $gui->tproject_id = intval($argsObj->tproject_id);
   $gui->tableSet = null;
   $gui->reqIDSet = $tprojectMgr->get_all_requirement_ids($argsObj->tproject_id);
 
@@ -253,27 +243,6 @@ function getLabels($reqCfg)
   return $lbl;
 }
   
-/**
- *
- */  
-function buildOnClick($args,$lbl,$imgSet)
-{
-  $ret = array();
-  $ret['off']['open'] = '<!--monitored--><form method="POST" action="lib/requirements/reqMonitorOverview.php' .
-                        "?action=off&tproject_id={$args->tproject_id}&req_id=";
-  $ret['off']['close'] = '"><input type="image" name="monitor_on" ' .
-                         ' title="'. $lbl['on2off']. '"' .
-                         ' src="' . $imgSet['on'] . '"/></form>';
-
-  $ret['on']['open'] = str_replace('=off','=on',$ret['off']['open']);
-  $ret['on']['close'] = '"><input type="image" name="monitor_off" ' .
-                         ' title="'. $lbl['off2on']. '"' .
-                         ' src="' . $imgSet['off'] . '"/></form>';
- 
-
-  return $ret;
-}
-
 /*
  * rights check function for testlinkInitPage()
  */

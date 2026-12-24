@@ -2,7 +2,7 @@
  * TestLink Open Source Project - http://testlink.sourceforge.net/ 
  * $Id: reqmanagesubs.tpl,v 1.9 2016/22/02
  *
- * Purpose: List requirements in an ExtJS Table, with the ability to subscribe or unsubscribe requirements.
+ * Purpose: List requirements in a DataTables table, with the ability to subscribe or unsubscribe requirements.
  * 
  * @internal revisions
  *
@@ -19,13 +19,34 @@
   {$tableID="table_$idx"}
   {if $smarty.foreach.initializer.first}
     {$matrix->renderCommonGlobals()}
-    {if $matrix instanceof tlExtTable}
-      {include file="inc_ext_js.tpl" bResetEXTCss=1}
-      {include file="inc_ext_table.tpl"}
+    {if $matrix instanceof tlDataTable}
+      {include file="inc_dt_table.tpl"}
     {/if}
   {/if}
   {$matrix->renderHeadSection($tableID)}
 {/foreach}
+<script>
+(function() {
+  function openAction(d) {
+    var a = d.args || {};
+    if (a.req_id === undefined || a.req_id === null) { return; }
+    if (d.action === 'edit') {
+      openLinkedReqVersionWindow(a.req_id, a.version_id);
+      return;
+    }
+    if (d.action === 'monitor_on' || d.action === 'monitor_off') {
+      // a real form in the page, so the CSRF output filter can add its tokens
+      var form = document.getElementById('tl-monitor-form');
+      form.action = 'lib/requirements/reqMonitorOverview.php?action=' +
+                    (d.action === 'monitor_on' ? 'on' : 'off') +
+                    '&tproject_id=' + form.getAttribute('data-tproject-id') +
+                    '&req_id=' + encodeURIComponent(a.req_id);
+      form.submit();
+    }
+  }
+  document.addEventListener('tl-dt-action', function(e) { openAction(e.detail); });
+})();
+</script>
 </head>
 
 <body>
@@ -39,6 +60,8 @@
 {/foreach}
 
 <br/>
+
+<form method="post" id="tl-monitor-form" data-tproject-id="{$gui->tproject_id}"></form>
 
 </div>
 

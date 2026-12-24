@@ -14,7 +14,7 @@
  * 
  */
 require_once("../../config.inc.php");            
-require_once('exttable.class.php');
+require_once('dttable.class.php');
 require_once("users.inc.php");
 testlinkInitPage($db,false,false,"checkRights");
 
@@ -49,7 +49,7 @@ switch ($args->operation) {
 
 $gui->images = $smarty->getImages();
 $gui->matrix = getAllUsersForGrid($db);
-$gui->tableSet[] = buildMatrix($gui, $args);
+$gui->tableSet[] = buildMatrix($gui, $args, $args->currentUserID);
 
 $tplCfg = templateConfiguration();
 $smarty->assign('gui',$gui);
@@ -126,25 +126,12 @@ function getRoleColourCfg(&$db)
 }
 
 
-/**
- * Builds ext-js rich table to display matrix results
- *
- *
- * return tlExtTable
- *
- */
-function buildMatrix(&$guiObj,&$argsObj)
+function buildMatrix(&$guiObj,&$argsObj,$currentUserID)
 {
-  // th_first_name,th_last_name,th_email
-  // IMPORTANT DEVELOPER NOTICE
-  // Column order is same that present on query on getAllUsersForGrid()
-  //
-  // Where col_id is not specified, col_id will be generated this way: 'id_' . $v['title_key'].
-  // Example: id_th_first_name.
-  // 
-  // 'tlType' => TestLinkType: will be analized and mapped accordingly on tlExtTable::buildColumns()
-  //
-  $columns = array(array('title_key' => 'th_login', 'col_id' => 'handle', 'width' => 100),
+  // Column order matters: it is the query order of getAllUsersForGrid(). The trailing
+  // hidden columns are not visible but stay in the row data (the disable action needs
+  // user_id / login / is_special; the per-row class needs role_id).
+  $columns = array(array('title_key' => 'th_login', 'col_id' => 'handle', 'width' => 100, 'type' => 'links'),
                    array('title_key' => 'th_first_name', 'width' => 150),
                    array('title_key' => 'th_last_name', 'width' => 150),
                    array('title_key' => 'th_email', 'width' => 150),
@@ -152,52 +139,83 @@ function buildMatrix(&$guiObj,&$argsObj)
                    array('title_key' => 'th_locale', 'width' => 150),
                    array('title_key' => 'th_active', 'type' => 'oneZeroImage', 'width' => 50),
                    array('title_key' => 'expiration_date', 'width' => 50),
-                   array('title' => 'disableUser', 'tlType' => 'disableUser', 'width' => 150),
+                   array('title' => '', 'type' => 'disableUser', 'width' => 50,
+                       'hideable' => false, 'filter' => false),
                    array('hidden' => true, 'title' => 'hidden_role_id', 'col_id' => 'role_id'),
                    array('hidden' => true, 'title' => 'hidden_user_id', 'col_id' => 'user_id'),
                    array('hidden' => true, 'title' => 'hidden_login', 'col_id' => 'login'),
                    array('hidden' => true, 'title' => 'hidden_is_special', 'col_id' => 'is_special'));
 
-  $lbl = init_labels(array('th_login' => null,'th_first_name' => null,
-                           'th_last_name' => null,'expiration' => null,
-                           'th_email' => null));
-
-  $loop2do = count($guiObj->matrix);
- 
-  // login added as workaround for SORTING, because the whole string is used then user_id
-  // in url takes precedence over the login displayed 
-  $actionUrl = '<a href="' . $argsObj->basehref .  
-               'lib/usermanagement/usersEdit.php?doAction=edit&' .
-               'loginJustToFixSort=';
-
-  for($zdx = 0; $zdx < $loop2do; $zdx++)
+  $rows = array();
+  foreach ($guiObj->matrix as $u)
   {
-    $guiObj->matrix[$zdx]['handle'] = $actionUrl . 
-      urlencode($guiObj->matrix[$zdx]['login']) . '&user_id=' .
-      $guiObj->matrix[$zdx]['user_id'] . '">' . $guiObj->matrix[$zdx]['login'] . 
-      "</a>";
-  }
-  
+    // the login is a safe link to the edit screen (replaces the Ext <a> markup). The
+    // whole login is the anchor text, so sorting by this column sorts by login.
+    $login = tlDataTable::cell($u['login'], null, null, null, null, null, null, null,
+                               array(array('href' => $argsObj->basehref .
+                                           'lib/usermanagement/usersEdit.php?doAction=edit&' .
+                                           'loginJustToFixSort=' . urlencode($u['login']) .
+                                           '&user_id=' . $u['user_id'],
+                                           'text' => $u['login'])));
 
-  $matrix = new tlExtTable($columns, $guiObj->matrix, 'tl_users_list');
-  
-  // => addCustomBehaviour(columnType, );
-  $matrix->addCustomBehaviour('oneZeroImage', array('render' => 'oneZeroImageRenderer'));
-  $matrix->moreViewConfig = " ,getRowClass: function(record, index) {" .
-                            " var x = record.get('role_id');" .
-                            " return('roleCode'+x); " .
-                            " } " ;
-  
-  $matrix->setImages($guiObj->images);
+    // the disable action is a real button (checkAction renderer), never a javascript:
+    // URL. user_id / login / is_special travel in the args; the rights check stays in
+    // PHP (operation='disable' above) and a user can never disable himself.
+    // the disable icon: trash for a normal user, tongue for a demo-mode (special)
+    // user - the same two icons the old Ext action column drew.
+    $disableIcon = $u['is_special'] ? 'fa-solid fa-face-tongue' : 'fa-solid fa-trash';
+    $disableTitle = $u['is_special'] ? lang_get('demo_special_user') : lang_get('alt_disable_user');
+    $disable = tlDataTable::cell('', null, null, null, null, null, null,
+                                 array(array('id' => 'disableUser',
+                                             'icon' => $disableIcon,
+                                             'cssClass' => ($u['is_special'] ? 'tl-dt-user-special' : 'tl-dt-user-normal'),
+                                             'title' => $disableTitle,
+                                             'args' => array('user_id' => $u['user_id'],
+                                                             'login' => $u['login'],
+                                                             'is_special' => $u['is_special'],
+                                                             'can_self' => ($currentUserID != $u['user_id'] ? 1 : 0)))));
+
+    $rows[] = array($login,
+                    $u['first'],
+                    $u['last'],
+                    $u['email'],
+                    $u['description'],
+                    $u['locale'],
+                    $u['active'],
+                    $u['expiration_date'],
+                    $disable,
+                    $u['role_id'],
+                    $u['user_id'],
+                    $u['login'],
+                    $u['is_special']);
+  }
+
+  $matrix = new tlDataTable($columns, $rows, 'tl_users_list');
+
+  // color a row by its role (the old Ext getRowClass -> 'roleCode' . role_id).
+  // $rowClass is called with the raw row (numeric cell order, see buildContent), so the
+  // role id is addressed by column index - the hidden role column (col_id 'role_id').
+  $roleIdx = null;
+  foreach ($columns as $ci => $col) { if (($col['col_id'] ?? null) === 'role_id') { $roleIdx = $ci; break; } }
+  $matrix->rowClass = function ($row) use ($roleIdx) {
+    return 'roleCode' . (is_int($roleIdx) && isset($row[$roleIdx]) ? $row[$roleIdx] : '');
+  };
+
+  // the three custom column types: the th_active check image ('oneZeroImage'
+  // renderer, reads maps.checked_img), the login edit link ('links') and the
+  // disable icon button ('rowActions' -> 'tl-dt-action' event, handled in the tpl).
+  $matrix->addCustomBehaviour('oneZeroImage', array('render' => 'oneZeroImage'));
+  $matrix->addCustomBehaviour('links', array('render' => 'links'));
+  $matrix->addCustomBehaviour('disableUser', array('render' => 'rowActions'));
+  $matrix->maps['checked_img'] = $guiObj->images['checked'];
+
   $matrix->allowMultiSort = false;
   $matrix->sortDirection = 'DESC';
   $matrix->showToolbar = true;
   $matrix->toolbarShowAllColumnsButton = true;
-  unset($columns);
-  
+
   return $matrix;
 }
-
 
 
 /**
@@ -229,13 +247,12 @@ function getAllUsersForGrid(&$dbHandler)
 
   $users = $dbHandler->get_recordset($sql);
 
-  // because we need to render this on EXT-JS, we have issues with <no rights> role
-  // due to <, then we are going to escape values in description column
+  // localize the expiration date (no htmlentities: tlDataTable escapes the cell
+  // text in the browser, so the role description's '<' stays readable)
   $loop2do = count($users);
   $dummy = '';
   for($idx=0; $idx < $loop2do; $idx++)
   {
-    $users[$idx]['description'] = htmlentities($users[$idx]['description']);    
 
     // localize dates
     $ed = trim($users[$idx]['expiration_date']);

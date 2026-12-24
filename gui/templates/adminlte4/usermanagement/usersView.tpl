@@ -10,6 +10,15 @@ users overview
 {include file="inc_head.tpl" openHead="yes"}
 {include file="inc_del_onclick.tpl"}
 
+{* Populate $labels BEFORE any head <script> that interpolates it: Smarty renders top-down,
+   so a {lang_get var="labels"} that sits after </head> would leave {$labels.*} empty inside
+   the disable-action handler below (blank dialog title/message). *} {lang_get var="labels"
+          s="title_user_mgmt,th_login,title_user_mgmt,th_login,th_first_name,th_last_name,th_email,
+             th_role,order_by_role_descr,order_by_role_dir,th_locale,th_active,th_api,th_delete,
+             disable,alt_edit_user,Yes,No,alt_delete_user,no_permissions_for_action,btn_create,
+             show_inactive_users,hide_inactive_users,alt_disable_user,order_by_login,btn_manage_user,
+             order_by_login_dir,alt_active_user,demo_special_user,btn_export,warning_disable_user"}
+
 <script type="text/javascript">
 var del_action=fRoot+"lib/usermanagement/usersView.php?operation=disable&user=";
 </script>
@@ -17,26 +26,36 @@ var del_action=fRoot+"lib/usermanagement/usersView.php?operation=disable&user=";
 {foreach from=$gui->tableSet key=idx item=matrix name="initializer"}
   {if $smarty.foreach.initializer.first}
     {$matrix->renderCommonGlobals()}
-    {if $matrix instanceof tlExtTable}
-        {include file="inc_ext_js.tpl" bResetEXTCss=1}
-        {include file="inc_ext_table.tpl"}
+    {if $matrix instanceof tlDataTable}
+        {include file="inc_dt_table.tpl"}
     {/if}
   {/if}
   {$matrix->renderHeadSection()}
 {/foreach}
 
-<style type=text/css>
-.x-action-col-cell img.normal_user {ldelim}
-    height: 16px;
-    width: 16px;
-    background-image: url({$tlImages.delete});
-{rdelim}
+<script type="text/javascript">
+document.addEventListener('tl-dt-action', function (e) {
+  var d = e.detail, a = d.args || {};
+  if (d.action !== 'disableUser') { return; }
+  // is_special travels as a string ("0"/"1"), and "0" is truthy in JS - test the value.
+  if (String(a.is_special) === '1') {
+    alert_message('Demo mode', '{$labels.demo_special_user|escape:"javascript"}');
+  } else if (!a.can_self) {
+    alert_message('{$labels.th_login|escape:"javascript"}', '{$labels.no_permissions_for_action|escape:"javascript"}');
+  } else {
+    delete_confirmation(a.user_id, a.login,
+                        '{$labels.disable|escape:"javascript"}',
+                        '{$labels.warning_disable_user|escape:"javascript"}');
+  }
+});
+</script>
 
-.x-action-col-cell img.special_user {ldelim}
-    height: 16px;
-    width: 16px;        
-    background-image: url({$tlImages.demo_mode});
-{rdelim}
+{* the disable icon (rowActions renderer). Normal user = a red trash; a demo-mode
+   (special) user = a muted tongue, and clicking it only shows the demo warning. *}
+<style type="text/css">
+.tl-dt-user-normal { color: #dc3545; }
+.tl-dt-user-special { color: #6c757d; }
+.tl-dt-actions .tl-dt-action { text-decoration: none; }
 </style>
 
 {include file="bootstrap.inc.tpl"}
@@ -46,13 +65,6 @@ var del_action=fRoot+"lib/usermanagement/usersView.php?operation=disable&user=";
 {$createUserAction="$userActionMgr?doAction=create"}
 {$editUserAction="$userActionMgr?doAction=edit"}
 {$exportUsersAction="lib/usermanagement/usersExport.php"}
-
-{lang_get var="labels"
-          s="title_user_mgmt,th_login,title_user_mgmt,th_login,th_first_name,th_last_name,th_email,
-             th_role,order_by_role_descr,order_by_role_dir,th_locale,th_active,th_api,th_delete,
-             disable,alt_edit_user,Yes,No,alt_delete_user,no_permissions_for_action,btn_create,
-             show_inactive_users,hide_inactive_users,alt_disable_user,order_by_login,btn_manage_user,
-             order_by_login_dir,alt_active_user,demo_special_user,btn_export"}
 
 <body>
 {if $gui->grants->user_mgmt == "yes"}

@@ -202,9 +202,10 @@
     return '<div class="tl-dt-wrap tl-dt-actions">' + html + txt + after + '</div>';
   };
 
-  // An array of safe external links (cell.links = [{href, text, title}]): BTS/issue links
-  // built from the tracker interface. Only http/https/relative URLs are rendered as
-  // anchors (never javascript:/data:); plain text is escaped.
+  // An array of safe links (cell.links = [{href, text, title}]): in-app links
+  // (same-origin, navigate in the same tab - the Ext behaviour) and absolute
+  // tracker URLs (new tab). Only http/https/relative URLs become anchors
+  // (never javascript:/data:); plain text is escaped.
   renderers.links = function (text, cell) {
     var list = faceArray(cell, 'links');
     if (!list || !list.length) { return esc(text); }
@@ -217,7 +218,13 @@
         html.push(esc(label));
         continue;
       }
-      html.push('<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer"' +
+      // same-origin links navigate in the same tab (basehref is an absolute
+      // URL, so compare origins rather than guessing from the scheme);
+      // anything cross-origin (tracker links) opens in a new tab.
+      var internal = false;
+      try { internal = new URL(href, win.location.href).origin === win.location.origin; } catch (e) { internal = false; }
+      var nav = internal ? '' : ' target="_blank" rel="noopener noreferrer"';
+      html.push('<a href="' + esc(href) + '"' + nav +
                 (l.title ? ' title="' + esc(l.title) + '"' : '') + '>' + esc(label) + '</a>');
     }
     return '<div class="tl-dt-wrap">' + html.join('<br>') + '</div>';
@@ -652,6 +659,14 @@
       },
       stateLoadParams: function (s, data) { if (data.tlSig !== self.sig) { return false; } },
       language: { emptyTable: labels.empty, zeroRecords: labels.noMatch, search: labels.search + ':' },
+      // Per-row CSS class (the old Ext "getRowClass"). The PHP appends a trailing
+      // {__row: 'className'} marker cell to rows that need one (tlDataTable::$rowClass);
+      // it sits past the last declared column, so DataTables never renders it - we only
+      // read it here to add the class to the <tr> (e.g. usersView colors a row by role).
+      createdRow: function (row, data) {
+        var rc = data[self.cols.length];
+        if (rc && rc.__row) { $(row).addClass(rc.__row); }
+      },
       drawCallback: function () { self.applyCollapse(this.api()); },
       initComplete: function () { self.syncFilterInputs(this.api()); }
     };

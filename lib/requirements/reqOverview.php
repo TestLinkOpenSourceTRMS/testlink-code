@@ -9,7 +9,7 @@
  * @copyright   2018,2019 TestLink community
  * @filesource  reqOverview.php
  *
- * List requirements with (or without) Custom Field Data in an ExtJS Table.
+ * List requirements with (or without) Custom Field Data in a DataTables table.
  * See TICKET 3227 for a more detailed description of this feature.
  * 
  *    
@@ -17,7 +17,7 @@
 
 require_once("../../config.inc.php");
 require_once("common.php");
-require_once('exttable.class.php');
+require_once('dttable.class.php');
 testlinkInitPage($db,false,false,"checkRights");
 
 $cfield_mgr = new cfield_mgr($db);
@@ -36,7 +36,6 @@ if(count($gui->reqIDs) > 0)  {
   $chronoStart = microtime(true);
 
   $pathCache = null;
-  $imgSet = $smarty->getImages();
   $gui->warning_msg = '';
 
   // get type and status labels
@@ -106,18 +105,16 @@ if(count($gui->reqIDs) > 0)  {
 
     $req = $reqSet[$id];
 
-    // create the link to display
-    $title = htmlentities($req[0]['req_doc_id'], ENT_QUOTES, $cfg->charset) . 
-               $cfg->glue_char . 
-             htmlentities($req[0]['title'], ENT_QUOTES, $cfg->charset);
-    
+    // plain text: the browser escapes it
+    $title = $req[0]['req_doc_id'] . $cfg->glue_char . $req[0]['title'];
+
     // reqspec-"path" to requirement
     if( !isset($pathCache[$req[0]['srs_id']]) ) {
       $path = $req_mgr->tree_mgr->get_path($req[0]['srs_id']);
       foreach ($path as $key => $p) {
         $path[$key] = $p['name'];
       }
-      $pathCache[$req[0]['srs_id']] = htmlentities(implode("/", $path), ENT_QUOTES, $cfg->charset);
+      $pathCache[$req[0]['srs_id']] = implode("/", $path);
     }         
 
     foreach($req as $version) {
@@ -143,61 +140,48 @@ if(count($gui->reqIDs) > 0)  {
         
       $result[] = $pathCache[$req[0]['srs_id']];
         
-      $edit_link = '<a href="javascript:openLinkedReqVersionWindow(' . $id . ',' . $version['version_id'] . ')">' . 
-                   '<img title="' .$labels['requirement'] . '" src="' . $imgSet['edit'] . '" /></a> ';
-      
-      $result[] =  '<!-- ' . $title . ' -->' . $edit_link . $title;
-        
-      // version and revision number
-      // $version_revision = sprintf($labels['version_revision_tag'],$version['version'],$version['revision']);
-      // $padded_data = sprintf("%05d%05d", $version['version'], $version['revision']);
-      
-      // use html comment to sort properly by this column (extjs)
-      // USE CARVED IN THE STONE [vxxsyy] to save function calls.
-      $result[] = "<!-- " . sprintf("%05d%05d", $version['version'], $version['revision']) . "-->" .
-                  "[v{$version['version']}r{$version['revision']}]";
-          
-      // use html comment to sort properly by this columns (extjs)
-      $result[] = "<!--{$version['creation_ts']}-->" . localizeTimeStamp($version['creation_ts'],$cfg->datetime) . 
-                    " ({$version['author']})";
-      
-      // 20140914 - 
-      // Because we can do this logic thoundands of times, I suppose it will cost less
-      // to do not use my other approach of firts assigning instead of using else.
-      // 
-      // use html comment to sort properly by this column (extjs)
+      // edit icon is an in-cell action (see openAction in the template)
+      $edit_action = array('id' => 'edit', 'title' => $labels['requirement'],
+                           'icon' => 'fa-solid fa-pencil',
+                           'args' => array('req_id' => $id, 'version_id' => $version['version_id']));
+      $result[] = tlDataTable::cell($title, $title, null, null, null, null, null, array($edit_action));
+
+      // version and revision number, sorted numerically through a padded key
+      $result[] = tlDataTable::cell("[v{$version['version']}r{$version['revision']}]",
+                                    sprintf("%05d%05d", $version['version'], $version['revision']));
+
+      $result[] = tlDataTable::cell(localizeTimeStamp($version['creation_ts'],$cfg->datetime) .
+                                    " ({$version['author']})", $version['creation_ts']);
+
       if( !is_null($version['modification_ts']) && ($version['modification_ts'] != $cfg->neverModifiedTS) ) {
-        $result[] = "<!--{$version['modification_ts']}-->" . localizeTimeStamp($version['modification_ts'],$cfg->datetime) . 
-                    " ({$version['modifier']})";
+        $result[] = tlDataTable::cell(localizeTimeStamp($version['modification_ts'],$cfg->datetime) .
+                                      " ({$version['modifier']})", $version['modification_ts']);
       }
       else {
-        $result[] = "<!-- 0 -->" . $labels['never'];  
-      }  
-        
-        
+        $result[] = tlDataTable::cell($labels['never'], '0');
+      }
+
       // is it frozen?
       $result[] = ($version['is_open']) ? $labels['no'] : $labels['yes'];
         
       // coverage
-      // use html comment to sort properly by this columns (extjs)
       if($cfg->req->expected_coverage_management) {
         $tc_coverage = isset($coverageSet[$id]) ? $coverageSet[$id]['qty'] : 0;
         $expected = $version['expected_coverage'];
-        $coverage_string = "<!-- -1 -->" . $labels['not_aplicable'] . " ($tc_coverage/0)";
+        $coverage = tlDataTable::cell($labels['not_aplicable'] . " ($tc_coverage/0)", -1);
         if ($expected > 0) {
           $percentage = round(100 / $expected * $tc_coverage, 2);
-          $padded_data = sprintf("%010d", $percentage); //bring all percentages to same length
-          $coverage_string = "<!-- $padded_data --> {$percentage}% ({$tc_coverage}/{$expected})";
+          $coverage = tlDataTable::cell("{$percentage}% ({$tc_coverage}/{$expected})", $percentage);
         }
-        $result[] = $coverage_string;
+        $result[] = $coverage;
       }
-        
+
       $result[] = isset($type_labels[$version['type']]) ? $type_labels[$version['type']] : '';
       $result[] = isset($status_labels[$version['status']]) ? $status_labels[$version['status']] : '';
       
       if ($cfg->req->relations->enable) {
         $rx = isset($relationCounters[$id]) ? $relationCounters[$id] : 0;
-        $result[] = "<!-- " . str_pad($rx,10,'0') . " -->" . $rx;
+        $result[] = tlDataTable::cell((string)$rx, (int)$rx);
       }
      
       
@@ -207,7 +191,7 @@ if(count($gui->reqIDs) > 0)  {
 
         foreach ($linked_cfields as $cf) {
           $verbose_type = $req_mgr->cfield_mgr->custom_field_types[$cf['type']];
-          $value = preg_replace('!\s+!', ' ', htmlspecialchars($cf['value'], ENT_QUOTES, $cfg->charset));
+          $value = preg_replace('!\s+!', ' ', (string)$cf['value']);
           if( ($verbose_type == 'date' || $verbose_type == 'datetime') && is_numeric($value) && $value != 0 ) {
             $value = @strftime( $cfg->$verbose_type . " ({$label['week_short']} %W)" , $value);
           }  
@@ -219,10 +203,10 @@ if(count($gui->reqIDs) > 0)  {
     }
   }
     
-  // echo 'Elapsed Time since SCRIPT START to EXT-JS Phase START (sec) =' . round(microtime(true) - $chronoStart);
+  // echo 'Elapsed Time since SCRIPT START to table Phase START (sec) =' . round(microtime(true) - $chronoStart);
   // die();
   // -------------------------------------------------------------------------------------------------- 
-  // Construction of EXT-JS table starts here    
+  // Construction of the table starts here    
   if(($gui->row_qty = count($rows)) > 0 ) {
     $version_string = ($args->all_versions) ? $labels['number_of_versions'] : $labels['number_of_reqs'];
     $gui->pageTitle .= " - " . $version_string . ": " . $gui->row_qty;
@@ -247,7 +231,7 @@ if(count($gui->reqIDs) > 0)  {
      */
     $columns = array();
     $columns[] = array('title_key' => 'req_spec_short', 'width' => 200);
-    $columns[] = array('title_key' => 'title', 'width' => 150);
+    $columns[] = array('title_key' => 'title', 'width' => 150, 'type' => 'actions');
     $columns[] = array('title_key' => 'version', 'width' => 30);
     $columns[] = array('title_key' => 'created_on', 'width' => 55);
     $columns[] = array('title_key' => 'modified_on','width' => 55);
@@ -270,12 +254,12 @@ if(count($gui->reqIDs) > 0)  {
     }
         
     foreach($gui->cfields4req as $cf) {
-      $columns[] = array('title' => htmlentities($cf['label'], ENT_QUOTES, $cfg->charset), 'type' => 'text',
+      $columns[] = array('title' => $cf['label'], 'type' => 'text',
                          'col_id' => 'id_cf_' .$cf['name']);
     }
 
     // create table object, fill it with columns and row data and give it a title
-    $matrix = new tlExtTable($columns, $rows, 'tl_table_req_overview');
+    $matrix = new tlDataTable($columns, $rows, 'tl_table_req_overview');
     $matrix->title = $labels['requirements'];
         
     // group by Req Spec
@@ -295,6 +279,7 @@ if(count($gui->reqIDs) > 0)  {
     
     // show custom field content in multiple lines
     $matrix->addCustomBehaviour('text', array('render' => 'columnWrap'));
+    $matrix->addCustomBehaviour('actions', array('render' => 'rowActions'));
     $gui->tableSet= array($matrix);
   }
 

@@ -2,7 +2,7 @@
  * TestLink Open Source Project - http://testlink.sourceforge.net/ 
  * $Id: reqOverview.tpl,v 1.8 2010/10/11 07:57:12 mx-julian Exp $
  *
- * Purpose: List requirements with (or without) Custom Fields Data in an ExtJS Table.
+ * Purpose: List requirements with (or without) Custom Fields Data in a DataTables table.
  * See BUGID 3227 for a more detailed description of this feature.
  * 
  * @internal revisions
@@ -20,13 +20,22 @@
   {$tableID="table_$idx"}
   {if $smarty.foreach.initializer.first}
     {$matrix->renderCommonGlobals()}
-    {if $matrix instanceof tlExtTable}
-      {include file="inc_ext_js.tpl" bResetEXTCss=1}
-      {include file="inc_ext_table.tpl"}
+    {if $matrix instanceof tlDataTable}
+      {include file="inc_dt_table.tpl"}
     {/if}
   {/if}
   {$matrix->renderHeadSection($tableID)}
 {/foreach}
+<script>
+(function() {
+  document.addEventListener('tl-dt-action', function(e) {
+    var d = e.detail, a = d.args || {};
+    if (d.action === 'edit' && a.req_id !== undefined && a.req_id !== null) {
+      openLinkedReqVersionWindow(a.req_id, a.version_id);
+    }
+  });
+})();
+</script>
 </head>
 
 <body>

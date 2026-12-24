@@ -6,7 +6,7 @@
   the Event Viewer DataTables work (commit `b0787a47c`) is **already in this
   branch's history** (verified: `git ls-tree HEAD` has `dttable.class.php`,
   `tl_datatable.js`, `inc_dt_table.tpl`, `tl-datatable.css`).
-- Status: **IN PROGRESS** - Phases 0-2 complete; Phase 3 in progress (A1-B1 migrated)
+- Status: **IN PROGRESS** - Phases 0-2 complete; Phase 3 in progress (A1-B4 migrated)
 - Reference pattern: the Event Viewer migration, already done and documented in
   `docs/PLAN_adminlte4_datatables_eventviewer.md` (Phases 0-5 complete) and
   `docs/TLDataTable_API.md` (the how-to, section 12 "Ext to DataTables, step by step").
@@ -402,8 +402,9 @@ braces); `requirement_spec_mgr::create` defaults to the undefined constant
 | A5 tcAssignedToUser | `20ea0a233` | Chromium: 28/28 checks; 12 rows/2 groups/8 visible headers match baseline, status+priority renders/sorts, list filters platform/priority/status work, 56 action buttons replace 32 links (quick exec/exec/history/edit), popups + quick-exec form submit verified, no Ext/console errors |
 | A6 resultsByStatus (failed/blocked/notrun) | `b8a8e3c46` | Chromium: 66/66 checks; failed 2 rows, blocked 1 row, notrun 7 rows/2 groups match baseline; hidden grouped Build column, platform list + text filters, Reset Filters, history/exec/edit popups with args, plain bug text (no raw HTML/unsafe links), toolbar; no Ext/console errors; B1 Ext regression renders. Fixed shared plain-text filter guard in `tl_datatable.js` (`data-numeric='0'` was truthy): `6b3773d4c` |
 | B1 freeTestCases | `6cd50da5f` | Chromium: 19/19 checks; 1 row/1 group match baseline, edit action button replaces the Ext edit link (popup opens archiveData with edit=testcase&id=63), importance list filter (Low/Medium/High), hidden grouped Test Suite column, toolbar Columns hint; no Ext/console errors; B3 Ext regression page renders |
+| B4 testCasesWithoutTester | `d143aa6d1` | Chromium: 4 rows/1 group match baseline (visible cells), 8 action buttons (history+edit per row) replace 8 Ext links, edit popup opens archiveData with edit=testcase&id=…, history popup opens execHistory, priority list filter (Low/Medium/High), hidden grouped Test Suite column, toolbar Columns hint; no Ext/console errors |
 
-Remaining: B3/B4/B6-B12, C1-C4 (C4 also covers `resultsTCAbsoluteLatest`).
+Remaining: B3/B6-B12, C1-C4 (C4 also covers `resultsTCAbsoluteLatest`).
 
 ### Phase 4 - Whole-site verification
 

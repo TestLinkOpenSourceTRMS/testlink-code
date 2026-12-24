@@ -14,18 +14,27 @@ Purpose: smarty template - Report of Test Cases created per tester
 
 
 {include file="inc_head.tpl" openHead='yes'}
-{include file="inc_ext_js.tpl" bResetEXTCss=1}
                           
                           
 {foreach from=$gui->tableSet key=idx item=matrix name="initializer"}
   {$tableID="table_$idx"}
   {if $smarty.foreach.initializer.first}
     {$matrix->renderCommonGlobals()}
-    {include file="inc_ext_js.tpl" bResetEXTCss=1}
-    {include file="inc_ext_table.tpl"}
+    {if $matrix instanceof tlDataTable}
+        {include file="inc_dt_table.tpl"}
+    {/if}
   {/if}
   {$matrix->renderHeadSection($tableID)}
 {/foreach}
+<script type="text/javascript">
+document.addEventListener('tl-dt-action', function (e) {
+  var d = e.detail || {}, a = d.args || {};
+  if (a.tc_id === undefined || a.tc_id === null) { return; }
+  if (d.action === 'edit') {
+    openTCEditWindow(a.tc_id, a.tcversion_id, a.tplan_id);
+  }
+});
+</script>
 </head>
 
 <body>

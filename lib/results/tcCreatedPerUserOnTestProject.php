@@ -25,7 +25,7 @@ require_once("../../config.inc.php");
 require_once("common.php");
 require_once('users.inc.php');
 require_once('displayMgr.php');
-require_once('exttable.class.php');
+require_once('dttable.class.php');
 
 $smarty = new TLSmarty();
 $imgSet = $smarty->getImages();
@@ -129,24 +129,32 @@ function initializeGuiForResult(&$dbHandler,$argsObj,&$guiObj) {
     // test case can exist multiple times, due to versions
     $rows = array();
     list($columns, $sortByColumn) = getColumnsDefinition();
+    $impCfg = config_get('importance');
+    $impLabelMap = array();
+    foreach ($impCfg['code_label'] as $ci => $lc) {
+      $impLabelMap[$ci] = lang_get($lc);
+    }
     foreach ($guiObj->resultSet as $idx => $itemInfo) {
       foreach($itemInfo as $tcase) {
         $cuRow = array();
         $tcase_id = $tcase['tcase_id'];
         $tcversion_id = $tcase['tcversion_id'];
-        $cuRow[] = htmlspecialchars($tcase['login']);
-        $cuRow[] = htmlspecialchars($tcase['path']);
+        $cuRow[] = $tcase['login'];
+        $cuRow[] = $tcase['path'];
         
-        // Create linked icons
-        $edit_link = "<a href=\"javascript:openTCEditWindow({$tcase_id},{$tcversion_id},{$guiObj->tproject_id});\">" .
-                     "<img title=\"{$guiObj->l18n['design']}\" src=\"{$guiObj->images['edit']}\" /></a> ";
-            
-        $cuRow[] = "<!-- " . sprintf("%010d", $tcase['external_id']) . " -->" .
-                             $edit_link . htmlspecialchars($tcase['external_id']) . " : " . 
-                             htmlspecialchars($tcase['tcase_name']) .
-                             sprintf($guiObj->l18n['tcversion_indicator'],$tcase['version']);
+        // Test case title is plain text; the edit action is a cell action
+        // (rowActions renderer -> tl-dt-action), and the external_id is the sort face.
+        $editActions = array(
+          array('id' => 'edit', 'title' => $guiObj->l18n['design'],
+                'icon' => 'fa-solid fa-pen-to-square', 'args' => array('tc_id' => $tcase_id,
+                                                    'tcversion_id' => $tcversion_id,
+                                                    'tplan_id' => $guiObj->tproject_id))
+        );
+        $cuRow[] = tlDataTable::cell($tcase['external_id'] . " : " . $tcase['tcase_name'] .
+                             sprintf($guiObj->l18n['tcversion_indicator'],$tcase['version']),
+                             sprintf("%010d", $tcase['external_id']), null, null, null, null, null, $editActions);
 
-        $cuRow[] = $tcase['importance'];
+        $cuRow[] = tlDataTable::cell($impLabelMap[$tcase['importance']], null, null, null, null, null, $tcase['importance']);
         $cuRow[] = $tcase['creation_ts'];
         $cuRow[] = $tcase['modification_ts'];
         $rows[] = $cuRow;
@@ -158,20 +166,13 @@ function initializeGuiForResult(&$dbHandler,$argsObj,&$guiObj) {
   
     $table_id .= $guiObj->tproject_id;
     
-    $matrix = new tlExtTable($columns, $rows, $table_id);
-    $matrix->title = $guiObj->l18n['testproject'] . ": " . htmlspecialchars($guiObj->tproject_name);
-    // 
-    // @TODO how this work ?
-    // $matrix->addCustomBehaviour(arg1, arg2)
-    // arg1: type that can be user defined, here we use 'importance'.
-    // arg2: array with methods
-    //       'render' => javascript render method (has to be present on inc_ext_table.tpl).
-    //       'filter' => piece of name used on several files
-    //                   1. on exttable.class.php is used on buildColumns() to call build{piece}FilterOptions()
-    //                   2. on ext_extensions a method named Ext.ux.grid.filter.{piece}Filter 
-    //                      has to exists or rendering will fail
-    //          
-    $matrix->addCustomBehaviour('importance', array('render' => 'importanceRenderer', 'filter' => 'Importance'));
+    $matrix = new tlDataTable($columns, $rows, $table_id);
+    $matrix->title = $guiObj->l18n['testproject'] . ": " . $guiObj->tproject_name;
+    // row action (edit) and importance (codeLabel) renderers/sort types (Gap-1)
+    $matrix->addCustomBehaviour('actions', array('render' => 'rowActions'));
+    $matrix->addCustomBehaviour('importance', array('render' => 'codeLabel', 'sort' => 'byLabelOrder'));
+    $matrix->maps['importance_label'] = array(LOW => 'low_importance', MEDIUM => 'medium_importance', HIGH => 'high_importance');
+    $matrix->maps['importance_order'] = array(LOW => 1, MEDIUM => 2, HIGH => 3);
     
     // Default grouping by first column, which is user for overview, build otherwise
     $matrix->setGroupByColumnName(lang_get($columns[0]['title_key']));
@@ -424,7 +425,7 @@ function getColumnsDefinition() {
   $sortByCol = $labels['testsuite'];
   $colDef[] = array('title_key' => '', 'width' => 80);
   $colDef[] = array('title_key' => 'testsuite', 'width' => 130);
-  $colDef[] = array('title_key' => 'testcase', 'width' => 130);
+  $colDef[] = array('title_key' => 'testcase', 'width' => 130, 'type' => 'actions');
 
   // render and filter will be managed using customBehaviour (see $matrix->addCustomBehaviour())
   $colDef[] = array('title_key' => 'importance', 'width' => 50, 'type' => 'importance');

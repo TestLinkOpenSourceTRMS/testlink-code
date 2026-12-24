@@ -6,7 +6,7 @@
   the Event Viewer DataTables work (commit `b0787a47c`) is **already in this
   branch's history** (verified: `git ls-tree HEAD` has `dttable.class.php`,
   `tl_datatable.js`, `inc_dt_table.tpl`, `tl-datatable.css`).
-- Status: **IN PROGRESS** - Phases 0-2 complete; Phase 3 in progress (15 of 20 pages: A1-A6, B1, B3, B4, B6-B11 migrated)
+- Status: **IN PROGRESS** - Phases 0-2 complete; Phase 3 in progress (16 of 20 pages: A1-A6, B1, B3, B4, B6-B12 migrated)
 - Reference pattern: the Event Viewer migration, already done and documented in
   `docs/PLAN_adminlte4_datatables_eventviewer.md` (Phases 0-5 complete) and
   `docs/TLDataTable_API.md` (the how-to, section 12 "Ext to DataTables, step by step").
@@ -415,8 +415,9 @@ braces); `requirement_spec_mgr::create` defaults to the undefined constant
 | B9 reqOverview | `992827ab8` | Chromium: 18/18 checks; 3 rows/1 group match baseline, coverage-descending sort, 3 list filters, edit popup, show-all-versions reload, user sort kept after reload and after visiting B8 (shared table id); no Ext/console errors. Custom-field columns not exercised (seed has no requirement fields) |
 | B10 reqSearch | `26838243a` (+ `5e57ae842`) | Fatal fixed; no Ext baseline, so checked against the seed: 13/13 in Chromium (3 rows/1 group, title-descending sort, edit and version popups, column filter, no Ext/console errors). `rowActions` gained an optional text `label`. Revision links not exercised (seed has no revisions) |
 | B11 reqSpecSearch | `5603ccb45` | Chromium: 11/11 checks; 1 row matches baseline, edit + revision row actions, no toolbar, column filter; no Ext/console errors on the table page. Popup checks cover the address only (see below) |
+| B12 resultsReqs | `c9e6c7a63` | Chromium: 14/14 checks on the P2SEED data (the Ext baseline had no rows, so values were not compared with Ext): group + 2 Bootstrap progress bars, default progress sort, 3 list filters, text filter, requirement/history/design/execution popups load. Per-test-case icons kept through a new `actionLines` renderer in `tl_datatable.js`. The migration was found half-done (PHP parse error) and finished from there |
 
-Remaining: B12, C1-C4 (C4 also covers `resultsTCAbsoluteLatest`).
+Remaining: C1-C4 (C4 also covers `resultsTCAbsoluteLatest`).
 
 #### Popup pages (found and fixed 2026-12-24, `ae2d1be61`)
 

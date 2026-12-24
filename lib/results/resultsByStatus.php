@@ -26,7 +26,7 @@ require_once('common.php');
 require_once('displayMgr.php');
 require_once('spreadsheetMail.php');
 require_once('users.inc.php');
-require_once('exttable.class.php');
+require_once('dttable.class.php');
 require_once('exec.inc.php'); // used for bug string lookup
 
 // IMPORTANT NOTICE/WARNING about XLS generation
@@ -65,14 +65,7 @@ $metrics = getMetrics($db,$args,$gui);
 
 $cfOnExec = $cfSet = null;
 
-// done here in order to get some config about images
-$smarty = new TLSmarty();
-if (!is_null($metrics) and count($metrics) > 0) {              
-  if ($args->addOpAccess) {  
-    $links = featureLinks($labels,$smarty->getImages());
-  }  
-
-
+if (!is_null($metrics) and count($metrics) > 0) {
   $userAccessKey = $gui->userAccessKey;
   $notesAccessKey = $gui->notesAccessKey;
 
@@ -85,6 +78,7 @@ if (!is_null($metrics) and count($metrics) > 0) {
   $pathCache = $topCache = $levelCache = null;
   $nameCache = initNameCache($gui);
 
+  $isHtml = ($args->format == FORMAT_HTML);
   $odx = 0;
 
   if( $args->type != $statusCode['not_run'] ) {
@@ -141,14 +135,10 @@ if (!is_null($metrics) and count($metrics) > 0) {
     $zipper = '';
     switch ($args->format) {
       case FORMAT_HTML:
-        $out[$odx]['testTitle'] = "<!-- " . sprintf("%010d", $exec['external_id']) . " -->";
+        // Plain title text; history/exec/edit become row actions
+        // (tl-dt-action) and external_id is the sort face (no HTML comment).
+        $out[$odx]['testTitle'] = '';
         $zipper = '';
-        if ($args->addOpAccess) {  
-          $out[$odx]['testTitle'] .= sprintf($links['full'],
-                                     $exec['tcase_id'],$exec['tcase_id'],$exec['tcversion_id'],
-                                     $exec['build_id'],$args->tplan_id,$exec['platform_id'],$exec['tcase_id']);
-          $zipper = '</a>';
-        }
       break;
 
       case FORMAT_XLS:
@@ -169,6 +159,30 @@ if (!is_null($metrics) and count($metrics) > 0) {
     $out[$odx]['testTitle'] .= $exec['full_external_id'] . ':' . 
                                $exec['name'] .$zipper;
 
+    if ($isHtml) {
+      $tcActions = array();
+      if ($args->addOpAccess) {
+        $tcActions = array(
+          array('id' => 'history', 'title' => $labels['execution_history'],
+                'icon' => 'fa-solid fa-clock-rotate-left',
+                'args' => array('tc_id' => $exec['tcase_id'])),
+          array('id' => 'exec', 'title' => $labels['execution'],
+                'icon' => 'fa-solid fa-play',
+                'args' => array('tc_id' => $exec['tcase_id'],
+                                'tcversion_id' => $exec['tcversion_id'],
+                                'build_id' => $exec['build_id'],
+                                'tplan_id' => $args->tplan_id,
+                                'platform_id' => $exec['platform_id'])),
+          array('id' => 'edit', 'title' => $labels['design'],
+                'icon' => 'fa-solid fa-pen-to-square',
+                'args' => array('tc_id' => $exec['tcase_id']))
+        );
+      }
+      $out[$odx]['testTitle'] = tlDataTable::cell($out[$odx]['testTitle'],
+        sprintf("%010d", $exec['external_id']), null, null, null, null, null,
+        count($tcActions) ? $tcActions : null);
+    }
+
     $out[$odx]['testVersion'] =  $exec['tcversion_number'];
     
     switch ($args->format) {
@@ -183,13 +197,15 @@ if (!is_null($metrics) and count($metrics) > 0) {
 
     // Insert order on out is CRITIC, because order is used on buildMatrix
     if($gui->show_platforms) {
-      $out[$odx]['platformName'] = $nameCache['platform'][$exec['platform_id']];
+      $pName = $nameCache['platform'][$exec['platform_id']];
+      $out[$odx]['platformName'] = $isHtml ? htmlspecialchars_decode($pName, ENT_QUOTES) : $pName;
     }
 
-    $out[$odx]['buildName'] = $nameCache['build'][$exec['build_id']];
+    $bName = $nameCache['build'][$exec['build_id']];
+    $out[$odx]['buildName'] = $isHtml ? htmlspecialchars_decode($bName, ENT_QUOTES) : $bName;
 
     // ------------------------------------------------------------------------
-    // verbose user  
+    // verbose user (plain text for HTML cells: tlDataTable escapes it)
     if( $args->type == $statusCode['not_run'] )
     {
       natsort($exec[$userAccessKey]);
@@ -198,7 +214,7 @@ if (!is_null($metrics) and count($metrics) > 0) {
       {
         if(isset($users,$vux))
         {
-           $zux[] = htmlspecialchars($users[$vux]);
+           $zux[] = $isHtml ? $users[$vux] : htmlspecialchars($users[$vux]);
         }
         else
         {
@@ -218,7 +234,9 @@ if (!is_null($metrics) and count($metrics) > 0) {
       {
         if(isset($users,$exec[$userAccessKey]))
         {
-           $out[$odx]['testerName'] = htmlspecialchars($users[$exec[$userAccessKey]]);
+           $out[$odx]['testerName'] = $isHtml
+             ? $users[$exec[$userAccessKey]]
+             : htmlspecialchars($users[$exec[$userAccessKey]]);
         }
         else
         {
@@ -227,14 +245,17 @@ if (!is_null($metrics) and count($metrics) > 0) {
         }
       }
     }
-    $out[$odx]['testerName'] = htmlspecialchars($out[$odx]['testerName']);
+    if(!$isHtml) {
+      $out[$odx]['testerName'] = htmlspecialchars($out[$odx]['testerName']);
+    }
     
     // -------------------------------------------------------------------------
     if( $args->type != $statusCode['not_run'] )
     {
       $out[$odx]['localizedTS'] = $exec['execution_ts'];
     }
-    $out[$odx]['notes'] = strip_tags($exec[$notesAccessKey]);
+    $notesText = strip_tags($exec[$notesAccessKey]);
+    $out[$odx]['notes'] = $isHtml ? html_entity_decode($notesText, ENT_QUOTES, 'UTF-8') : $notesText;
 
     if( $args->type != $statusCode['not_run'] )
     {
@@ -246,7 +267,10 @@ if (!is_null($metrics) and count($metrics) > 0) {
         {
           if(isset($cfOnExec[$execID][$cfID]) && !is_null($cfOnExec[$execID][$cfID]))
           {  
-            $out[$odx][$cfID] = $tcase_mgr->cfield_mgr->string_custom_field_value($cfOnExec[$execID][$cfID],null);
+            $cfHtml = $tcase_mgr->cfield_mgr->string_custom_field_value($cfOnExec[$execID][$cfID],null);
+            $out[$odx][$cfID] = $isHtml
+              ? html_entity_decode(strip_tags($cfHtml), ENT_QUOTES, 'UTF-8')
+              : $cfHtml;
           }  
           else
           {
@@ -262,6 +286,7 @@ if (!is_null($metrics) and count($metrics) > 0) {
       // (N on each platform).
       // ------------------------------------------------------------------------
       $bugString = '';
+      $bugLinks = array();
       if($gui->bugInterfaceOn && $exec['status'] != $statusCode['not_run']) 
       {
         $bugSet = get_bugs_for_exec($db, $its, $exec['executions_id'],array('id','summary'));
@@ -280,6 +305,12 @@ if (!is_null($metrics) and count($metrics) > 0) {
             }
           break;  
 
+          case FORMAT_HTML:
+            $bugCell = buildStatusBugCell($bugSet);
+            $bugString = $bugCell['text'];
+            $bugLinks = $bugCell['links'];
+          break;
+
           default:
             foreach($bugSet as $bug) 
             {
@@ -289,7 +320,9 @@ if (!is_null($metrics) and count($metrics) > 0) {
         }
         unset($bugSet);    
       }
-      $out[$odx]['bugString'] = $bugString;
+      $out[$odx]['bugString'] = ($isHtml && count($bugLinks))
+        ? tlDataTable::cell($bugString, null, null, null, null, null, null, null, $bugLinks)
+        : $bugString;
     }
     $odx++;
   }
@@ -536,11 +569,11 @@ function buildMatrix($dataSet, &$args, $platforms, $options = array(), $customFi
   $l18n = init_labels(array('assigned_to' => null,'platform' => null, 'th_date' => null,
                             'th_build' => null));
 
-
-
+  $isHtml = ($options['format'] == FORMAT_HTML);
   $columns = array();
   $columns[] = array('title_key' => 'title_test_suite_name', 'width' => 80, 'type' => 'text');
-  $columns[] = array('title_key' => 'title_test_case_title', 'width' => 80, 'type' => 'text');
+  $columns[] = array('title_key' => 'title_test_case_title', 'width' => 80,
+                     'type' => $isHtml ? 'actions' : 'text');
   $columns[] = array('title_key' => 'version', 'width' => 30);
   if ($options['show_platforms'])
   {
@@ -570,22 +603,21 @@ function buildMatrix($dataSet, &$args, $platforms, $options = array(), $customFi
 
     if ($options['bugInterfaceOn'])
     {
-      $columns[] = array('title_key' => 'th_bugs_id_summary', 'type' => 'text');
+      $columns[] = array('title_key' => 'th_bugs_id_summary', 'type' => $isHtml ? 'links' : 'text');
     }
   }
 
 
-  if ($options['format'] == FORMAT_HTML)
+  if ($isHtml)
   {
-
     // IMPORTANT DEVELOPMENT NOTICE
     // columns and dataSet are deeply related this means that inside
     // dataSet order has to be identical that on columns or table will be a disaster
     //
-    $matrix = new tlExtTable($columns, $dataSet, 'tl_table_results_by_status');
+    $matrix = new tlDataTable($columns, $dataSet, 'tl_table_results_by_status');
     
-    //if not run report: sort by test suite
-    //blocked, failed report: sort by platform (if enabled) else sort by date
+    // not run report: sort by assigned to
+    // failed, blocked report: sort by platform (if enabled) else sort by date
     $sort_name = 0;
     if ($options['status_not_run']) 
     {
@@ -598,7 +630,8 @@ function buildMatrix($dataSet, &$args, $platforms, $options = array(), $customFi
     
     $matrix->setSortByColumnName($sort_name);
     $matrix->setGroupByColumnName($l18n['th_build']);
-
+    $matrix->addCustomBehaviour('actions', array('render' => 'rowActions'));
+    $matrix->addCustomBehaviour('links', array('render' => 'links'));
     $matrix->addCustomBehaviour('text', array('render' => 'columnWrap'));
     
     //define table toolbar
@@ -608,6 +641,7 @@ function buildMatrix($dataSet, &$args, $platforms, $options = array(), $customFi
   }
   else
   {
+    require_once('tlHTMLTable.class.php');
     $matrix = new tlHTMLTable($columns, $dataSet, 'tl_table_results_by_status');
   }
   return $matrix;
@@ -615,31 +649,61 @@ function buildMatrix($dataSet, &$args, $platforms, $options = array(), $customFi
 
 
 /**
+ * Build the Bugs cell faces from the tracker interface HTML links.
+ * Plain text is used for display/sort/filter; anchors become safe links
+ * ({href, text, title}) for the 'links' renderer (never raw HTML in a cell).
  *
+ * @param array $bugSet rows returned by get_bugs_for_exec()
+ * @return array array('text' => string, 'links' => array)
  */
-function featureLinks($lbl,$img)
+function buildStatusBugCell($bugSet)
 {
   $links = array();
+  $texts = array();
+  foreach ((array)$bugSet as $bug)
+  {
+    $html = (is_array($bug) && isset($bug['link_to_bts'])) ? $bug['link_to_bts'] : $bug;
+    $parsed = parseStatusBugHtml($html);
+    if ($parsed['text'] !== '') { $texts[] = $parsed['text']; }
+    foreach ($parsed['links'] as $link) { $links[] = $link; }
+  }
+  return array('text' => implode(' | ', $texts), 'links' => $links);
+}
 
-  // %s => test case id
-  $links['exec_history'] = '<a href="javascript:openExecHistoryWindow(%s);" >' .
-                       '<img title="' . $lbl['execution_history'] . '" ' .
-                       'src="' . $img['history_small'] . '" /></a> ';
+function parseStatusBugHtml($html)
+{
+  $html = trim((string)$html);
+  $out = array('text' => '', 'links' => array());
+  if ($html === '') { return $out; }
 
-  // tcase_id,tcversion_id,build_id,tplan_id,platform_id
-  $links['exec'] = '<a href="javascript:openExecutionWindow(%s,%s,%s,%s,%s);" >' .
-             '<img title="' . $lbl['execution'] .'" ' .
-             'src="' . $img['exec_icon'] . '" /></a> ';
+  $old = libxml_use_internal_errors(true);
+  $dom = new DOMDocument();
+  $loaded = $dom->loadHTML('<meta http-equiv="Content-Type" content="text/html; charset=utf-8">' .
+                           '<div id="tl-bug-cell">' . $html . '</div>');
+  libxml_clear_errors();
+  libxml_use_internal_errors($old);
 
-  // %s => test case id
-  $links['edit'] = '<a href="javascript:openTCEditWindow(%s);" >' .
-          '<img title="' . $lbl['design'] . '" '. 
-            'src="' . $img['edit_icon'] . '" /></a> ';
+  $root = $loaded ? $dom->getElementById('tl-bug-cell') : null;
+  if (!$root) {
+    $out['text'] = trim(preg_replace('/\s+/', ' ', strip_tags($html)));
+    return $out;
+  }
 
-
-  $links['full'] = $links['exec_history'] . $links['exec'] . $links['edit'];
-
-  return $links;
+  $out['text'] = trim(preg_replace('/\s+/', ' ', $root->textContent));
+  foreach ($root->getElementsByTagName('a') as $a) {
+    $href = trim($a->getAttribute('href'));
+    if ($href === '') { continue; }
+    $parts = parse_url($href);
+    $scheme = isset($parts['scheme']) ? strtolower($parts['scheme']) : '';
+    if ($scheme !== '' && $scheme !== 'http' && $scheme !== 'https') { continue; }
+    $label = trim(preg_replace('/\s+/', ' ', $a->textContent));
+    if ($label === '') { $label = $href; }
+    $link = array('href' => $href, 'text' => $label);
+    $title = trim($a->getAttribute('title'));
+    if ($title !== '') { $link['title'] = $title; }
+    $out['links'][] = $link;
+  }
+  return $out;
 }
 
 

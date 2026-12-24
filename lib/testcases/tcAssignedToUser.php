@@ -8,13 +8,12 @@
  */
 require_once("../../config.inc.php");
 require_once("common.php");
-require_once("exttable.class.php");
+require_once("dttable.class.php");
 
 testlinkInitPage($db);
 $templateCfg = templateConfiguration();
 
 $smarty = new TLSmarty();
-$imgSet = $smarty->getImages();
 
 $args = init_args($db);
 $gui = initializeGui($db,$args);
@@ -32,9 +31,6 @@ $gui->resultSet = $tcase_mgr->get_assigned_to_user(
   $tplan_param, $opt, $filters);
 
 $doIt = !is_null($gui->resultSet);
-
-// will work only on standard exec status
-$exec = getQuickExecCfg($gui,$imgSet,$statusGui->status_code);
 
 $tables = tlObjectWithDB::getDBTables(array('nodes_hierarchy','executions','tcversions'));
 
@@ -89,59 +85,68 @@ if( $doIt )
       	
       	if ($args->show_user_column) 
       	{
-          if($tcase['user_id'] > 0 &&  isset($args->userSet[$tcase['user_id']]))
-          {
-            $current_row[] = htmlspecialchars($args->userSet[$tcase['user_id']]['login']);
-          }
-          else
-          {
-            $current_row[] = '';
-          }  
+          $current_row[] = ($tcase['user_id'] > 0 && isset($args->userSet[$tcase['user_id']]))
+                           ? $args->userSet[$tcase['user_id']]['login'] : '';
       	}
       
-      	$current_row[] = htmlspecialchars($tcase['build_name']);
-      	$current_row[] = htmlspecialchars($tcase['tcase_full_path']);
+      	$current_row[] = $tcase['build_name'];
+      	$current_row[] = $tcase['tcase_full_path'];
 
-        // create linked icons
-        $ekk = $elk = $exec_link = '';
+        // The old history/edit/exec icons were javascript: links inside the cell.
+        // They are now safe row actions (tl-dt-action); the quick exec icons set
+        // the hidden form fields and submit the table form (same POST as before).
         $canExec = $hasExecRight == 'yes';
         if($execCfg->exec_mode->tester == 'assigned_to_me')
         {
           $canExec = $canExec && ($tcase['user_id'] == $_SESSION['userID']);
         }  
 
+        $actions = array();
         if($canExec)
         {  
-          $ekk = sprintf($exec['common'],$tplan_id,$tcase['platform_id'],$tplan_id,$tcase['build_id'],
-                         $tplan_id,$tcversion_id,$tplan_id);
-          
-          $elk = sprintf($exec['passed'],$tplan_id) . $ekk . '&nbsp;' . sprintf($exec['failed'],$tplan_id ) . $ekk . '&nbsp;' . 
-                 sprintf($exec['blocked'],$tplan_id) . $ekk;
-
-          $exec_link = "<a href=\"javascript:openExecutionWindow(" .
-                       "{$tcase_id},{$tcversion_id},{$tcase['build_id']}," .
-                       "{$tcase['testplan_id']},{$tcase['platform_id']},'{$whoiam}');\">" .
-                       "<img title=\"{$gui->l18n['execution']}\" src=\"{$imgSet['exec_icon']}\" /></a> ";
+          $quickIcons = array('passed' => 'fa-solid fa-circle-check',
+                              'failed' => 'fa-solid fa-circle-xmark',
+                              'blocked' => 'fa-solid fa-ban');
+          foreach($quickIcons as $quickKey => $quickIcon)
+          {
+            $actions[] = array('id' => 'quick_exec', 'title' => $gui->l18n['quick_' . $quickKey],
+                               'icon' => $quickIcon,
+                               'args' => array('tplan_id' => $tplan_id,
+                                               'platform_id' => $tcase['platform_id'],
+                                               'build_id' => $tcase['build_id'],
+                                               'tcversion_id' => $tcversion_id,
+                                               'result' => $statusGui->status_code[$quickKey]));
+          }
+          $actions[] = array('id' => 'exec', 'title' => $gui->l18n['execution'],
+                             'icon' => 'fa-solid fa-play',
+                             'args' => array('tc_id' => $tcase_id,
+                                             'tcversion_id' => $tcversion_id,
+                                             'build_id' => $tcase['build_id'],
+                                             'tplan_id' => $tcase['testplan_id'],
+                                             'platform_id' => $tcase['platform_id'],
+                                             'whoiam' => $whoiam));
         }
-       
-        $exec_history_link = "<a href=\"javascript:openExecHistoryWindow({$tcase_id});\">" .
-                             "<img title=\"{$gui->l18n['execution_history']}\" src=\"{$imgSet['history_small']}\" /></a> ";
-        
-        
-        $edit_link = "<a href=\"javascript:openTCEditWindow({$tcase_id});\">" .
-                     "<img title=\"{$gui->l18n['design']}\" src=\"{$imgSet['edit_icon']}\" /></a> ";
-        
-        $current_row[] = "<!-- " . sprintf("%010d", $tcase['tc_external_id']) . " -->" . $elk . $exec_history_link .
-                         $exec_link . $edit_link . htmlspecialchars($tcase['prefix']) . $gui->glueChar . 
-                         $tcase['tc_external_id'] . " : " . htmlspecialchars($tcase['name']) .
-                         sprintf($gui->l18n['tcversion_indicator'],$tcase['version']);
+        $actions[] = array('id' => 'history', 'title' => $gui->l18n['execution_history'],
+                           'icon' => 'fa-solid fa-clock-rotate-left',
+                           'args' => array('tc_id' => $tcase_id));
+        $actions[] = array('id' => 'edit', 'title' => $gui->l18n['design'],
+                           'icon' => 'fa-solid fa-pen-to-square',
+                           'args' => array('tc_id' => $tcase_id));
+
+        $tcaseName = $tcase['prefix'] . $gui->glueChar . 
+                     $tcase['tc_external_id'] . " : " . $tcase['name'] .
+                     sprintf($gui->l18n['tcversion_indicator'],$tcase['version']);
+        $current_row[] = tlDataTable::cell($tcaseName, sprintf("%010d", $tcase['tc_external_id']),
+                                           null, null, null, null, null, $actions);
 
         if ($show_platforms) {
-          $current_row[] = htmlspecialchars($tcase['platform_name']);
+          $current_row[] = $tcase['platform_name'];
         }
         
         if ($gui->priority_enabled) {
-          $current_row[] = "<!-- " . $tcase['priority'] . " -->" . $gui->priority[priority_to_level($tcase['priority'])];
+          $level = priority_to_level($tcase['priority']);
+          $current_row[] = tlDataTable::cell($gui->priority[$level], null, $gui->priority[$level],
+                                             null, null, null, $level);
         }
         
         $leOptions = array('getSteps' => 0);
@@ -151,17 +156,20 @@ if( $doIt )
         if (!$status) {
           $status = $statusGui->status_code['not_run'];
         }
-        $current_row[] = $statusGui->definition[$status];
+        $statusDef = $statusGui->definition[$status];
+        $current_row[] = tlDataTable::cell($statusDef['text'], null, $statusDef['text'], null, null,
+                                           array('value' => $statusDef['value'],
+                                                 'cssClass' => $statusDef['cssClass']));
 
         if ($args->show_user_column) 
         {
-            $current_row[] = htmlspecialchars($lexec[$tcversion_id]['tester_login']);
+            $current_row[] = (string)$lexec[$tcversion_id]['tester_login'];
         }
 
 
                     
         // need to check if we are using the right timestamp                      
-        $current_row[] = htmlspecialchars($tcase['creation_ts']) . 
+        $current_row[] = $tcase['creation_ts'] . 
                          " (" . get_date_diff($tcase['creation_ts']) . ")";
         
         $rows[] = $current_row;
@@ -184,25 +192,46 @@ if( $doIt )
 		// add test plan id to table id
 		$table_id .= $tplan_id;
 		
-		$matrix = new tlExtTable($columns, $rows, $table_id);
-		$matrix->title = $gui->l18n['testplan'] . ": " . htmlspecialchars($gui->tplanNames[$tplan_id]['name']);
+		$matrix = new tlDataTable($columns, $rows, $table_id);
+		$matrix->title = $gui->l18n['testplan'] . ": " . $gui->tplanNames[$tplan_id]['name'];
 		
 		// default grouping by first column, which is user for overview, build otherwise
 		$matrix->setGroupByColumnName(lang_get($columns[0]['title_key']));
-		
-		// make table collapsible if more than 1 table is shown and surround by frame
-		if (count($tplanSet) > 1) {
-			$matrix->collapsible = true;
-			$matrix->frame = true;
-		}
 		
 		// define toolbar
 		$matrix->showToolbar = true;
 		$matrix->toolbarExpandCollapseGroupsButton = true;
 		$matrix->toolbarShowAllColumnsButton = true;
+		$matrix->allowMultiSort = true;
 		
 		$matrix->setSortByColumnName($sortByColumn);
 		$matrix->sortDirection = 'DESC';
+
+		// row actions, status and priority renderers/sorters (G1)
+		$matrix->addCustomBehaviour('actions', array('render' => 'rowActions'));
+		$matrix->addCustomBehaviour('status', array('render' => 'status', 'sort' => 'byCodeOrder'));
+		$matrix->addCustomBehaviour('priority', array('render' => 'codeLabel', 'sort' => 'byLabelOrder'));
+
+		$resultsCfg = config_get('results');
+		$statusLabels = array();
+		foreach($resultsCfg['status_label'] as $verboseStatus => $labelKey) {
+			if (isset($resultsCfg['status_code'][$verboseStatus])) {
+				$statusLabels[$resultsCfg['status_code'][$verboseStatus]] = $labelKey;
+			}
+		}
+		$statusOrder = array();
+		foreach(array_keys($resultsCfg['status_label_for_exec_ui']) as $order => $verboseStatus) {
+			if (isset($resultsCfg['status_code'][$verboseStatus])) {
+				$statusOrder[$resultsCfg['status_code'][$verboseStatus]] = $order;
+			}
+		}
+		$matrix->maps['status_label'] = $statusLabels;
+		$matrix->maps['status_order'] = $statusOrder;
+		$matrix->maps['prio_label'] = array(HIGH => 'high_priority',
+		                                    MEDIUM => 'medium_priority',
+		                                    LOW => 'low_priority');
+		$matrix->maps['prio_order'] = array(LOW => 1, MEDIUM => 2, HIGH => 3);
+
 		$gui->tableSet[$tplan_id] = $matrix;
 	}
 }
@@ -341,7 +370,7 @@ function getColumnsDefinition($dbHandler,$tplan_id,$optionalColumns)
   
   $colDef[] = array('title_key' => 'build', 'width' => 80);
   $colDef[] = array('title_key' => 'testsuite', 'width' => 130);
-  $colDef[] = array('title_key' => 'testcase', 'width' => 130);
+  $colDef[] = array('title_key' => 'testcase', 'width' => 130, 'type' => 'actions');
 
   $platforms = $tplan_mgr->getPlatforms($tplan_id,array('outputFormat' => 'map'));
   if( ($show_plat = !is_null($platforms)) )
@@ -352,11 +381,20 @@ function getColumnsDefinition($dbHandler,$tplan_id,$optionalColumns)
   if ($optionalColumns['priority']) 
   {
     $sortByCol = $labels['priority'];
-    $colDef[] = array('title_key' => 'priority', 'width' => 50, 'filter' => 'ListSimpleMatch', 
+    $colDef[] = array('title_key' => 'priority', 'width' => 50, 'type' => 'priority',
+                      'filter' => 'list',
                       'filterOptions' => array($labels['low_priority'],$labels['medium_priority'],$labels['high_priority']));
   }
   
-  $colDef[] = array('title_key' => 'status', 'width' => 50, 'type' => 'status');
+  $statusFilterOptions = array();
+  $resultsCfg = config_get('results');
+  foreach($resultsCfg['status_label_for_exec_ui'] as $verboseStatus => $labelKey) {
+    if (isset($resultsCfg['status_code'][$verboseStatus])) {
+      $statusFilterOptions[] = lang_get($labelKey);
+    }
+  }
+  $colDef[] = array('title_key' => 'status', 'width' => 50, 'type' => 'status',
+                    'filter' => 'list', 'filterOptions' => $statusFilterOptions);
   if($optionalColumns['user'])
   {
     $colDef[] = array('title_key' => 'tester', 'width' => 80);
@@ -461,22 +499,4 @@ function getStatusGuiCfg()
   return $ret;
 }
 
-/**
- * ATTENTION: xx.value is strongly related to HTML input names on tcAssignedToUser.tpl
- */
-function getQuickExecCfg($gui,$imgSet,$statusCode)
-{
-  $qexe['passed'] = "<img title=\"{$gui->l18n['quick_passed']}\" src=\"{$imgSet['exec_passed']}\" " .
-                    " onclick=\"result_%s.value='{$statusCode['passed']}';"; 
 
-
-  $qexe['failed'] = "<img title=\"{$gui->l18n['quick_failed']}\" src=\"{$imgSet['exec_failed']}\" " .
-                    " onclick=\"result_%s.value='{$statusCode['failed']}';"; 
-
-  $qexe['blocked'] = "<img title=\"{$gui->l18n['quick_blocked']}\" src=\"{$imgSet['exec_blocked']}\" " .
-                    " onclick=\"result_%s.value='{$statusCode['blocked']}';"; 
-
-  $qexe['common'] = 'pxi_%s.value=%s;bxi_%s.value=%s;tcvx_%s.value=%s;fog_%s.submit();" /> ';
-
-  return $qexe;  
-}

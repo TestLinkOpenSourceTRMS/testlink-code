@@ -10,16 +10,40 @@ Purpose: smarty template - view test case in test specification
 {include file="inc_head.tpl" openHead='yes'}
 
 {foreach from=$gui->tableSet key=idx item=matrix name="initializer"}
-  {$tableID="table_$idx"}
   {if $smarty.foreach.initializer.first}
     {$matrix->renderCommonGlobals()}
-    {include file="inc_ext_js.tpl" bResetEXTCss=1}
-    {include file="inc_ext_table.tpl"}
+    {if $matrix instanceof tlDataTable}
+        {include file="inc_dt_table.tpl"}
+    {/if}
   {/if}
-  {$matrix->renderHeadSection($tableID)}
+  {$matrix->renderHeadSection()}
 {/foreach}
 
-{include file="bootstrap.inc.tpl"} 
+<script type="text/javascript">
+document.addEventListener('tl-dt-action', function (e) {
+  var d = e.detail || {}, a = d.args || {};
+  if (d.action === 'quick_exec' && a.tplan_id !== undefined) {
+    var form = document.forms['fog_' + a.tplan_id];
+    if (!form) { return; }
+    var fields = {};
+    fields.result = a.result;
+    fields.pxi = a.platform_id;
+    fields.bxi = a.build_id;
+    fields.tcvx = a.tcversion_id;
+    for (var k in fields) {
+      var el = document.getElementById(k + '_' + a.tplan_id);
+      if (el) { el.value = fields[k]; }
+    }
+    form.submit();
+  } else if (d.action === 'exec' && a.tc_id !== undefined) {
+    openExecutionWindow(a.tc_id, a.tcversion_id, a.build_id, a.tplan_id, a.platform_id, a.whoiam);
+  } else if (d.action === 'history' && a.tc_id !== undefined) {
+    openExecHistoryWindow(a.tc_id);
+  } else if (d.action === 'edit' && a.tc_id !== undefined) {
+    openTCEditWindow(a.tc_id);
+  }
+});
+</script>
 </head>
 
 {$this_template_dir=$smarty.template|dirname}

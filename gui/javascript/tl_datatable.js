@@ -393,7 +393,7 @@
       var i = parseInt($el.attr('data-col'), 10), v = $.trim($el.val() || '');
       if ($el.attr('data-list')) {
         self.dt.column(i).search(v ? '^' + escRegExp(v) + '$' : '', true, false);
-      } else if ($el.attr('data-numeric')) {
+      } else if ($el.attr('data-numeric') === '1') {
         // numeric filter: match rows whose numeric sort face satisfies "<n", ">n", ">=n", "<=n" or "n"
         if (!v) { self.dt.column(i).search(''); self.dt.draw(); return; }
         var m = /^([<>]=?|=)?(.*)$/.exec(v), op = m[1] || '', n = parseFloat(m[2]);

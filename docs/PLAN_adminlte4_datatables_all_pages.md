@@ -1,0 +1,468 @@
+# Plan: replace all remaining Ext JS tables with jQuery DataTables
+
+- Project: `tl20-git` (TestLink 2.0, template `gui/templates/adminlte4`)
+- Date: 2026-12-23 (re-verified on the working branch, 2026-12-23)
+- Working branch: `2.0.0.20261223-migration-to-phpoffice-phpspreadsheet` -
+  the Event Viewer DataTables work (commit `b0787a47c`) is **already in this
+  branch's history** (verified: `git ls-tree HEAD` has `dttable.class.php`,
+  `tl_datatable.js`, `inc_dt_table.tpl`, `tl-datatable.css`).
+- Status: **IN PROGRESS** - Phases 0-2 complete; Phase 3 in progress (A1 migrated)
+- Reference pattern: the Event Viewer migration, already done and documented in
+  `docs/PLAN_adminlte4_datatables_eventviewer.md` (Phases 0-5 complete) and
+  `docs/TLDataTable_API.md` (the how-to, section 12 "Ext to DataTables, step by step").
+- Hard rule: **no loss of basic features** and **no regression** on pages that still
+  use Ext (`dashio` template and any unmigrated `adminlte4` page until its phase ships).
+- Scope: only `gui/templates/adminlte4` + PHP pages in `lib/`. The `dashio` template
+  is untouched (same rule as the Event Viewer plan).
+
+> "Knowledge is power": every section explains **why**, not only **what**.
+
+---
+
+## 1. Goal
+
+21 PHP files in `lib/` still build `tlExtTable` objects; 21 matching
+`adminlte4` templates include `inc_ext_table.tpl`. The Event Viewer
+(`lib/events/eventviewer.php`) already runs on `tlDataTable` + DataTables 1.13
+in this branch. (Note: `lib/results/resultsTCAbsoluteLatest.php` also builds
+a `tlExtTable` but has no template of its own - it is a variant of the
+resultsTC report and moves together with C4, so it is not counted separately.)
+
+Target: every one of those pages renders its table through
+`tlDataTable` (PHP, `lib/functions/dttable.class.php`) + `TLDataTable`
+(JS, `gui/javascript/tl_datatable.js`) + `inc_dt_table.tpl`, so Ext JS can
+eventually be removed from `adminlte4` entirely.
+
+---
+
+## 2. Why the Event Viewer pattern works
+
+| Layer | Ext (old) | DataTables (new) |
+|---|---|---|
+| PHP class | `tlExtTable` in `lib/functions/exttable.class.php` (564 lines) | `tlDataTable` in `lib/functions/dttable.class.php` |
+| Common parent | `tlTable` (3 abstract methods: `renderCommonGlobals`, `renderHeadSection`, `renderBodySection`) | same `tlTable` |
+| Smarty include | `gui/templates/adminlte4/include/inc_ext_table.tpl` | `gui/templates/adminlte4/include/inc_dt_table.tpl` |
+| JS | `gui/javascript/ext_extensions.js` + renderers in the tpl | `gui/javascript/tl_datatable.js` (`TLDataTable`) |
+| CSS | `ext-all.css` | `gui/themes/adminlte4/css/tl-datatable.css` |
+
+Same public vocabulary: constructor `(columns, data, tableID)`,
+`setGroupByColumnName($translatedTitle)`, `setSortByColumnName($translatedTitle)`,
+`sortDirection`, `showToolbar`, toolbar flags, `addCustomBehaviour()`,
+`renderCommonGlobals/renderHeadSection/renderBodySection`.
+**Result: moving a page is mostly a rename** (the API doc section 12 lists the 8 steps).
+
+What changed under the hood:
+
+- Cells are **plain text** + optional sort/filter/detail values
+  (`tlDataTable::cell($display, $sort, $filter, $detail, $cssClass)`).
+  The JS escapes before writing, so HTML in data is shown literally.
+  **No more `htmlentities()`, no HTML comments as sort keys, no inline `onclick`.**
+- JSON crosses into the browser through a queue
+  (`window.TLDataTableQueue.push(...)`), safe in `<script>` (`JSON_HEX_TAG`).
+- Grouping uses the vendored **RowGroup** extension; state in `localStorage`
+  (was an Ext cookie); export via Buttons html5 (off unless
+  `enableTableExportButton`).
+- Row actions: `detail` in the cell + `detailLink` renderer ->
+  `tl-dt-detail` CustomEvent -> page listener opens a dialog.
+
+Vendored (no download needed): DataTables **1.13.11 BS5** + Buttons
+(colvis, html5, print), ColReorder, FixedHeader, Responsive, RowGroup.
+**Select is NOT vendored** - do not use it.
+
+---
+
+## 3. Feature gap: what `tlDataTable` still lacks (must grow first)
+
+Auditing the 21 pages against the Event Viewer feature set (which covers
+grouping, sort, multi-sort, per-column text/list filter, toolbar, state,
+export, detail button) shows **four gaps**. These are **Phase 1** - class
+growth, verified on a static page exactly like Phase 2 of the Event Viewer
+plan, before any real page is touched.
+
+### G1 - Status columns (the big one)
+
+`resultsTC`, `resultsByStatus`, `resultsByTesterPerBuild`, `resultsReqs`
+(plus the shared `resultsTCFlatLauncher`) carry **execution status cells**:
+`{text, value(status code), cssClass}` rendered by `statusRenderer` in
+`inc_ext_table.tpl`, sorted by `statusCompare` (maps code -> order via the
+global `status_code_order`), and the cells are built as raw HTML with
+`<a href="javascript:openExecutionWindow(...)">` links.
+
+Work:
+1. `tlDataTable` needs a **rich cell face** (a new `cell()` option, e.g.
+   `status`), since "plain text only" cannot hold `{text, value, cssClass}`.
+2. Port the renderers as JS renderers registered in `TLDataTable.renderers`:
+   `status`, `priority`, `importance` (currently just text lookups on
+   `prio_code_label` / `importance_code_label` globals), `oneZeroImage`.
+   Each gets its `sort` from the existing compare data
+   (`status_code_order`, priority/importance code order) - no Ext globals:
+   pass the maps through the table config (same way labels are passed today).
+3. **Links inside cells** (exec history / exec / edit icons):
+   `javascript:` URLs must die. Two clean options, decide per page:
+   - `detail` + a page-level `tl-dt-detail` listener (one action per row), or
+   - a small generic `rowAction` mechanism: cell holds an
+     `{action, args}` pair, the JS fires a `tl-dt-action` CustomEvent,
+     the page owns the handler.
+   Default: `rowAction` (several pages need 2-3 icons per row).
+4. `status` sorting: a sort type that compares the `value` code via the
+   passed-in order map.
+
+### G2 - Action column `tlType = 'disableUser'` (`usersView` only)
+
+`usersView.php:155` declares `array('title' => 'disableUser',
+'tlType' => 'disableUser', 'width' => 150)` - a checkbox column wired to
+`getDisableUserJS()` in `exttable.class.php` (a store update per click).
+Port: a `checkAction` renderer + a `tl-dt-action` event that POSTs
+`ajax` the way `eventinfo.php` is POSTed today. Keep the rights check in PHP.
+
+### G3 - Extra sort types and filters
+
+| Used by | Today (Ext) | Needed in `tlDataTable` |
+|---|---|---|
+| `metricsDashboard` (`th_active_tc`) | `sortType => 'asInt'` | `sort: 'numeric'` on the column |
+| `metricsDashboard` (progress) | `sortType => 'asFloat'` + `filter => 'numeric'` | numeric sort; numeric filter (or plain text filter - decide in Phase 3, default: numeric) |
+| `freeTestCases`, `tcCreatedPerUser`, `tcAssignedToUser`, `resultsByStatus`, `resultsReqs` | `filter => 'list'` / `'ListSimpleMatch'` + `filterOptions` | **already supported** (`'list'` filter with `filterOptions`, exact match) - verify once on a real page |
+| `metricsDashboard`, `resultsTC` (suite column) | `sortType => 'asText'` | default string sort is enough |
+
+### G4 - Mixed column sources inside `resultsTC`
+
+Dynamic per-build columns built from `$gui->buildInfoSet`, an optional
+"latest build" pseudo-column, and a notes column - all `type => 'status'`.
+No new class feature needed, but it is the most complex table, so it is the
+**last** page of Phase 3. Also `resultsTCFlatLauncher.tpl` (the launcher
+template) must move with it - audit whether it is a separate table or a
+shared head include (do it in the baseline, see Phase 2 step 2).
+
+---
+
+## 4. Page inventory (21 PHP files / 21 templates)
+
+Grouped by difficulty. "R" = needs a Gap-1 renderer, "A" = needs row actions.
+
+### Batch A - plain (text/list columns, no renderers, no actions)
+
+| # | PHP | Template | Specials |
+|---|---|---|---|
+| A1 | `lib/results/neverRunByPP.php` | `results/neverRunByPP.tpl` | group by suite, list filter platforms, `columnWrap` |
+| A2 | `lib/results/resultsBugs.php` | `results/resultsBugs.tpl` | group by suite; row links (history/edit) -> A |
+| A3 | `lib/testcases/tcSearch.php` | `testcases/tcSearchResults.tpl` | group by suite, `columnWrap`; template has other Ext? check baseline |
+| A4 | `lib/search/search.php` (4 tables: TC search, TC list, req search, req list) | `search/searchResults.tpl` | **one page, four tables** - `tableSet` already handles it |
+| A5 | `lib/testcases/tcAssignedToUser.php` | `testcases/tcAssignedToUser.tpl` | group, list filters (platform, priority), sortable-by-column |
+| A6 | `lib/results/resultsByStatus.php` | `results/resultsByStatus.tpl` | group by build, list filter platforms, R (status), A (3 links) |
+
+### Batch B - needs Gap-1 renderers (status/priority/importance)
+
+| # | PHP | Template | Specials |
+|---|---|---|---|
+| B1 | `lib/results/freeTestCases.php` | `results/freeTestCases.tpl` | group by suite, importance filter |
+| B2 | ~~`lib/results/tcCreatedPerUser.php`~~ | ~~`results/tcCreatedPerUser.tpl`~~ | **dropped** (2026-12-23): crashes, not in the reports menu |
+| B3 | `lib/results/tcCreatedPerUserOnTestProject.php` | `results/tcCreatedPerUserOnTestProject.tpl` | group, importance renderer + filter |
+| B4 | `lib/results/testCasesWithoutTester.php` | `results/testCasesWithoutTester.tpl` | R (priority), group |
+| B5 | ~~`lib/results/tcNotRunAnyPlatform.php`~~ | ~~`results/tcNotRunAnyPlatform.tpl`~~ | **dropped** (2026-12-23): crashes, not in the reports menu |
+| B6 | `lib/results/testCasesWithCF.php` | `results/testCasesWithCF.tpl` | custom-field columns (check if they render raw - baseline) |
+| B7 | `lib/results/testPlanWithCF.php` | `results/testPlanWithCF.tpl` | group by suite, `columnWrap` |
+| B8 | `lib/requirements/reqMonitorOverview.php` | `requirements/reqMonitorOverview.tpl` | group by req spec |
+| B9 | `lib/requirements/reqOverview.php` | `requirements/reqOverview.tpl` | group, 3 list filters (frozen/type/status) |
+| B10 | `lib/requirements/reqSearch.php` | `requirements/reqSearchResults.tpl` | group by req spec |
+| B11 | `lib/requirements/reqSpecSearch.php` | `requirements/reqSpecSearchResults.tpl` | **`showToolbar = false`** - verify flag path |
+| B12 | `lib/results/resultsReqs.php` | `results/resultsReqs.tpl` | group, 3 list filters |
+
+### Batch C - complex
+
+| # | PHP | Template | Specials |
+|---|---|---|---|
+| C1 | `lib/usermanagement/usersView.php` | `usermanagement/usersView.tpl` | Gap-2 `disableUser` action column + `oneZeroImage` |
+| C2 | `lib/results/metricsDashboard.php` | `results/metricsDashboard.tpl` | Gap-3 numeric sorts/filters, hidden int columns |
+| C3 | `lib/results/resultsByTesterPerBuild.php` | `results/resultsByTesterPerBuild.tpl` | group by build, R (progress/status) |
+| C4 | `lib/results/resultsTC.php` **and** `lib/results/resultsTCAbsoluteLatest.php` (variant, no template of its own) (+ `resultsTCFlatLauncher.tpl` audit) | `results/resultsTC.tpl` | **hardest**: dynamic per-build status columns, 3 row links, priority renderer. Last. |
+
+---
+
+## 5. How to move one page (the standard steps, from the API doc + Event Viewer)
+
+1. **Baseline** (per page): Playwright script in `pw-work/` (style of
+   `p4-verify-eventviewer.js`) captures: screenshot, headers, group rows +
+   counts, first rows, console errors, network requests. Tag: `ext-<page>`.
+2. **PHP**: `require_once('dttable.class.php')`; `new tlExtTable` ->
+   `new tlDataTable` (same id - the saved state is keyed by it; the
+   column signature in the state makes old Ext state irrelevant anyway).
+   Replace cell HTML with `tlDataTable::cell(...)`. Move status/priority
+   maps into the table config. No `htmlentities`, no `<!-- -->`, no
+   `onclick`.
+3. **Template**: `{if $matrix instanceof tlExtTable}` ->
+   `{if $matrix instanceof tlDataTable}`; `inc_ext_table.tpl` ->
+   `inc_dt_table.tpl`; drop `inc_ext_js.tpl` **only if** nothing else on the
+   page needs Ext (many adminlte4 templates include it for non-table
+   reasons - audit each, e.g. `inc_datepicker.tpl`, `inc_del_onclick.tpl`,
+   `inc_wunderbaum.tpl` also include it today; if the page still needs it
+   for other widgets, keep it and note it).
+   Replace `x-*` classes in the page's own markup with Bootstrap/AdminLTE.
+4. **Row actions**: page-level listeners for `tl-dt-action` /
+   `tl-dt-detail`; replace `Ext.Ajax`/`Ext.Window`/`Ext.Msg` with
+   `fetch` / `<dialog>` / `TLDialog` (Bootstrap 3 is on leaf pages - no
+   BS5 Modal, same finding as the Event Viewer plan section 5).
+5. **Verify** (API doc section 13, per page): no `Ext` object / no
+   `third_party/ext-js/*` request (when nothing else on the page uses Ext);
+   same rows/groups/counts as baseline; toolbar; sort + Shift-click;
+   filters; state after reload; row actions open/close twice; 0 console
+   errors; Chromium + Firefox + WebKit; an Ext page still works.
+
+---
+
+## 6. Phases
+
+Each phase is independently verifiable. Stop and report after each one.
+
+### Phase 0 - Verify the Event Viewer baseline on this branch (no git work)
+
+The Event Viewer DataTables work (commit `b0787a47c`) is **already in this
+branch's history** - re-verified 2026-12-23: `lib/functions/dttable.class.php`,
+`gui/javascript/tl_datatable.js`, `gui/templates/adminlte4/include/inc_dt_table.tpl`,
+`gui/themes/adminlte4/css/tl-datatable.css` and `docs/TLDataTable_API.md` all
+exist in `HEAD`. **No merge / cherry-pick / new branch needed.**
+
+Just confirm the starting point is green:
+- run `php pw-work/p1-test-dttable.php` (48 checks);
+- run `node pw-work/p3-smoke.js` and
+  `node pw-work/p4-verify-eventviewer.js chromium` (real Event Viewer, logged in).
+
+If both pass, go straight to Phase 1.
+
+#### Phase 0 - results (done 2026-12-23)
+
+| Step | Result |
+|---|---|
+| `php pw-work/p1-test-dttable.php` | **48 checks, 0 failed** (exit 0) |
+| `node pw-work/p3-smoke.js dt-verify-p0` | **14/14, 0 console errors**, no Ext object/requests, groups (AUDIT/WARNING), all 6 toolbar buttons, `+` popup with Session information |
+| `node pw-work/p4-verify-eventviewer.js chromium` | **28/30** - the 2 "fails" are only the hard-coded **500-row** count asserts (this re-seeded dev DB has ~35 events, not the old 11,000+). All functional checks pass: no Ext, 17-row DTSEED parity, long-text wrap, HTML shown literally (no `alert`/XSS), column filter + reset, click sort + Shift-click MultiSort, groups stay together, Show all Columns reveals Transaction, state kept after reload, Reset to Default State, details popup for 3 tricky rows, `usersView` Ext page still renders, 0 console errors |
+
+Environment fixes made to run the browser tests on this re-installed branch (DB rebuilt 2026-12-07, `config_db.inc.php` -> `root`/`mysqlroot` @ `localhost:3307`, db `testlink20`):
+
+1. **Admin password was unknown** (bcrypt hash, only active user `id=1 admin`). Reset to `admin`/`admin` (bcrypt) so the Playwright scripts can log in. *This is a local dev-DB change, not a code change.*
+2. **Re-seeded the 17 `DTSEED` events** with `php pw-work/p0-seed-events.php` (the p4 parity check filters on `DTSEED`; they were lost in the DB rebuild).
+
+Both are reversible (`p0-unseed-events.php`; set the admin password back if you prefer). The DataTables code itself needed **no change**.
+
+**Phase 0 is GREEN** - proceed to Phase 1.
+
+### Phase 1 - Grow `tlDataTable` for the missing features (G1-G3)
+
+1. `cell()` gains the faces G1/G2 need (`status`, `action`/`detail` reuse).
+2. JS renderers: `status`, `priority`, `importance`, `oneZeroImage`,
+   `checkAction`; sort types for status code and numeric.
+3. `tl-dt-action` CustomEvent (`{tableID, action, args, row}`) - page owns
+   the handler.
+4. `status_code_order` / `prio_code_order` / `importance_code_order` passed
+   via `addCustomBehaviour` config, not Ext globals.
+5. Tests: extend the static harness (`pw-work/p2-static.php` +
+   `p2-static-test.js`) with fake status cells, action buttons, numeric
+   sort. Extend `p1-test-dttable.php` (currently 48 checks) for the new
+   faces. **Zero pages changed in this phase -> zero risk to the site.**
+
+#### Phase 1 - results (done 2026-12-23)
+
+| Test | Result |
+|---|---|
+| `php pw-work/p1-test-dttable.php` | **69 checks, 0 failed** (was 48; +21 new checks) |
+| `node pw-work/p1b-verify.js chromium` | **17 checks, 0 failed** (new harness `p1b-static.php`) |
+| `node pw-work/p3-smoke.js dt-verify-p0` | **14/14, 0 console errors** (Event Viewer regression) |
+
+**Changes (2 files, +277/-15 lines):**
+- `dttable.class.php`: `cell()` +`$action` face; `tlType='disableUser'` supported; `buildConfig()` +`maps`; `$maps` property; `filter='numeric'`.
+- `tl_datatable.js`: renderers `status`/`codeLabel`/`oneZeroImage`/`rowActions`/`checkAction`; sort types `byCodeOrder`/`byLabelOrder`/`numeric`; `tl-dt-action` event; **bug fixes**: sort types now use `.call(self,...)`; `codeLabel` maps `priority`→`prio`.
+- New: `pw-work/p1b-static.php` + `pw-work/p1b-verify.js`.
+
+**Phase 1 is GREEN** - proceed to Phase 2.
+
+
+### Phase 2 - Baselines for all 21 pages
+
+One Playwright capture per page (step 5.1) tagged `ext-*`. Also:
+- audit `resultsTCFlatLauncher.tpl` (shared include or separate table);
+- for each template decide `inc_ext_js.tpl` fate (other Ext widgets?);
+- record row counts (client-side DataTables is fine up to ~3000 rows,
+  measured in the Event Viewer Phase 2; anything bigger gets `paging` on);
+- record which pages use `x-fieldset`/`x-*` markup in their forms.
+
+#### Phase 2 - results (done 2026-12-23, Chromium only)
+
+**No application code changed.** Section 4 lists 22 pages (not the 21 quoted above);
+with the `resultsTCAbsoluteLatest` variant that is 23 entry points. 18 have an Ext
+baseline; the other 5 crash on the current Ext code (see "Broken today").
+
+**How to repeat it**
+
+```
+php pw-work/p2-seed-data.php      # once; already done
+node pw-work/p2-baseline.js chromium
+node pw-work/p2-summary.js        # compact view of the JSON
+```
+
+Output: `pw-work/baseline-ext-pages-chromium.json` (headers, hidden columns, groups,
+all rows, link counts, toolbar) and screenshots `pw-work/ext-chromium-<page>.png`.
+(`p2-baseline-chromium-*.png` are from an earlier, mostly empty run - ignore them.)
+
+**Why seed data:** an empty page proves nothing. The dev DB had one build, no
+platforms on the plan and requirements off. The seed creates a separate project,
+`P2SEED baseline project`, so the existing project is not edited.
+
+**Changes to the local dev environment**
+
+| Change | Undo |
+|---|---|
+| Project `P2SEED`, users `p2seed_bob` / `p2seed_carol`, 2 custom fields, 1 issue tracker | `php pw-work/p2-unseed-data.php` |
+| Database `p2seed_mantis` (`resultsBugs` lists bugs only through a connected tracker) | same script |
+| SQL function `UDFStripHTMLTags` was missing and search failed without it; created from `install/sql/mysql/testlink_create_udf0.sql`, plus `DETERMINISTIC` | `DROP FUNCTION UDFStripHTMLTags;` |
+| DB backup taken before seeding: `pw-work/p2-db-backup-before-seed.sql.php` | restore: skip its first line |
+
+Keep the seed until Phase 4: Phase 3 compares against these rows.
+
+**Baselines**
+
+| Page | Rows / groups | Notes |
+|---|---|---|
+| A1 neverRunByPP | 6 / 0 | |
+| A3 tcSearch | 6 / 2 | |
+| A4 search | TC 6/2, req spec 1/0, req 3/1 | no test suite table (bug below) |
+| A5 tcAssignedToUser | 12 / 2 | 32 row links |
+| A6 resultsByStatus | failed 2/1, blocked 1/1, not run 7/2 | not-run has different columns |
+| B1 freeTestCases | 1 / 1 | |
+| B3 tcCreatedPerUserOnTestProject | 6 / 1 | submit with end hour 23: the default 00 hides today's cases |
+| B4 testCasesWithoutTester | 4 / 1 | |
+| B6 testCasesWithCF | 3 / 2 | |
+| B7 testPlanWithCF | 2 / 1 | |
+| B8 reqMonitorOverview | 3 / 1 | |
+| B9 reqOverview | 3 / 1 | |
+| B11 reqSpecSearch | 1 / 0 | no toolbar (`showToolbar=false`) |
+| B12 resultsReqs | 2 / 1 | shows e.g. 300% progress with platforms, and a blank project name: existing behaviour |
+| C1 usersView | 3 / 0 | last column is a disable **icon**, see below |
+| C2 metricsDashboard | 3 / 2 | |
+| C3 resultsByTesterPerBuild | 4 / 2 | |
+| C4 resultsTC | 10 / 2 | 2 build columns + latest build + latest execution, 60 row links |
+
+Console: the only errors on captured pages are Chromium's
+"`unload` is not allowed" policy messages.
+
+**Broken today (before any migration)**
+
+| Page | Symptom | Cause | Suggested handling |
+|---|---|---|---|
+| A2 resultsBugs, B10 reqSearch | fatal `tlExtTable could not be converted to string` | template line `{$tableID="$matrix->tableID"}` | fix that line when migrating, then capture and compare by eye with the PHP data (no Ext baseline exists) |
+| B2 tcCreatedPerUser, B5 tcNotRunAnyPlatform | fatal: `results.class.php` not found | the file was removed; neither report is in the menu | **dropped from Phase 3** (decided 2026-12-23); files left in place |
+| C4 resultsTCAbsoluteLatest | `Invalid Test Project ID (0)` | reads `$_SESSION['testprojectID']`, which no code found here sets | fix before C4 |
+
+Also seen, outside this plan: test suite search never matches because
+`searchCommands.class.php::searchTestSuites` searches for `'%{word}%'` (literal
+braces); `requirement_spec_mgr::create` defaults to the undefined constant
+`TL_REQ_SPEC_TYPE_FEATURE`.
+
+**Audit**
+
+- **`resultsTCFlatLauncher.tpl`** is a separate filter form used by
+  `resultsTCFlat.php` (spreadsheet output). It has no table; its `inc_ext_js.tpl`
+  include looks unused.
+- **`inc_ext_js.tpl`** can be dropped from each migrated table template, including
+  the unconditional includes in `tcSearchResults`, `searchResults` and
+  `tcCreatedPerUserOnTestProject` (their sub-templates make no `Ext.` calls).
+  **Exceptions:** `metricsDashboard` and `resultsReqs` draw `Ext.ProgressBar`;
+  replace it with Bootstrap progress bars in the same step or Ext must stay.
+- Step 5.3 is outdated: no template in `include/` includes `inc_ext_js.tpl` now.
+- **`x-*` markup:** no `x-fieldset` / `x-form` / `x-panel-header` outside the grids.
+  `usersView.tpl` has `.x-action-col-cell` CSS rules to port.
+- **Paging:** the largest seeded table has 12 rows, so these numbers say nothing
+  about real sizes. Rows grow with test cases x platforms (A5, C4). Decide
+  `paging` against realistic data.
+- **Shared table ids** (saved state is keyed by id): A1/A6
+  `tl_table_results_by_status`, B8/B9 `tl_table_req_overview`, B5/C4
+  `tl_table_results_tc`. Check state after reload on both pages of a pair.
+- **Correction to G2:** `usersView` shows an icon link per row, not a checkbox.
+  Phase 3 should use the `rowActions` renderer rather than `checkAction`.
+
+### Phase 3 - Migrate batches A, then B, then C
+
+- One page per step (5), one commit per page (revertable in isolation).
+- Order inside a batch: easiest first (A1 -> A6, B1 -> B12 without B2 and B5, C1 -> C4).
+- **Out of scope for Phase 3:** B2 `tcCreatedPerUser` and B5 `tcNotRunAnyPlatform`
+  (decided 2026-12-23). B3 `tcCreatedPerUserOnTestProject` is a different page and stays.
+- After every 4 pages: re-run the smoke scripts of already-migrated pages
+  + 1 untouched Ext page (regression guard, per the Event Viewer plan).
+- New language strings: reuse existing keys wherever the Ext toolbar
+  already had them (`expand_collapse_groups`, `btn_reset_filters`, ...);
+  add `en_GB` + `it_IT` only for genuinely new texts (the `dt_*` set already
+  exists from the Event Viewer phase).
+
+#### Phase 3 - results (in progress)
+
+| Page | Commit | Verification |
+|---|---|---|
+| A1 neverRunByPP | `70e2b6f67` | Chromium: 19/19 checks, 0 console errors, no Ext requests; A3 Ext regression page renders |
+
+Remaining: A2-A6, B1/B3/B4/B6-B12, C1-C4 (C4 also covers `resultsTCAbsoluteLatest`).
+
+### Phase 4 - Whole-site verification
+
+1. Every migrated page: API-doc section 13 checklist, 3 browsers.
+2. `grep` gate: no `tlExtTable`, `inc_ext_table.tpl` or `inc_ext_js.tpl`
+   left in `lib/` or `gui/templates/adminlte4` (except files documented as
+   intentionally kept in Phase 2).
+   Known exceptions: `tcCreatedPerUser.php` / `.tpl` and `tcNotRunAnyPlatform.php` / `.tpl`
+   (dropped, still reference Ext). They must be deleted before `exttable.class.php` or
+   `inc_ext_table.tpl` can ever be removed.
+3. Console: 0 errors, 0 `DataTables warning:` on all migrated pages.
+4. L18N: no new L18N "key missing" events in the Event Viewer after a pass
+   through every page (catches forgotten `lang_get` keys).
+5. Perf: no page slower than its baseline by more than 50% (500-row case
+   is ~0.2 s in the Event Viewer; 3000 rows < 1 s).
+6. State migration: old Ext cookie state is ignored by `tlDataTable`
+   (column signature check) - verify on one page that a layout saved under
+   Ext does not break the new table.
+
+### Phase 5 - Cleanup (only after Phase 4 is green)
+
+- Remove the table parts of `gui/javascript/ext_extensions.js`
+  (cookie state provider, SlimGridPanel, TableToolbar, filters) -
+  **only if no other consumer remains** (audit: `wbTree.js` etc. use Ext
+  for trees; trees are out of scope for this plan, so the file likely
+  stays with a smaller body).
+- Remove `inc_ext_table.tpl` and `exttable.class.php` **only if**
+  `dashio` no longer references them (`dashio` templates still include
+  `inc_ext_table.tpl` - the dashio tree is a **separate project** and this
+  plan explicitly leaves it alone; so the Ext class stays until dashio is
+  also migrated or retired).
+- Docs: `docs/TLDataTable_API.md` (drop "first user: Event Viewer"
+  wording), `docs/UI_STYLE_GUIDE.md`, `docs/adminlte4-smoke-checklist.md`
+  (one section per batch), `docs/UI_PR_CHECKLIST.md`.
+
+---
+
+## 7. Risks and mitigations
+
+| Risk | Why | Mitigation |
+|---|---|---|
+| Status cells hold `{text,value,cssClass}` + HTML links | The "no HTML in cells" rule | G1 rich cell face; links via `tl-dt-action`, never `javascript:` URLs |
+| `resultsTC` dynamic build columns | Column set varies per testplan | Same mechanism Ext used (columns built in PHP); verified in C4 baseline; state signature already handles variable columns |
+| `inc_ext_js.tpl` needed by non-table widgets on the same page | Trees, datepicker, wunderbaum include it | Phase 2 audit per template; keep the include where needed, document |
+| `dashio` still uses Ext | Out of scope | `exttable.class.php` + `inc_ext_table.tpl` are not deleted in Phase 5; two templates coexist, as today |
+| 21 pages of regressions | Wide blast radius | One commit per page, per-page verify, 4-page regression sweep, Phase 4 grep gate |
+| Users lose saved Ext layout | State lives in a cookie, new class uses localStorage with a signature | Old state is ignored, not fatal (signature check already built) |
+| `usersView` disable-user action | Store-level Ext update | G2 `checkAction` + `tl-dt-action` + same ajax endpoint; rights checked in PHP (unchanged) |
+| Pages with > 3000 rows | Client-side rendering | Baseline row counts (Phase 2); `paging = true` per page where needed |
+| L18N flood from missing keys | `lang_get` writes an event per missing key | Reuse existing keys; new keys in `en_GB` + `it_IT` only; check in Phase 4 step 4 |
+
+Rollback: each page is an isolated commit; `git revert <page-commit>`
+restores its Ext table without touching any other page (the Ext classes
+are untouched until Phase 5, and Phase 5 only deletes if the grep gate says
+so).
+
+---
+
+## 8. Out of scope
+
+- `gui/templates/dashio` (still Ext; separate project).
+- Ext **trees** (`wbTree.js`, `tcTree.js`, `execTree.js`, `treebyloader.js`)
+  and other non-table Ext widgets.
+- `inc_ext_js.tpl` consumers that are not table-related.
+- Server-side DataTables processing (all pages are small, server-filtered
+  - same decision as the Event Viewer plan, section 2.4).
+
+

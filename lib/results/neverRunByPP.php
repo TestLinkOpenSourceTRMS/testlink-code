@@ -25,7 +25,7 @@ require_once('common.php');
 require_once('displayMgr.php');
 require_once('spreadsheetMail.php');
 require_once('users.inc.php');
-require_once('exttable.class.php');
+require_once('dttable.class.php');
 require_once('exec.inc.php'); // used for bug string lookup
 
 // IMPORTANT NOTICE/WARNING about XLS generation
@@ -78,6 +78,7 @@ if( $args->doAction == 'result' &&
   $out = array();
   $pathCache = $topCache = $levelCache = null;
   $nameCache = initNameCache($gui);
+ 
 
   $odx = 0;
   foreach($metrics as &$elem) {  
@@ -105,8 +106,11 @@ if( $args->doAction == 'result' &&
     $zipper = '';
     switch($args->format) {
       case FORMAT_HTML:
-        $out[$odx]['testTitle'] = "<!-- " . 
-          sprintf("%010d", $elem['external_id']) . " -->";
+        // Plain text (tlDataTable escapes and shows it as-is); the sort face
+        // is the external_id (replaces the Ext HTML-comment sort key).
+        // The cell() is built AFTER the .= below: concatenating text onto an
+        // array cell would stringify it to "Array" (PHP 8) and destroy the faces.
+        $out[$odx]['testTitle'] = '';
         $zipper = '';
       break;
 
@@ -127,6 +131,10 @@ if( $args->doAction == 'result' &&
     // See IMPORTANT NOTICE/WARNING about XLS generation
     $out[$odx]['testTitle'] .= $elem['full_external_id'] . ':' . 
                                $elem['name'] . $zipper;
+    if( $args->format == FORMAT_HTML ) {
+      $out[$odx]['testTitle'] = tlDataTable::cell($out[$odx]['testTitle'],
+                                                  $elem['tcase_id']);
+    }
 
     // Insert order on out is CRITIC, because order is used on buildMatrix
     if($gui->show_platforms) {
@@ -326,11 +334,13 @@ function buildMailCfg(&$guiObj) {
 }
 
 /**
- * Builds ext-js rich table to display matrix results
+ * Builds the table to display matrix results
+ * (tlDataTable = jQuery DataTables in the adminlte4 template; the XLS
+ * path still uses tlHTMLTable, so that class is loaded on demand only).
  *
  * @param map dataSet: data to be displayed on matrix
  *
- * return tlExtTable
+ * return tlDataTable (HTML) | tlHTMLTable (XLS)
  *
  */
 function buildMatrix($dataSet, &$args, $platforms, $options = array(), $customFieldColumns = null) {
@@ -347,19 +357,16 @@ function buildMatrix($dataSet, &$args, $platforms, $options = array(), $customFi
   }
 
   if ($options['format'] == FORMAT_HTML) {
-
-    // IMPORTANT DEVELOPMENT NOTICE
-    // columns and dataSet are deeply related this means that inside
-    // dataSet order has to be identical that on columns or table will be a disaster
-    //
-    $matrix = new tlExtTable($columns, $dataSet, 'tl_table_results_by_status');
+    $matrix = new tlDataTable($columns, $dataSet, 'tl_table_results_by_status');
     
     //if not run report: sort by test suite
     //blocked, failed report: sort by platform (if enabled) else sort by date
     $sort_name = 0;
     $sort_name = $options['show_platforms'] ? $l18n['platform'] : '';
     
-    $matrix->setSortByColumnName($sort_name);
+    if ('' !== $sort_name) {
+      $matrix->setSortByColumnName($sort_name);
+    }
     $matrix->addCustomBehaviour('text', array('render' => 'columnWrap'));
     
     //define table toolbar
@@ -367,6 +374,7 @@ function buildMatrix($dataSet, &$args, $platforms, $options = array(), $customFi
     $matrix->toolbarExpandCollapseGroupsButton = true;
     $matrix->toolbarShowAllColumnsButton = true;
   } else {
+    require_once('table.class.php');
     $matrix = new tlHTMLTable($columns, $dataSet, 'tl_table_results_by_status');
   }
   return $matrix;

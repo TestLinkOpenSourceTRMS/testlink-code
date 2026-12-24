@@ -3,7 +3,7 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
 
 show Test Results and Metrics
 @filesource	neverRunByPP.tpl
-
+Table: tlDataTable (jQuery DataTables), see lib/functions/dttable.class.php
 *}
 
 {lang_get var="labels"
@@ -16,9 +16,8 @@ show Test Results and Metrics
 {foreach from=$gui->tableSet key=idx item=matrix name="initializer"}
   {if $smarty.foreach.initializer.first}
     {$matrix->renderCommonGlobals()}
-    {if $matrix instanceof tlExtTable}
-        {include file="inc_ext_js.tpl" bResetEXTCss=1}
-        {include file="inc_ext_table.tpl"}
+    {if $matrix instanceof tlDataTable}
+        {include file="inc_dt_table.tpl"}
     {/if}
   {/if}
   {$matrix->renderHeadSection()}

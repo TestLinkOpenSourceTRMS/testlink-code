@@ -2300,6 +2300,12 @@ function getSettingsAndFilters(&$argsObj) {
                         $_REQUEST[$prop] : null;
     }
 
+    // openExecutionWindow() (popup) sends setting_build, setting_platform
+    if (is_null($argsObj->$prop) && isset($settings[$prop]) &&
+        isset($_REQUEST[$cacheKey])) {
+      $argsObj->$prop = $_REQUEST[$cacheKey];
+    }
+
     if(isset($isNumeric[$prop])) {
       $argsObj->$prop = intval($argsObj->$prop);              
     }  

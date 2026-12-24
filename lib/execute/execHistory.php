@@ -18,6 +18,9 @@ $templateCfg = templateConfiguration();
 
 $tcase_mgr = new testcase($db);
 $args = init_args();
+if (0==$args->tproject_id) {
+  $args->tproject_id = getTestProjectIDByNode($db,$args->tcase_id);
+}
 $gui = new stdClass();
 $gui->exec_cfg = config_get('exec_cfg');
 

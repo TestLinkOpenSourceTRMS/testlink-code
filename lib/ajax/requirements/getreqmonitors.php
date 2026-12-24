@@ -22,6 +22,7 @@ if( !is_null($item_id) )
   $mon = $req_mgr->getReqMonitors($item_id,$opt);
   
   $ou = new stdClass();
-  $ou->data = $mon;
+  // no rows gives null, DataTables needs an array
+  $ou->data = (array)$mon;
 }
 echo json_encode($ou);

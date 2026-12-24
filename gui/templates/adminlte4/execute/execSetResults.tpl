@@ -137,11 +137,7 @@ file_upload_ko,pleaseOpenTSuite'}
                 multiple_show_hide('{$tsd_div_id_list}','{$tsd_hidden_id_list}',
                                    '{$tsd_val_for_hidden_list}');
               {/if}
-
-              {if $round_enabled}Nifty('div.exec_additional_info');{/if}
-              {if #ROUND_TC_SPEC#}Nifty('div.exec_test_spec');{/if}
-              {if #ROUND_EXEC_HISTORY#}Nifty('div.exec_history');{/if}
-              {if #ROUND_TC_TITLE#}Nifty('div.exec_tc_title');{/if}"
+"
       onUnload="storeWindowSize('TCExecPopup')">
 
 {if $gui->uploadOp != null }

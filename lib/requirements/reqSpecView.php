@@ -45,6 +45,9 @@ function init_args($dbH)
   $args->refreshTree = intval($args->refreshTree);
   
   if (0==$args->tproject_id) {
+    $args->tproject_id = getTestProjectIDByNode($dbH,$args->req_spec_id);
+  }
+  if (0==$args->tproject_id) {
     throw new Exception("Test Project ID can not be 0", 1);
   }
   $args->tproject_name = testproject::getName($dbH,$args->tproject_id);

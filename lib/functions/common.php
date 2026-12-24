@@ -395,6 +395,23 @@ function testlinkInitPage(&$db, $initProject = FALSE, $dontCheckSession = false,
 
 
 /**
+ * Test project that owns a node (requirement, req spec, revision, test case...).
+ * Popup pages use it when the caller did not send tproject_id.
+ *
+ * @return int test project id, 0 if $nodeID is not a valid id
+ */
+function getTestProjectIDByNode(&$db,$nodeID)
+{
+  $nodeID = intval($nodeID);
+  if ($nodeID <= 0) {
+    return 0;
+  }
+  $treeMgr = new tree($db);
+  return intval($treeMgr->getTreeRoot($nodeID));
+}
+
+
+/**
  * Redirect page to another one
  *
  * @param   string   URL of required page

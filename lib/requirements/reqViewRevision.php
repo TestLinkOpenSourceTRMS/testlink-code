@@ -37,6 +37,9 @@ function init_args(&$dbH) {
 	R_PARAMS($iParams,$args);
 	
 
+  if (0==$args->tproject_id) {
+    $args->tproject_id = getTestProjectIDByNode($dbH,$args->item_id);
+  }
   $args->tproject_name = testproject::getName($dbH,$args->tproject_id);
 
   $user = $_SESSION['currentUser'];

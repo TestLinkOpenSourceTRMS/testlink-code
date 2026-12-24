@@ -6,16 +6,13 @@
 <script language="JavaScript" 
         src="gui/javascript/expandAndCollapseFunctions.js" type="text/javascript"></script>
 
-{if #ROUND_EXEC_HISTORY# || #ROUND_TC_TITLE# || #ROUND_TC_SPEC#}
-  {$round_enabled=1}
-  <script language="JavaScript" src="{$basehref}gui/niftycube/niftycube.js" type="text/javascript"></script>
-{/if}
-
 <script language="JavaScript" type="text/javascript">
 var msg="{$labels.warning_delete_execution}";
 var import_xml_results="{$labels.import_xml_results}";
 </script>
 
+{* DP-4b: explicit ExtJS load, the exec panels need it *}
+{include file="inc_ext_js.tpl"}
 {include file="inc_del_onclick.tpl"}
 
 <script language="JavaScript" type="text/javascript">

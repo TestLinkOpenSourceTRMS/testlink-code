@@ -58,6 +58,9 @@ function init_args( &$reqMgr ) {
 
   $args->refreshTree = intval($args->refreshTree);
   if (0==$args->tproject_id) {
+    $args->tproject_id = getTestProjectIDByNode($reqMgr->db,$args->req_id);
+  }
+  if (0==$args->tproject_id) {
     throw new Exception("Bad Test Project ID", 1);
   }
 

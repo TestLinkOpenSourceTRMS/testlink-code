@@ -157,27 +157,29 @@
     return '<div class="tl-dt-wrap">' + btn + '<span class="tl-dt-text">' + esc(text) + '</span></div>';
   };
 
-  // A cell holding one or more action icons (cell.action = [{id,title,icon,cssClass,active}]).
+  // A cell holding one or more action icons (cell.action = [{id,title,icon,cssClass,active,label}]).
+  // An action with a 'label' is drawn as a text link AFTER the cell text (no icon).
   // Each icon is a real <button> that fires a 'tl-dt-action' CustomEvent on click - never a
   // javascript: URL. Used for the per-row history/exec/edit icons (G1) and the generic actions.
   renderers.rowActions = function (text, cell) {
     var list = faceArray(cell, 'action');
     if (!list || !list.length) { return esc(text); }
-    var html = '';
+    var html = '', after = '';
     for (var i = 0; i < list.length; i++) {
       var a = list[i];
       var icoCls = 'fa-solid fa-ellipsis';
       if (a.icon) { icoCls = a.icon; }
       if (a.cssClass) { icoCls += ' ' + a.cssClass; }
-      html += '<button type="button" class="btn btn-link btn-sm p-0 me-1 tl-dt-action" ' +
+      var btn = '<button type="button" class="btn btn-link btn-sm p-0 me-1 tl-dt-action" ' +
               'data-action="' + esc(a.id) + '" data-args="' + esc(JSON.stringify(a.args || {})) + '" ' +
               'data-row="' + (a.row === undefined ? '' : esc(a.row)) + '" ' +
               'title="' + esc(a.title || '') + '" aria-label="' + esc(a.title || a.id) + '">' +
-              '<i class="' + esc(icoCls) + '" aria-hidden="true"></i></button>';
+              (a.label ? esc(a.label) : '<i class="' + esc(icoCls) + '" aria-hidden="true"></i>') + '</button>';
+      if (a.label) { after += ' ' + btn; } else { html += btn; }
     }
     var txt = (text === undefined || text === null || String(text) === '')
               ? '' : '<span class="tl-dt-text">' + esc(text) + '</span>';
-    return '<div class="tl-dt-wrap tl-dt-actions">' + html + txt + '</div>';
+    return '<div class="tl-dt-wrap tl-dt-actions">' + html + txt + after + '</div>';
   };
 
   // An array of safe external links (cell.links = [{href, text, title}]): BTS/issue links

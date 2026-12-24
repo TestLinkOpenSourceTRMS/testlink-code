@@ -6,7 +6,7 @@
   the Event Viewer DataTables work (commit `b0787a47c`) is **already in this
   branch's history** (verified: `git ls-tree HEAD` has `dttable.class.php`,
   `tl_datatable.js`, `inc_dt_table.tpl`, `tl-datatable.css`).
-- Status: **IN PROGRESS** - Phases 0-2 complete; Phase 3 in progress (11 of 20 pages: A1-A6, B1, B3, B4, B6, B7 migrated)
+- Status: **IN PROGRESS** - Phases 0-2 complete; Phase 3 in progress (12 of 20 pages: A1-A6, B1, B3, B4, B6-B8 migrated)
 - Reference pattern: the Event Viewer migration, already done and documented in
   `docs/PLAN_adminlte4_datatables_eventviewer.md` (Phases 0-5 complete) and
   `docs/TLDataTable_API.md` (the how-to, section 12 "Ext to DataTables, step by step").
@@ -406,8 +406,9 @@ braces); `requirement_spec_mgr::create` defaults to the undefined constant
 | B4 testCasesWithoutTester | `d143aa6d1` | Chromium: 4 rows/1 group match baseline (visible cells), 8 action buttons (history+edit per row) replace 8 Ext links, edit popup opens archiveData with edit=testcase&id=…, history popup opens execHistory, priority list filter (Low/Medium/High), hidden grouped Test Suite column, toolbar Columns hint; no Ext/console errors |
 | B6 testCasesWithCF | `4eaa1f60b` | Chromium: 21/21 checks; 3 rows/2 build groups match baseline, status colors, dynamic custom-field columns, 9 action buttons (history/exec/edit) replace links, popups open; no Ext/console errors |
 | B7 testPlanWithCF | `bc971559e` | Chromium: 17/17 checks; 2 rows/1 group match baseline, dynamic custom-field columns, 2 edit action buttons replace links, edit popup opens archiveData; no Ext/console errors |
+| B8 reqMonitorOverview | `edb307b8c` | Chromium: 16/16 checks; 3 rows/1 group match baseline in the same order, edit popup opens reqView, monitor toggle posts and restores on the same requirement; no Ext/console errors. The old default sort named a missing column, so none is set |
 
-Remaining: B8-B12, C1-C4 (C4 also covers `resultsTCAbsoluteLatest`).
+Remaining: B9-B12, C1-C4 (C4 also covers `resultsTCAbsoluteLatest`).
 
 ### Phase 4 - Whole-site verification
 

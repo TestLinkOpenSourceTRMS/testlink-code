@@ -10,10 +10,15 @@
 - Reference pattern: the Event Viewer migration, already done and documented in
   `docs/PLAN_adminlte4_datatables_eventviewer.md` (Phases 0-5 complete) and
   `docs/TLDataTable_API.md` (the how-to, section 12 "Ext to DataTables, step by step").
-- Hard rule: **no loss of basic features** and **no regression** on pages that still
-  use Ext (`dashio` template and any unmigrated `adminlte4` page until its phase ships).
-- Scope: only `gui/templates/adminlte4` + PHP pages in `lib/`. The `dashio` template
-  is untouched (same rule as the Event Viewer plan).
+- Hard rule: **no loss of basic features** and **no regression** on unmigrated
+  `adminlte4` pages that still use Ext (until their phase ships).
+- **Decision (2026-12-24): `dashio` is no longer supported for the pages in this plan.**
+  Why: each page's PHP is shared by both themes, and it now builds a `tlDataTable`,
+  while the `dashio` templates only load a `tlExtTable`. Under `dashio` a migrated
+  page is therefore expected to show an empty table (read from the code, not run).
+  Accepted instead of adding a per-theme class switch to every page.
+- Scope: only `gui/templates/adminlte4` + PHP pages in `lib/`. The `dashio` templates
+  are not edited (and, per the decision above, not supported for these pages).
 
 > "Knowledge is power": every section explains **why**, not only **what**.
 
@@ -453,7 +458,7 @@ Remaining: B9-B12, C1-C4 (C4 also covers `resultsTCAbsoluteLatest`).
 | Status cells hold `{text,value,cssClass}` + HTML links | The "no HTML in cells" rule | G1 rich cell face; links via `tl-dt-action`, never `javascript:` URLs |
 | `resultsTC` dynamic build columns | Column set varies per testplan | Same mechanism Ext used (columns built in PHP); verified in C4 baseline; state signature already handles variable columns |
 | `inc_ext_js.tpl` needed by non-table widgets on the same page | Trees, datepicker, wunderbaum include it | Phase 2 audit per template; keep the include where needed, document |
-| `dashio` still uses Ext | Out of scope | `exttable.class.php` + `inc_ext_table.tpl` are not deleted in Phase 5; two templates coexist, as today |
+| `dashio` shows empty tables on migrated pages | Shared PHP now builds `tlDataTable`; `dashio` templates expect `tlExtTable` | **Accepted** (2026-12-24): `dashio` is not supported for these pages. `adminlte4` is the configured theme |
 | 21 pages of regressions | Wide blast radius | One commit per page, per-page verify, 4-page regression sweep, Phase 4 grep gate |
 | Users lose saved Ext layout | State lives in a cookie, new class uses localStorage with a signature | Old state is ignored, not fatal (signature check already built) |
 | `usersView` disable-user action | Store-level Ext update | G2 `checkAction` + `tl-dt-action` + same ajax endpoint; rights checked in PHP (unchanged) |
@@ -469,7 +474,8 @@ so).
 
 ## 8. Out of scope
 
-- `gui/templates/dashio` (still Ext; separate project).
+- `gui/templates/dashio` (still Ext; separate project; **not supported** for the
+  pages this plan migrates, decided 2026-12-24).
 - Ext **trees** (`wbTree.js`, `tcTree.js`, `execTree.js`, `treebyloader.js`)
   and other non-table Ext widgets.
 - `inc_ext_js.tpl` consumers that are not table-related.

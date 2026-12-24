@@ -44,8 +44,16 @@ class tlDataTable extends tlTable
   const JSON_FLAGS = JSON_INVALID_UTF8_SUBSTITUTE | JSON_HEX_TAG |
                      JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES;
 
-  /** keys a cell array may contain (anything else is dropped) */
-  const CELL_KEYS = 'display,sort,filter,detail,cssClass';
+  /**
+   * keys a cell array may contain (anything else is dropped).
+   *  - display/sort/filter/detail/cssClass: the Event Viewer faces (see cell()).
+   *  - status : array('value' => code, 'cssClass' => '...') for execution-status cells
+   *             (rendered/sorted by the 'status' column type, see buildMaps()).
+   *  - code   : the code shown via a label map ('priority'/'importance' column types).
+   *  - action : array of {id, title, icon, cssClass, active} for in-cell action icons
+   *             (each fires a 'tl-dt-action' event; no javascript: URLs, ever).
+   */
+  const CELL_KEYS = 'display,sort,filter,detail,cssClass,status,code,action';
 
   /**
    * Custom behaviour indexed by column type: array('render' => 'jsRendererName',
@@ -96,6 +104,14 @@ class tlDataTable extends tlTable
   /** Remember layout (sort, hidden columns, filters) in the browser (localStorage). */
   public $storeTableState = true;
 
+  /**
+   * Per-row CSS class (the Ext grid's "getRowClass"). A callback
+   * <code>function(array $row): string|null</code> called with each raw data row; the
+   * returned class is added to the <tr> (e.g. usersView colors a row by its role:
+   * 'roleCode' . role_id). null / '' = no extra class.
+   */
+  public $rowClass = null;
+
   /* ----- new options (do not exist in tlExtTable) ----- */
 
   /** One input per column in a second header row (the Ext "string" filter). */
@@ -110,6 +126,26 @@ class tlDataTable extends tlTable
 
   /** Let the user drag columns to reorder them (Ext had no such toolbar feature). */
   public $allowColumnReorder = false;
+
+  /**
+   * Label / order maps the browser renderers and sort types need (Phase 1 of the
+   * all-pages plan). The Ext table built these as ONE set of global JS variables
+   * (tlExtTable::buildCodeLabels()/buildCfg()); tlDataTable passes them per table,
+   * so a page that has several tables does not share or overwrite them. Only the
+   * keys you set are sent; empty/absent keys are omitted. Set from config, e.g.:
+   * <code>
+   *   $table->maps['status_label']  = $cfg['status_label'];        // code => lang label key
+   *   $table->maps['status_order']  = $order;                      // code => sort position
+   *   $table->maps['prio_label']    = $urgencyCfg['code_label'];   // code => lang label key
+   *   $table->maps['prio_order']    = array(3 => 3, 2 => 2, 1 => 1);
+   *   $table->maps['importance_label'] / ['importance_order'] ...
+   *   $table->maps['checked_img']   = $tlImages['checked'];        // img src for oneZeroImage
+   * </code>
+   * The PHP class localizes the *_label keys (lang_get) before sending, so the
+   * browser receives ready-to-show texts and numeric sort positions only.
+   * @see buildMaps()
+   */
+  public $maps = array();
 
 
   /**
@@ -155,15 +191,24 @@ class tlDataTable extends tlTable
    * @param string|null     $filter  value used by search/filter (null = same as display)
    * @param mixed|null      $detail  extra id carried by the cell (e.g. event id for a details button)
    * @param string|null     $cssClass optional CSS class for the cell content
+   * @param array|null      $status  execution status cell: array('value' => code, 'cssClass' => '...');
+   *                                 the 'status' column type renders/sorts it via the maps (see $maps)
+   * @param string|null     $code    code shown via a label map ('priority'/'importance' column types)
+   * @param array|null      $action  in-cell action icons; each array('id','title','icon','cssClass','active');
+   *                                 each icon fires a 'tl-dt-action' CustomEvent on click
    * @return array
    */
-  public static function cell($display, $sort = null, $filter = null, $detail = null, $cssClass = null)
+  public static function cell($display, $sort = null, $filter = null, $detail = null, $cssClass = null,
+                              $status = null, $code = null, $action = null)
   {
     $c = array('display' => $display);
     if (!is_null($sort))     { $c['sort'] = $sort; }
     if (!is_null($filter))   { $c['filter'] = $filter; }
     if (!is_null($detail))   { $c['detail'] = $detail; }
     if (!is_null($cssClass)) { $c['cssClass'] = $cssClass; }
+    if (!is_null($status))   { $c['status'] = is_array($status) ? $status : array('value' => $status); }
+    if (!is_null($code))     { $c['code'] = $code; }
+    if (!is_null($action))   { $c['action'] = array_values((array)$action); }
     return $c;
   }
 
@@ -179,7 +224,7 @@ class tlDataTable extends tlTable
     $rows = array();
     if (!is_null($this->data))
     {
-      foreach ($this->data as $row)
+      foreach ($this->data as $rowIdx => $row)
       {
         $row = array_values((array)$row);
         if (count($row) > $n)
@@ -195,6 +240,13 @@ class tlDataTable extends tlTable
         while (count($out) < $n)
         {
           $out[] = '';
+        }
+        if (is_callable($this->rowClass)) {
+          // a trailing marker cell the JS turns into a <tr> class (see tl_datatable.js).
+          // It is NOT a column: buildColumns() does not know about it, and the JS
+          // strips it before DataTables sees the row data.
+          $rc = trim((string)call_user_func($this->rowClass, (array)$this->data[$rowIdx]));
+          if ($rc !== '') { $out[] = array('__row' => $rc); }
         }
         $rows[] = $out;
       }
@@ -224,10 +276,11 @@ class tlDataTable extends tlTable
     $cols = array();
     foreach ($this->columns as $idx => $column)
     {
-      if (isset($column['tlType']))
+      // Ext special column types (tlType). 'disableUser' (usersView) becomes a
+      // checkbox action column; the others are not supported yet - fail loudly
+      // because a silently missing column is much harder to find.
+      if (isset($column['tlType']) && $column['tlType'] !== 'disableUser')
       {
-        // Ext special columns (e.g. 'disableUser' action column) are not ported yet.
-        // Fail loudly: a silently missing column is much harder to find.
         throw new Exception("tlDataTable: tlType '{$column['tlType']}' is not supported yet");
       }
 
@@ -240,13 +293,22 @@ class tlDataTable extends tlTable
                    'render' => null,
                    'sortType' => null,
                    'orderable' => !(isset($column['sortable']) && !self::isTrue($column['sortable'])),
-                   'hideable' => !(isset($column['hideable']) && !self::isTrue($column['hideable'])));
+                    'hideable' => !(isset($column['hideable']) && !self::isTrue($column['hideable'])),
+                    'action' => null);
 
       if (!is_null($def['type']) && isset($this->customBehaviour[$def['type']]))
       {
         $b = $this->customBehaviour[$def['type']];
         $def['render'] = isset($b['render']) ? $b['render'] : null;
         $def['sortType'] = isset($b['sort']) ? $b['sort'] : null;
+      }
+      // 'disableUser': a checkbox column. Its renderer reads cell.action; the
+      // rights check stays in PHP (usersView only adds the column when allowed).
+      if (isset($column['tlType']) && $column['tlType'] === 'disableUser')
+      {
+        $def['render'] = 'checkAction';
+        $def['orderable'] = false;
+        $def['action'] = array('id' => 'disableUser');
       }
 
       // filter: no value = string filter (same default as Ext); 'none' / false = no filter
@@ -274,6 +336,7 @@ class tlDataTable extends tlTable
   {
     $cfg = array('tableID' => $this->tableID,
                  'title' => $this->title,
+                 'maps' => $this->mapsArray(),
                  'groupBy' => ($this->groupByColumn === -1 || is_null($this->groupByColumn)) ? null : $this->groupByColumn,
                  'hideGroupedColumn' => (bool)$this->hideGroupedColumn,
                  'showGroupItemsCount' => (bool)$this->showGroupItemsCount,
@@ -295,6 +358,57 @@ class tlDataTable extends tlTable
                                     'resetFilters' => (bool)$this->toolbarResetFiltersButton,
                                     'export' => (bool)$this->showExportButton));
     return self::jsonEncode($cfg);
+  }
+
+  /**
+   * JSON of the label / order maps (see $maps). Only the keys that were set are
+   * sent; the *_label maps are localized here (lang_get) so the browser receives
+   * ready-to-show texts. Mirrors what tlExtTable emitted as global JS variables
+   * (buildCodeLabels()/buildCfg()), but scoped to THIS table.
+   *
+   *   status_label / prio_label / importance_label : code => localized text
+   *   status_order / prio_order / importance_order : code => sort position
+   *   checked_img                                   : image src (oneZeroImage)
+   */
+  public function buildMaps()
+  {
+    return self::jsonEncode($this->mapsArray());
+  }
+
+  /**
+   * The maps as a plain PHP array (localization already applied). buildConfig()
+   * embeds this directly so it is encoded exactly once with the rest of the config.
+   */
+  protected function mapsArray()
+  {
+    $m = array();
+    foreach ($this->maps as $key => $value)
+    {
+      if (is_null($value) || (is_array($value) && count($value) === 0) || $value === '')
+      {
+        continue;
+      }
+      if (substr($key, -6) === '_label')
+      {
+        // localize the label map (code => lang key -> code => text)
+        $out = array();
+        foreach ((array)$value as $code => $langKey)
+        {
+          $out[(string)$code] = is_string($langKey) && function_exists('lang_get') ? lang_get($langKey) : (string)$langKey;
+        }
+        $m[$key] = $out;
+      }
+      elseif (substr($key, -5) === '_order')
+      {
+        // keep the numeric sort positions (code => int)
+        $m[$key] = (array)$value;
+      }
+      else
+      {
+        $m[$key] = $value;
+      }
+    }
+    return $m;
   }
 
   /**
@@ -379,7 +493,17 @@ class tlDataTable extends tlTable
       {
         if (array_key_exists($k, $v) && !is_null($v[$k]))
         {
-          $c[$k] = is_scalar($v[$k]) ? $v[$k] : (string)json_encode($v[$k]);
+          // 'status' and 'action' hold arrays: keep them as real JSON objects
+          // (the browser reads cell.status.value / cell.action[i].id). Every other
+          // face is scalar; if one is not, encode it (defensive, never fatal).
+          if (($k === 'status' || $k === 'action') && is_array($v[$k]))
+          {
+            $c[$k] = $v[$k];
+          }
+          else
+          {
+            $c[$k] = is_scalar($v[$k]) ? $v[$k] : self::jsonEncode($v[$k]);
+          }
         }
       }
       return $c;

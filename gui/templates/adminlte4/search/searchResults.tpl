@@ -8,19 +8,39 @@ searchResults.tpl
 
 {include file="inc_head.tpl" openHead='yes'}
 {include file="inc_jsCheckboxes.tpl"}
-{include file="inc_ext_js.tpl" bResetEXTCss=1}
 
 {foreach from=$gui->tableSet key=idx item=matrix name="initializer"}
   {if $smarty.foreach.initializer.first}
     {$matrix->renderCommonGlobals()}
-    {if $matrix instanceof tlExtTable}
-        {include file="inc_ext_js.tpl" bResetEXTCss=1}
-        {include file="inc_ext_table.tpl"}
+    {if $matrix instanceof tlDataTable}
+        {include file="inc_dt_table.tpl"}
     {/if}
   {/if}
   {$matrix->renderHeadSection()}
 {/foreach}
 
+<script type="text/javascript">
+document.addEventListener('tl-dt-action', function (e) {
+  var d = e.detail || {}, a = d.args || {};
+  switch (d.action) {
+    case 'history':
+      if (a.tc_id !== undefined && a.tc_id !== null) { openExecHistoryWindow(a.tc_id); }
+      break;
+    case 'edit_tc':
+      if (a.tc_id !== undefined && a.tc_id !== null) { openTCEditWindow(a.tc_id, undefined, a.tproject_id); }
+      break;
+    case 'edit_ts':
+      if (a.id !== undefined && a.id !== null) { openTSEditWindow(a.id); }
+      break;
+    case 'edit_rs':
+      if (a.req_spec_id !== undefined && a.req_spec_id !== null) { openLinkedReqSpecWindow(a.req_spec_id); }
+      break;
+    case 'edit_req':
+      if (a.req_id !== undefined && a.req_id !== null) { openLinkedReqWindow(a.req_id); }
+      break;
+  }
+});
+</script>
 </head>
 
 <body>

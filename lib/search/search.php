@@ -17,7 +17,7 @@
  **/
 require_once("../../config.inc.php");
 require_once("common.php");
-require_once('exttable.class.php');
+require_once('dttable.class.php');
 testlinkInitPage($db);
 
 $templateCfg = templateConfiguration();
@@ -217,7 +217,7 @@ function buildTCExtTable($gui, $charset, $edit_icon, $history_icon)
     $columns = array();
     
     $columns[] = array('title_key' => 'test_suite');
-    $columns[] = array('title_key' => 'test_case', 'type' => 'text');
+    $columns[] = array('title_key' => 'test_case', 'type' => 'actions');
 
     $columns[] = array('title_key' => 'summary');
   
@@ -231,26 +231,28 @@ function buildTCExtTable($gui, $charset, $edit_icon, $history_icon)
     {
       $tcase_id = $item['testcase_id'];
       $rowData = [];
-      $rowData[] = htmlentities($gui->path_info[$tcase_id], ENT_QUOTES, $charset);
+      $rowData[] = $gui->path_info[$tcase_id];
       
-      // build test case link
-      $history_link = "<a href=\"javascript:openExecHistoryWindow({$tcase_id});\">" .
-                      "<img title=\"". lang_get('execution_history') . "\" src=\"{$history_icon}\" /></a> ";
-      
-      $edit_link = "<a href=\"javascript:openTCEditWindow({$tcase_id},undefined,{$tproject_id});\">" .
-                   "<img title=\"". lang_get('design') . "\" src=\"{$edit_icon}\" /></a> ";
+      $actions = array(
+        array('id' => 'history', 'title' => lang_get('execution_history'),
+              'icon' => 'fa-solid fa-clock-rotate-left',
+              'args' => array('tc_id' => $tcase_id)),
+        array('id' => 'edit_tc', 'title' => lang_get('design'),
+              'icon' => 'fa-solid fa-pen-to-square',
+              'args' => array('tc_id' => $tcase_id, 'tproject_id' => $tproject_id))
+      );
 
-      $tcaseName = htmlentities($gui->tcasePrefix, ENT_QUOTES, $charset) . 
+      $tcaseName = $gui->tcasePrefix . 
                    $item['tc_external_id'] . " [v" . $item['version'] . "]" . $titleSeparator .
-                   htmlentities($item['name'], ENT_QUOTES, $charset);
+                   $item['name'];
 
-      $rowData[] = $history_link . $edit_link . $tcaseName;
-      $rowData[] = ($designType == 'none' ? nl2br($item['summary']) : $item['summary']);
+      $rowData[] = tlDataTable::cell($tcaseName, null, null, null, null, null, null, $actions);
+      $rowData[] = $item['summary'];
 
       $matrixData[] = $rowData;
     }
     
-    $table = new tlExtTable($columns, $matrixData, 'tl_table_test_case_search');
+    $table = new tlDataTable($columns, $matrixData, 'tl_table_test_case_search');
     
     $table->setGroupByColumnName($labels['test_suite']);
     $table->setSortByColumnName($labels['test_case']);
@@ -261,7 +263,7 @@ function buildTCExtTable($gui, $charset, $edit_icon, $history_icon)
     $table->toolbarRefreshButton = false;
     $table->toolbarShowAllColumnsButton = false;
     
-    $table->addCustomBehaviour('text', array('render' => 'columnWrap'));
+    $table->addCustomBehaviour('actions', array('render' => 'rowActions'));
     $table->storeTableState = false;
   }
   return($table);
@@ -283,7 +285,7 @@ function buildTSExtTable($gui, $charset, $edit_icon, $history_icon)
                     'details' => lang_get('details'));
     $columns = array();
     
-    $columns[] = array('title_key' => 'test_suite', 'type' => 'text');
+    $columns[] = array('title_key' => 'test_suite', 'type' => 'actions');
     $columns[] = array('title_key' => 'details');
   
     // Extract the relevant data and build a matrix
@@ -291,19 +293,20 @@ function buildTSExtTable($gui, $charset, $edit_icon, $history_icon)
     
     foreach($gui->resultTestSuite as $result) 
     {
-     $edit_link = "<a href=\"javascript:openTSEditWindow({$result['id']});\">" .
-                   "<img title=\"". lang_get('design') . "\" src=\"{$edit_icon}\" /></a> ";
-  
+      $actions = array(
+        array('id' => 'edit_ts', 'title' => lang_get('design'),
+              'icon' => 'fa-solid fa-pen-to-square',
+              'args' => array('id' => $result['id']))
+      );
       $rowData = array();
       
-      $rowData[] = $edit_link . htmlentities($result['name'], ENT_QUOTES, $charset);
-  
-      $rowData[] = ($designType == 'none' ? nl2br($result['details']) : $result['details']);
+      $rowData[] = tlDataTable::cell($result['name'], null, null, null, null, null, null, $actions);
+      $rowData[] = $result['details'];
 
       $matrixData[] = $rowData;
     }
     
-    $table = new tlExtTable($columns, $matrixData, 'tl_table_test_suite_search');
+    $table = new tlDataTable($columns, $matrixData, 'tl_table_test_suite_search');
     
     $table->setSortByColumnName($labels['test_suite']);
     $table->sortDirection = 'DESC';
@@ -313,7 +316,7 @@ function buildTSExtTable($gui, $charset, $edit_icon, $history_icon)
     $table->toolbarRefreshButton = false;
     $table->toolbarShowAllColumnsButton = false;
     
-    $table->addCustomBehaviour('text', array('render' => 'columnWrap'));
+    $table->addCustomBehaviour('actions', array('render' => 'rowActions'));
     $table->storeTableState = false;
   }
   return $table;
@@ -335,7 +338,7 @@ function buildRSExtTable($gui, $charset, $edit_icon, $history_icon)
                     'scope' => lang_get('scope'));
     $columns = array();
     
-    $columns[] = array('title_key' => 'req_spec', 'type' => 'text');
+    $columns[] = array('title_key' => 'req_spec', 'type' => 'actions');
     $columns[] = array('title_key' => 'scope');
   
     // Extract the relevant data and build a matrix
@@ -343,20 +346,20 @@ function buildRSExtTable($gui, $charset, $edit_icon, $history_icon)
     
     foreach($gui->resultReqSpec as $result) 
     {
-     $edit_link = "<a href=\"javascript:openLinkedReqSpecWindow({$result['req_spec_id']});\">" .
-                   "<img title=\"". lang_get('design') . "\" src=\"{$edit_icon}\" /></a> ";
-  
+      $actions = array(
+        array('id' => 'edit_rs', 'title' => lang_get('design'),
+              'icon' => 'fa-solid fa-pen-to-square',
+              'args' => array('req_spec_id' => $result['req_spec_id']))
+      );
       $rowData = array();
       
-      $rowData[] = $edit_link . 
-                   htmlentities($result['name'] . "[r{$result['revision']}]", ENT_QUOTES, $charset);
-  
-      $rowData[] = ($designType == 'none' ? nl2br($result['scope']) : $result['scope']);
+      $rowData[] = tlDataTable::cell($result['name'] . "[r{$result['revision']}]", null, null, null, null, null, null, $actions);
+      $rowData[] = $result['scope'];
 
       $matrixData[] = $rowData;
     }
     
-    $table = new tlExtTable($columns, $matrixData, 'tl_table_req_spec_search');
+    $table = new tlDataTable($columns, $matrixData, 'tl_table_req_spec_search');
     
     $table->setSortByColumnName($labels['req_spec']);
     $table->sortDirection = 'DESC';
@@ -366,7 +369,7 @@ function buildRSExtTable($gui, $charset, $edit_icon, $history_icon)
     $table->toolbarRefreshButton = false;
     $table->toolbarShowAllColumnsButton = false;
     
-    $table->addCustomBehaviour('text', array('render' => 'columnWrap'));
+    $table->addCustomBehaviour('actions', array('render' => 'rowActions'));
     $table->storeTableState = false;
   }
   return $table;
@@ -396,7 +399,7 @@ function buildRQExtTable($gui, $charset)
     $columns = array();
     
     $columns[] = array('title_key' => 'req_spec');
-    $columns[] = array('title_key' => 'requirement', 'type' => 'text');
+    $columns[] = array('title_key' => 'requirement', 'type' => 'actions');
   
     $columns[] = array('title_key' => 'scope');
 
@@ -404,9 +407,6 @@ function buildRQExtTable($gui, $charset)
     $matrixData = array();
     
     $key2loop = array_keys($gui->resultReq);
-    $img = "<img title=\"{$labels['edit']}\" src=\"{$edit_icon}\" />";
-    $reqVerHref = '<a href="javascript:openLinkedReqVersionWindow(%s,%s)">' . $labels['version_revision_tag'] . ' </a>'; 
-    $reqRevHref = '<a href="javascript:openReqRevisionWindow(%s)">' . $labels['version_revision_tag'] . ' </a>'; 
   
     foreach($key2loop as $req_id)
     {
@@ -415,19 +415,22 @@ function buildRQExtTable($gui, $charset)
       $rfx = $itemSet;
       
       // We Group by Requirement path
-      $rowData[] = htmlentities($gui->path_info[$rfx['req_id']], ENT_QUOTES, $charset);
+      $rowData[] = $gui->path_info[$rfx['req_id']];
 
-      $edit_link = "<a href=\"javascript:openLinkedReqWindow(" . $rfx['req_id'] . ")\">" . "{$img}</a> ";
-      $title = htmlentities($rfx['req_doc_id'], ENT_QUOTES, $charset) . ":" .
-               htmlentities($rfx['name'], ENT_QUOTES, $charset);
+      $actions = array(
+        array('id' => 'edit_req', 'title' => $labels['edit'],
+              'icon' => 'fa-solid fa-pen-to-square',
+              'args' => array('req_id' => $rfx['req_id']))
+      );
+      $title = $rfx['req_doc_id'] . ":" . $rfx['name'];
 
       $matches = '';
-      $rowData[] = $edit_link . $title . ' ' . $matches;
-      $rowData[] = ($designType == 'none' ? nl2br($rfx['scope']) : $rfx['scope']);
+      $rowData[] = tlDataTable::cell($title . ' ' . $matches, null, null, null, null, null, null, $actions);
+      $rowData[] = $rfx['scope'];
       $matrixData[] = $rowData;
     }
   
-    $table = new tlExtTable($columns, $matrixData, 'tl_table_req_search');
+    $table = new tlDataTable($columns, $matrixData, 'tl_table_req_search');
     
     $table->setGroupByColumnName($labels['req_spec']);
     $table->setSortByColumnName($labels['requirement']);
@@ -439,7 +442,7 @@ function buildRQExtTable($gui, $charset)
     $table->toolbarShowAllColumnsButton = false;
     $table->storeTableState = false;
     
-    $table->addCustomBehaviour('text', array('render' => 'columnWrap'));
+    $table->addCustomBehaviour('actions', array('render' => 'rowActions'));
   }
   return($table);
 }

@@ -71,6 +71,8 @@ table.tl-dt thead tr.tl-dt-filters th::after { display: none !important; }
   -webkit-user-select: text;
   user-select: text;
 }
+/* one linked item per line, each with its own icons (actionLines renderer) */
+.tl-dt-line { min-width: 22rem; }
 .tl-dt-detail { vertical-align: baseline; line-height: 1; }
 .tl-dt-detail:focus-visible { outline: 2px solid var(--bs-primary, #0d6efd); outline-offset: 1px; }
 

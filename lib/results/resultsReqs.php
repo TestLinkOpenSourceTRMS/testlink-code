@@ -13,7 +13,7 @@
 require_once("../../config.inc.php");
 require_once("common.php");
 require_once('requirements.inc.php');
-require_once('exttable.class.php');
+require_once('dttable.class.php');
 testlinkInitPage($db,false,false,"checkRights");
 
 $templateCfg = templateConfiguration();
@@ -137,7 +137,7 @@ if (count($rspecSet))
   $columns[] = array('title_key' => 'req_spec_short',
                      'groupable' => 'true', 'hideable' => 'false', 'hidden' => 'true');
   $columns[] = array('title_key' => 'title', 'width' => 100,
-                     'groupable' => 'false', 'type' => 'text');
+                     'groupable' => 'false', 'type' => 'actions');
   $columns[] = array('title_key' => 'version', 'width' => 20, 'groupable' => 'false');
   
   if ($req_cfg->expected_coverage_management) 
@@ -151,7 +151,7 @@ if (count($rspecSet))
     $evaluation_for_filter[] = $eval['label'];
   }
   $columns[] = array('title_key' => 'evaluation', 'width' => 80, 'groupable' => 'false',
-                     'filter' => 'ListSimpleMatch', 'filterOptions' => $evaluation_for_filter);
+                     'filter' => 'list', 'filterOptions' => $evaluation_for_filter);
   $columns[] = array('title_key' => 'type', 'width' => 60, 'groupable' => 'false', 
                      'filter' => 'list', 'filterOptions' => $req_type_labels);
   $columns[] = array('title_key' => 'status', 'width' => 60, 'groupable' => 'false',
@@ -165,7 +165,7 @@ if (count($rspecSet))
   
   // complete progress
   $columns[] = array('title_key' => 'progress', 'width' => 60, 'groupable' => 'false');
-  $columns[] = array('title_key' => 'linked_tcs', 'groupable' => 'false', 'width' => 250, 'type' => 'text');
+  $columns[] = array('title_key' => 'linked_tcs', 'groupable' => 'false', 'width' => 250, 'type' => 'actionLines');
   
   // data for rows
   $rows = array();
@@ -189,38 +189,32 @@ if (count($rspecSet))
         $path[$key] = $val['name'];
       }
       $path = implode("/", $path);
-      $single_row[] = htmlentities($path, ENT_QUOTES, $charset) . $req_spec_description;
+      $single_row[] = $path . $req_spec_description;
       
       // create the linked title to display
-      $edit_link = '<a href="javascript:openLinkedReqWindow(' . $req_id . ')>' .
-                   "<img title=\"{$labels['requirement']}\" src=\"{$images['edit_icon']}\" /></a> ";
+      // edit icon becomes an in-cell action (see the tl-dt-action handler in the template)
+      $edit_action = array('id' => 'edit', 'title' => $labels['requirement'],
+                           'icon' => 'fa-solid fa-pen-to-square',
+                           'args' => array('req_id' => $req_id));
+      $single_row[] = tlDataTable::cell($req_info['req_doc_id'] . $title_sep . $req_info['title'],
+                                        null, null, null, null, null, null, array($edit_action));
 
-      $single_row[] = $edit_link .
-                      htmlentities($req_info['req_doc_id'], ENT_QUOTES, $charset) . $title_sep . 
-                      htmlentities($req_info['title'], ENT_QUOTES, $charset);
-        
-      $single_row[] = "<!-- " . sprintf("%010d", $req_info['version']) . " -->" . $req_info['version'];
+      $single_row[] = tlDataTable::cell((string)$req_info['version'], (int)$req_info['version']);
         
       // coverage
-      if ($req_cfg->expected_coverage_management) 
+      if ($req_cfg->expected_coverage_management)
       {
         $expected_coverage = $req_info['expected_coverage'];
         $current = count($req_info['linked_testcases']);
-        if ($expected_coverage) 
+        if ($expected_coverage)
         {
-          $coverage_string = "<!-- -1 -->" . $labels['na'] . " ($current/0)";
-          if ($expected_coverage) 
-          {
-            $percentage = 100 / $expected_coverage * $current;
-            $coverage_string = comment_percentage($percentage) .
-                               " ({$current}/{$expected_coverage})";
-          }
-          $single_row[] = $coverage_string;
-        } 
-        else 
+          $percentage = round(100 / $expected_coverage * $current, 2);
+          $single_row[] = tlDataTable::cell("{$percentage}% ({$current}/{$expected_coverage})", $percentage);
+        }
+        else
         {
           // no expected value, no percentage, just absolute number
-          $single_row[] = $current;
+          $single_row[] = tlDataTable::cell((string)$current, (int)$current);
         }
       }
       
@@ -229,8 +223,8 @@ if (count($rspecSet))
       // add the count of each evaluation
       $eval_status_map[$eval]['count'] += 1;
 
-      $single_row[] = '<span class="' . $eval_status_map[$eval]['css_class'] . '">' . 
-                      $eval_status_map[$eval]['label'] . '</span>';
+      $single_row[] = tlDataTable::cell($eval_status_map[$eval]['label'], null, null, null,
+                                        $eval_status_map[$eval]['css_class']);
       
       $single_row[] = isset($req_type_labels[$req_info['type']]) ? $req_type_labels[$req_info['type']] : 
                       sprintf($labels['no_label_for_req_type'],$req_info['type']);
@@ -246,94 +240,78 @@ if (count($rspecSet))
       foreach ($status_code_map as $status => $code) 
       {
         $count = isset($req_info['tc_counters'][$code]) ? $req_info['tc_counters'][$code] : 0;
-        $value = 0;
-        
-        if ($total_count) 
+
+        if ($total_count)
         {
-          $percentage = (100 / $total_count) * $count;
-            $percentage_string = comment_percentage($percentage) . " ({$count}/{$total_count})";
-          
-            $value = $percentage_string;
-          
+          $percentage = round((100 / $total_count) * $count, 2);
+          $single_row[] = tlDataTable::cell("{$percentage}% ({$count}/{$total_count})", $percentage);
+
           // if status is not "not run", add it to progress percentage
-          if ($code != $status_code_map['not_run']) 
+          if ($code != $status_code_map['not_run'])
           {
             $progress_percentage += $percentage;
           }
-        } 
-        else 
-        {
-          $value = $labels['na'];
         }
-        
-        $single_row[] = $value;
+        else
+        {
+          $single_row[] = tlDataTable::cell($labels['na'], -1);
+        }
       }
-      
+
       // complete progress
-      $single_row[] = $total_count ? comment_percentage($progress_percentage) : $labels['na'];
+      $progress_percentage = round($progress_percentage, 2);
+      $single_row[] = $total_count ?
+        tlDataTable::cell("{$progress_percentage}%", $progress_percentage) :
+        tlDataTable::cell($labels['na'], -1);
 
-      // show all linked tcversions incl exec result
-      $linked_tcs_with_status = '';
-      if (count($req_info['linked_testcases']) > 0 ) 
+      // linked test cases: one line each, with its own history / design / execution icons
+      $lines = array();
+      $actions = array();
+      foreach ($req_info['linked_testcases'] as $ltcase)
       {
+        $tc_id = $ltcase['id'];
+        $tc_name = $prefix . $ltcase['tc_external_id'] . $title_sep . $ltcase['name'];
         // ATTENTION HERE IS WHERE PLATFORMS AFFECTS
-        foreach($req_info['linked_testcases'] as $ltcase) 
+        foreach ((array)(isset($testcases[$tc_id]) ? $testcases[$tc_id] : null) as $pelem)
         {
-          $tc_id = $ltcase['id'];
-          foreach($testcases[$tc_id] as $pelem)
+          $status = $status_code_map['not_run'];
+          $status_l10n = $labels['not_in_testplan'];
+          if (isset($pelem['exec_status']))
           {
-            $status = $status_code_map['not_run'];
-            if(isset($pelem['exec_status'])) 
-            {
-              $status = $pelem['exec_status'];
-              $status_l10n = $eval_status_map[$status]['label'];
-            }
-            else
-            {
-              $not_run = $allStatusCode['status_code']['not_run'];
-              $status_l10n = $labels['not_in_testplan'];
-            }  
-            $pname = ($pelem['platform_id'] > 0 ? ($pelem['platform_name'] . '/') : '' );
-            $colored_status = '<span class="' . $eval_status_map[$status]['css_class'] . '">' . 
-                              '[' . $pname . $status_l10n . ']</span>';
+            $status = $pelem['exec_status'];
+            $status_l10n = $eval_status_map[$status]['label'];
+          }
+          $pname = ($pelem['platform_id'] > 0 ? ($pelem['platform_name'] . '/') : '');
 
-            
-            $tc_name = $prefix . $ltcase['tc_external_id'] . $title_sep . $ltcase['name'];
-            
-            $exec_history_link = "<a href=\"javascript:openExecHistoryWindow({$tc_id});\">" .
-                                 "<img title=\"{$labels['execution_history']}\" " .
-                                 " src=\"{$images['history_small']}\" /></a> ";
-            $edit_link = "<a href=\"javascript:openTCEditWindow({$tc_id});\">" .
-                         "<img title=\"{$labels['design']}\" src=\"{$images['edit_icon']}\" /></a> ";
-            
-            $exec_link = "";
-
-
-            if(isset($pelem['exec_status']) && $pelem['exec_status'] != $status_code_map['not_run']) 
-            {
-              $exec_link = "<a href=\"javascript:openExecutionWindow(" .
-                           "{$tc_id}, {$pelem['tcversion_id']}, {$pelem['exec_on_build']} , " .
-                           "{$pelem['exec_on_tplan']}, {$pelem['platform_id']});\">" .
-                           "<img title=\"{$labels['execution']}\" src=\"{$images['exec_icon']}\" /></a> ";
-            }
-
-            $linked_tcs_with_status .= "{$exec_history_link} {$edit_link} {$exec_link} {$colored_status} {$tc_name}<br>";
-          }  
-
+          $line = count($lines);
+          $actions[] = array('line' => $line, 'lineClass' => $eval_status_map[$status]['css_class'],
+                             'id' => 'history', 'title' => $labels['execution_history'],
+                             'icon' => 'fa-solid fa-clock-rotate-left', 'args' => array('tc_id' => $tc_id));
+          $actions[] = array('line' => $line, 'id' => 'design', 'title' => $labels['design'],
+                             'icon' => 'fa-solid fa-pen-to-square', 'args' => array('tc_id' => $tc_id));
+          if (isset($pelem['exec_status']) && $pelem['exec_status'] != $status_code_map['not_run'])
+          {
+            $actions[] = array('line' => $line, 'id' => 'exec', 'title' => $labels['execution'],
+                               'icon' => 'fa-solid fa-play',
+                               'args' => array('tc_id' => $tc_id,
+                                               'tcversion_id' => $pelem['tcversion_id'],
+                                               'build_id' => $pelem['exec_on_build'],
+                                               'tplan_id' => $pelem['exec_on_tplan'],
+                                               'platform_id' => $pelem['platform_id']));
+          }
+          $lines[] = "[{$pname}{$status_l10n}] {$tc_name}";
         }
-      } 
-      else  
-      {
-        $linked_tcs_with_status = $labels['no_linked_tcs'];
       }
-      
-      $single_row[] = $linked_tcs_with_status;
+
+      $single_row[] = count($req_info['linked_testcases']) > 0 ?
+        tlDataTable::cell(implode("\n", $lines), null, null, null, null, null, null, $actions) :
+        $labels['no_linked_tcs'];
       
       $rows[] = $single_row;
     }
   }
   
-  $matrix = new tlExtTable($columns, $rows, 'tl_table_results_reqs');
+  $matrix = new tlDataTable($columns, $rows, 'tl_table_results_reqs');
   $matrix->title = $gui->pageTitle;
   
   // group by Req Spec and hide that column
@@ -342,8 +320,8 @@ if (count($rspecSet))
   $matrix->setSortByColumnName($labels['progress']);
   $matrix->sortDirection = 'DESC';
   
-  // show long text content in multiple lines
-  $matrix->addCustomBehaviour('text', array('render' => 'columnWrap'));
+  $matrix->addCustomBehaviour('actions', array('render' => 'rowActions'));
+  $matrix->addCustomBehaviour('actionLines', array('render' => 'actionLines'));
   
   // define toolbar
   $matrix->toolbarShowAllColumnsButton = true;
@@ -359,7 +337,7 @@ $smarty->display($templateCfg->template_dir . $templateCfg->default_template);
 
 
 /**
- * Builds a descriptive string which will be added to the grouping column of the ExtJS table
+ * Builds a descriptive string which will be added to the grouping column of the table
  * for each req spec to see information about the requirements in this spec and their status.
  * 
  * @author Andreas Simon
@@ -373,22 +351,17 @@ $smarty->display($templateCfg->template_dir . $templateCfg->default_template);
 function build_req_spec_description(&$evalcode_status_map, &$spec_info, $ext_mgmt_enabled, 
                                     &$labels, &$spec_types) 
 {
-  
-  $description = "";
-  $space = "&nbsp;&nbsp;&nbsp;&nbsp;";
-  
   $req_count = $spec_info['req_counters']['total'];
   $external_count = isset($spec_info['total_req']) ? $spec_info['total_req'] : 0;
-  $description .= "<br/>" . $space . $labels['type'] . ": " . $spec_types[$spec_info['type']];
+  $items = array($labels['type'] . ": " . $spec_types[$spec_info['type']]);
   
   if ($ext_mgmt_enabled && $external_count) 
   {
-    $description .= "<br/>{$space}{$labels['req_availability']}: " . 
-                    "({$req_count}/{$external_count})";
+    $items[] = $labels['req_availability'] . ": ({$req_count}/{$external_count})";
   } 
   else 
   {
-    $description .= "<br/>" . $space . $labels['requirements'] . ": " . $req_count;
+    $items[] = $labels['requirements'] . ": " . $req_count;
   }
   
   foreach ($evalcode_status_map as $status_code => $status_info) 
@@ -397,11 +370,11 @@ function build_req_spec_description(&$evalcode_status_map, &$spec_info, $ext_mgm
              $spec_info['req_counters'][$status_code] : 0;
     if ($count) 
     {
-      $description .= "<br/>" . $space . $status_info['long_label'] . ": " . $count;
+      $items[] = $status_info['long_label'] . ": " . $count;
     }
   }
   
-  return $description;
+  return ' (' . implode(' | ', $items) . ')';
 }
 
 
@@ -501,23 +474,6 @@ function evaluate_req(&$status_code, &$algorithm_cfg, &$counters)
     }  
   }
   return $evaluation;
-}
-
-
-/**
- * Transform a numerical value to a string with its value as a padded html comment 
- * to make sorting on ExtJS table object easier
- * 
- * @author Andreas Simon
- * @param int $percentage
- * @return string
- */
-function comment_percentage($percentage) 
-{
-  $percentage = round($percentage, 2);
-  $padded_percentage = sprintf("%010d", $percentage);
-  $string = "<!-- {$padded_percentage} --> {$percentage}% ";
-  return $string;
 }
 
 

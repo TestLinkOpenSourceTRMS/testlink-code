@@ -157,6 +157,34 @@
     return '<div class="tl-dt-wrap">' + btn + '<span class="tl-dt-text">' + esc(text) + '</span></div>';
   };
 
+  function actionButton(a) {
+    var icoCls = 'fa-solid fa-ellipsis';
+    if (a.icon) { icoCls = a.icon; }
+    if (a.cssClass) { icoCls += ' ' + a.cssClass; }
+    return '<button type="button" class="btn btn-link btn-sm p-0 me-1 tl-dt-action" ' +
+           'data-action="' + esc(a.id) + '" data-args="' + esc(JSON.stringify(a.args || {})) + '" ' +
+           'data-row="' + (a.row === undefined ? '' : esc(a.row)) + '" ' +
+           'title="' + esc(a.title || '') + '" aria-label="' + esc(a.title || a.id) + '">' +
+           (a.label ? esc(a.label) : '<i class="' + esc(icoCls) + '" aria-hidden="true"></i>') + '</button>';
+  }
+
+  // A multi line cell where every line has its own icons: each action carries 'line' (0 based).
+  // 'lineClass' (on any action of the line) colours the leading "[...]" tag of that line.
+  renderers.actionLines = function (text, cell) {
+    var list = faceArray(cell, 'action') || [];
+    return String(text).split('\n').map(function (line, n) {
+      var btns = '', cls = '';
+      list.forEach(function (a) {
+        if (a.line !== n) { return; }
+        btns += actionButton(a);
+        if (a.lineClass) { cls = a.lineClass; }
+      });
+      var m = /^(\[[^\]]*\])(.*)$/.exec(line);
+      var body = (cls && m) ? '<span class="' + esc(cls) + '">' + esc(m[1]) + '</span>' + esc(m[2]) : esc(line);
+      return '<div class="tl-dt-wrap tl-dt-line">' + btns + '<span class="tl-dt-text">' + body + '</span></div>';
+    }).join('');
+  };
+
   // A cell holding one or more action icons (cell.action = [{id,title,icon,cssClass,active,label}]).
   // An action with a 'label' is drawn as a text link AFTER the cell text (no icon).
   // Each icon is a real <button> that fires a 'tl-dt-action' CustomEvent on click - never a
@@ -166,15 +194,7 @@
     if (!list || !list.length) { return esc(text); }
     var html = '', after = '';
     for (var i = 0; i < list.length; i++) {
-      var a = list[i];
-      var icoCls = 'fa-solid fa-ellipsis';
-      if (a.icon) { icoCls = a.icon; }
-      if (a.cssClass) { icoCls += ' ' + a.cssClass; }
-      var btn = '<button type="button" class="btn btn-link btn-sm p-0 me-1 tl-dt-action" ' +
-              'data-action="' + esc(a.id) + '" data-args="' + esc(JSON.stringify(a.args || {})) + '" ' +
-              'data-row="' + (a.row === undefined ? '' : esc(a.row)) + '" ' +
-              'title="' + esc(a.title || '') + '" aria-label="' + esc(a.title || a.id) + '">' +
-              (a.label ? esc(a.label) : '<i class="' + esc(icoCls) + '" aria-hidden="true"></i>') + '</button>';
+      var a = list[i], btn = actionButton(a);
       if (a.label) { after += ' ' + btn; } else { html += btn; }
     }
     var txt = (text === undefined || text === null || String(text) === '')

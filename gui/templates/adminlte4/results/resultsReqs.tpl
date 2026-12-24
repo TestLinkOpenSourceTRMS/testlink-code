@@ -14,14 +14,13 @@ Author : Martin Havlat
              info_resultsReqsProgress, title_resultsReqsProgress, title_resultsReqs'}
 
 {include file="inc_head.tpl" openHead="yes"}
-{include file="inc_ext_js.tpl" bResetEXTCss=1}
 
 {foreach from=$gui->tableSet key=idx item=matrix name="initializer"}
   {$tableID="table_$idx"}
   {if $smarty.foreach.initializer.first}
     {$matrix->renderCommonGlobals()}
-    {if $matrix instanceof tlExtTable}
-      {include file="inc_ext_table.tpl"}
+    {if $matrix instanceof tlDataTable}
+      {include file="inc_dt_table.tpl"}
     {/if}
   {/if}
   {$matrix->renderHeadSection($tableID)}
@@ -29,23 +28,27 @@ Author : Martin Havlat
 
 {$total_reqs=$gui->total_reqs}
 
-<script type="text/javascript">
-Ext.onReady(function() {
-  {foreach key=key item=value from=$gui->summary}
-    {$label=$value.label}
-    {$count=$value.count}
-    {* only show progress bar if at least 1 item exists for this status *}
-    {if $count != 0}
-        new Ext.ProgressBar({
-            text:'&nbsp;&nbsp;{$label}: {$count} of {$total_reqs}',
-            width:'400',
-            cls:'left-align',
-            renderTo:'{$key}',
-            value:'{$count/$total_reqs}'
-            });
-    {/if}
-  {/foreach}
-});
+<script>
+(function() {
+  // progress bar widths (the ui-lint guardrail forbids inline style attributes)
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.progress-bar[data-pct]').forEach(function(bar) {
+      bar.style.width = bar.getAttribute('data-pct') + '%';
+    });
+  });
+  document.addEventListener('tl-dt-action', function(e) {
+    var d = e.detail, a = d.args || {};
+    if (d.action === 'edit') {
+      openLinkedReqWindow(a.req_id);
+    } else if (d.action === 'history') {
+      openExecHistoryWindow(a.tc_id);
+    } else if (d.action === 'design') {
+      openTCEditWindow(a.tc_id);
+    } else if (d.action === 'exec') {
+      openExecutionWindow(a.tc_id, a.tcversion_id, a.build_id, a.tplan_id, a.platform_id);
+    }
+  });
+})();
 </script>
 
 </head>
@@ -107,8 +110,18 @@ Ext.onReady(function() {
   <h2>{$labels.title_resultsReqsProgress}</h2>
   <br />
 
+  {* only show a progress bar if at least 1 requirement has this status *}
   {foreach from=$gui->summary key=key item=metric}
-    <div id="{$key}"></div>
+    {if $metric.count != 0}
+      {$pct=($metric.count * 100 / $total_reqs)|string_format:"%.1f"}
+      <div class="col-md-5 mb-2" id="{$key}">
+        <div>{$metric.label|escape}: {$metric.count} of {$total_reqs}</div>
+        <div class="progress" role="progressbar" aria-label="{$metric.label|escape}"
+             aria-valuenow="{$pct}" aria-valuemin="0" aria-valuemax="100">
+          <div class="progress-bar" data-pct="{$pct}"></div>
+        </div>
+      </div>
+    {/if}
   {/foreach}
 
   <br />

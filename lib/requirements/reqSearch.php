@@ -16,7 +16,7 @@
 require_once("../../config.inc.php");
 require_once("common.php");
 require_once("requirements.inc.php");
-require_once('exttable.class.php');
+require_once('dttable.class.php');
 testlinkInitPage($db);
 
 $templateCfg = templateConfiguration();
@@ -80,7 +80,7 @@ if($gui->row_qty > 0) {
   $gui->warning_msg = lang_get('no_records_found');
 }
 
-$table = buildExtTable($gui, $charset);
+$table = buildDataTable($gui);
 
 if (!is_null($table)) {
   $gui->tableSet[] = $table;
@@ -96,7 +96,7 @@ $smarty->display($templateCfg->template_dir . $tpl);
  * 
  *
  */
-function buildExtTable($gui, $charset) {
+function buildDataTable($gui) {
   $table = null;
   $lbl = array('edit' => 'requirement', 'rev' => 'revision_short', 
                'ver' => 'version_short', 
@@ -104,7 +104,6 @@ function buildExtTable($gui, $charset) {
                'version_revision_tag' => 'version_revision_tag');
 
   $labels = init_labels($lbl);
-  $edit_icon = TL_THEME_IMG_DIR . "edit_icon.png";
   
   // $gui->resultSet - 
   // key: reqspec_id 
@@ -127,46 +126,44 @@ function buildExtTable($gui, $charset) {
     $columns = array();
     
     $columns[] = array('title_key' => 'req_spec');
-    $columns[] = array('title_key' => 'requirement', 'type' => 'text');
+    $columns[] = array('title_key' => 'requirement', 'type' => 'actions');
   
     // Extract the relevant data and build a matrix
     $matrixData = array();
     
     $key2loop = array_keys($gui->resultSet);
-    $img = "<img title=\"{$labels['edit']}\" src=\"{$edit_icon}\" />";
-    // req_id, req_version_id
-    $reqVerHref = '<a href="javascript:openLinkedReqVersionWindow(%s,%s)">' . $labels['version_revision_tag'] . ' </a>'; 
-    // req_revision_id
-    $reqRevHref = '<a href="javascript:openReqRevisionWindow(%s)">' . $labels['version_revision_tag'] . ' </a>'; 
-    
     foreach($key2loop as $req_id) {
       $rowData = array();
       $itemSet = $gui->resultSet[$req_id];
       $rfx = &$itemSet[0];
-      
-      // We Group by Requirement path
-      $rowData[] = htmlentities($gui->path_info[$rfx['id']], ENT_QUOTES, $charset);
 
-      $edit_link = "<a href=\"javascript:openLinkedReqWindow(" . $rfx['id'] . ")\">" . "{$img}</a> ";
-      $title = htmlentities($rfx['req_doc_id'], ENT_QUOTES, $charset) . ":" .
-               htmlentities($rfx['name'], ENT_QUOTES, $charset);
+      // We Group by Requirement path (plain text: the browser escapes it)
+      $rowData[] = $gui->path_info[$rfx['id']];
 
-      $matches = '';
+      $title = $rfx['req_doc_id'] . ":" . $rfx['name'];
+
+      // edit icon, then one text link per matching version / revision
+      $actions = array(array('id' => 'edit', 'title' => $labels['edit'],
+                             'icon' => 'fa-solid fa-pencil',
+                             'args' => array('req_id' => $rfx['id'])));
+      $tags = array();
       foreach($itemSet as $rx) {
+        $tag = sprintf($labels['version_revision_tag'], $rx['version'], $rx['revision']);
+        $tags[] = $tag;
         if($rx['revision_id'] > 0) {
-          $dummy = sprintf($reqRevHref,$rx['revision_id'],$rx['version'],
-                           $rx['revision']);
+          $actions[] = array('id' => 'revision', 'title' => $tag, 'label' => $tag,
+                             'args' => array('revision_id' => $rx['revision_id']));
         } else {
-          $dummy = sprintf($reqVerHref,$req_id,$rx['version_id'],$rx['version'],
-                           $rx['revision']);
-        } 
-        $matches .= $dummy;
+          $actions[] = array('id' => 'version', 'title' => $tag, 'label' => $tag,
+                             'args' => array('req_id' => $req_id, 'version_id' => $rx['version_id']));
+        }
       }
-      $rowData[] = $edit_link . $title . ' ' . $matches;
+      $rowData[] = tlDataTable::cell($title, $title, $title . ' ' . implode(' ', $tags),
+                                     null, null, null, null, $actions);
       $matrixData[] = $rowData;
     }
-  
-    $table = new tlExtTable($columns, $matrixData, 'tl_table_req_search');
+
+    $table = new tlDataTable($columns, $matrixData, 'tl_table_req_search');
     
     $table->setGroupByColumnName($labels['req_spec']);
     $table->setSortByColumnName($labels['requirement']);
@@ -178,7 +175,7 @@ function buildExtTable($gui, $charset) {
     $table->toolbarShowAllColumnsButton = false;
     $table->storeTableState = false;
     
-    $table->addCustomBehaviour('text', array('render' => 'columnWrap'));
+    $table->addCustomBehaviour('actions', array('render' => 'rowActions'));
   }
   return $table;
 }

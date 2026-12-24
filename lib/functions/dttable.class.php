@@ -52,8 +52,9 @@ class tlDataTable extends tlTable
    *  - code   : the code shown via a label map ('priority'/'importance' column types).
    *  - action : array of {id, title, icon, cssClass, active} for in-cell action icons
    *             (each fires a 'tl-dt-action' event; no javascript: URLs, ever).
+   *  - links  : array of {href, text, title} rendered as safe external links (issues/BTS links).
    */
-  const CELL_KEYS = 'display,sort,filter,detail,cssClass,status,code,action';
+  const CELL_KEYS = 'display,sort,filter,detail,cssClass,status,code,action,links';
 
   /**
    * Custom behaviour indexed by column type: array('render' => 'jsRendererName',
@@ -196,10 +197,12 @@ class tlDataTable extends tlTable
    * @param string|null     $code    code shown via a label map ('priority'/'importance' column types)
    * @param array|null      $action  in-cell action icons; each array('id','title','icon','cssClass','active');
    *                                 each icon fires a 'tl-dt-action' CustomEvent on click
+   * @param array|null      $links   safe external links; each array('href','text','title')
+   *                                 (rendered by the 'links' column type, never raw HTML)
    * @return array
    */
   public static function cell($display, $sort = null, $filter = null, $detail = null, $cssClass = null,
-                              $status = null, $code = null, $action = null)
+                              $status = null, $code = null, $action = null, $links = null)
   {
     $c = array('display' => $display);
     if (!is_null($sort))     { $c['sort'] = $sort; }
@@ -209,6 +212,7 @@ class tlDataTable extends tlTable
     if (!is_null($status))   { $c['status'] = is_array($status) ? $status : array('value' => $status); }
     if (!is_null($code))     { $c['code'] = $code; }
     if (!is_null($action))   { $c['action'] = array_values((array)$action); }
+    if (!is_null($links))    { $c['links'] = array_values((array)$links); }
     return $c;
   }
 
@@ -493,10 +497,10 @@ class tlDataTable extends tlTable
       {
         if (array_key_exists($k, $v) && !is_null($v[$k]))
         {
-          // 'status' and 'action' hold arrays: keep them as real JSON objects
-          // (the browser reads cell.status.value / cell.action[i].id). Every other
-          // face is scalar; if one is not, encode it (defensive, never fatal).
-          if (($k === 'status' || $k === 'action') && is_array($v[$k]))
+          // 'status', 'action' and 'links' hold arrays: keep them as real JSON
+          // objects/arrays (the browser reads cell.status.value / cell.action[i].id /
+          // cell.links[i].href). Every other face is scalar; if one is not, encode it.
+          if (($k === 'status' || $k === 'action' || $k === 'links') && is_array($v[$k]))
           {
             $c[$k] = $v[$k];
           }

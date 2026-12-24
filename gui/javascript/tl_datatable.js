@@ -175,7 +175,30 @@
               'title="' + esc(a.title || '') + '" aria-label="' + esc(a.title || a.id) + '">' +
               '<i class="' + esc(icoCls) + '" aria-hidden="true"></i></button>';
     }
-    return '<div class="tl-dt-wrap tl-dt-actions">' + html + '</div>';
+    var txt = (text === undefined || text === null || String(text) === '')
+              ? '' : '<span class="tl-dt-text">' + esc(text) + '</span>';
+    return '<div class="tl-dt-wrap tl-dt-actions">' + html + txt + '</div>';
+  };
+
+  // An array of safe external links (cell.links = [{href, text, title}]): BTS/issue links
+  // built from the tracker interface. Only http/https/relative URLs are rendered as
+  // anchors (never javascript:/data:); plain text is escaped.
+  renderers.links = function (text, cell) {
+    var list = faceArray(cell, 'links');
+    if (!list || !list.length) { return esc(text); }
+    var html = [];
+    for (var i = 0; i < list.length; i++) {
+      var l = isObj(list[i]) ? list[i] : { text: str(list[i]) };
+      var href = String(l.href === undefined || l.href === null ? '' : l.href).replace(/^\s+|\s+$/g, '');
+      var label = (l.text === undefined || l.text === null || String(l.text) === '') ? href : String(l.text);
+      if (!href || !/^(https?:\/\/|\/|lib\/|[^:]+$)/i.test(href) || /^\s*(javascript|data|vbscript):/i.test(href)) {
+        html.push(esc(label));
+        continue;
+      }
+      html.push('<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer"' +
+                (l.title ? ' title="' + esc(l.title) + '"' : '') + '>' + esc(label) + '</a>');
+    }
+    return '<div class="tl-dt-wrap">' + html.join('<br>') + '</div>';
   };
 
   // Execution status: shows the localized label of cell.status.value, colored via

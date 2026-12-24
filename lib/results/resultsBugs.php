@@ -11,7 +11,7 @@ require_once('common.php');
 require_once("lang_api.php");
 require_once('displayMgr.php');
 require_once('exec.inc.php'); // used for bug string lookup
-require_once('exttable.class.php');
+require_once('dttable.class.php');
 
 
 testlinkInitPage($db,true,false,"checkRights");
@@ -88,16 +88,11 @@ foreach ($execSet as $execution)
       $suiteName = $execution['tsuite_name'];
       $tc_name = $execution['full_external_id'] . ":" . $execution['name'];
 
-      // add linked icons
-      $exec_history_link = "<a href=\"javascript:openExecHistoryWindow({$tc_id});\">" .
-                           "<img title=\"" . $l18n['execution_history'] ."\" src=\"{$img['history']}\" /></a> ";
-      $edit_link = "<a href=\"javascript:openTCEditWindow({$tc_id});\">" .
-                   "<img title=\"" . $l18n['design'] . "\" src=\"{$img['edit']}\" /></a> ";
-
-      $tc_name = "<!-- " . sprintf("%010d", $execution['external_id']) . " -->" . $exec_history_link .
-                 $edit_link . $tc_name;
-
-      $testcase_bugs[$tc_id] = array($suiteName, $tc_name, array());
+      // Test case title is plain text; the history/edit actions are cell actions
+      // (rowActions renderer -> tl-dt-action), and the external_id is the sort face
+      // (replaces the old HTML-comment sort key).
+      $tc_sort = sprintf("%010d", $execution['external_id']);
+      $testcase_bugs[$tc_id] = array($suiteName, $tc_name, array(), $tc_id, $tc_sort);
     }
     foreach ($bug_urls as $url)
     {
@@ -107,10 +102,6 @@ foreach ($execSet as $execution)
       }
     }
   }
-}
-foreach ($testcase_bugs as &$row)
-{
-  $row[2] = implode("<br/>", $row[2]);
 }
 $arrData = array_values($testcase_bugs);
 
@@ -124,15 +115,24 @@ if(count($arrData) > 0)
   
   foreach($arrData as $bugs) 
   {
+    $tc_id = $bugs[3];
+    $actions = array(
+      array('id' => 'history', 'title' => $l18n['execution_history'],
+            'icon' => 'fa-solid fa-clock-rotate-left', 'args' => array('tc_id' => $tc_id)),
+      array('id' => 'edit', 'title' => $l18n['design'],
+            'icon' => 'fa-solid fa-pen-to-square', 'args' => array('tc_id' => $tc_id))
+    );
+    $bugCell = buildBugCell($bugs[2]);
+
     $rowData = array();
     $rowData[] = $bugs[0];
-    $rowData[] = $bugs[1];
-    $rowData[] = $bugs[2];
+    $rowData[] = tlDataTable::cell($bugs[1], $bugs[4], null, null, null, null, null, $actions);
+    $rowData[] = tlDataTable::cell($bugCell['text'], null, null, null, null, null, null, null, $bugCell['links']);
     
     $matrixData[] = $rowData;
   }
   
-  $table = new tlExtTable($columns, $matrixData, 'tl_table_bugs_per_test_case');
+  $table = new tlDataTable($columns, $matrixData, 'tl_table_bugs_per_test_case');
   
   $table->setGroupByColumnName(lang_get('title_test_suite_name'));
   
@@ -142,6 +142,9 @@ if(count($arrData) > 0)
   $table->showToolbar = true;
   $table->toolbarExpandCollapseGroupsButton = true;
   $table->toolbarShowAllColumnsButton = true;
+  $table->addCustomBehaviour('text', array('render' => 'columnWrap'));
+  $table->addCustomBehaviour('actions', array('render' => 'rowActions'));
+  $table->addCustomBehaviour('links', array('render' => 'links'));
   
   $gui->tableSet = array($table);
 } 
@@ -169,6 +172,62 @@ $gui->hint = $args->hint;
 $smarty->assign('gui', $gui);
 $smarty->display($templateCfg->template_dir . $templateCfg->default_template);
 
+
+/**
+ * Build the Bugs cell faces from the tracker interface HTML links.
+ * Plain text is used for display/sort/filter; anchors become safe links
+ * ({href, text, title}) for the 'links' renderer (never raw HTML in a cell).
+ *
+ * @param array $bugHtmlList list of link_to_bts HTML fragments
+ * @return array array('text' => string, 'links' => array)
+ */
+function buildBugCell($bugHtmlList)
+{
+  $links = array();
+  $texts = array();
+  foreach ((array)$bugHtmlList as $html) {
+    $parsed = parseBugHtml($html);
+    if ($parsed['text'] !== '') { $texts[] = $parsed['text']; }
+    foreach ($parsed['links'] as $link) { $links[] = $link; }
+  }
+  return array('text' => implode(' | ', $texts), 'links' => $links);
+}
+
+function parseBugHtml($html)
+{
+  $html = trim((string)$html);
+  $out = array('text' => '', 'links' => array());
+  if ($html === '') { return $out; }
+
+  $old = libxml_use_internal_errors(true);
+  $dom = new DOMDocument();
+  $loaded = $dom->loadHTML('<meta http-equiv="Content-Type" content="text/html; charset=utf-8">' .
+                           '<div id="tl-bug-cell">' . $html . '</div>');
+  libxml_clear_errors();
+  libxml_use_internal_errors($old);
+
+  $root = $loaded ? $dom->getElementById('tl-bug-cell') : null;
+  if (!$root) {
+    $out['text'] = trim(preg_replace('/\s+/', ' ', strip_tags($html)));
+    return $out;
+  }
+
+  $out['text'] = trim(preg_replace('/\s+/', ' ', $root->textContent));
+  foreach ($root->getElementsByTagName('a') as $a) {
+    $href = trim($a->getAttribute('href'));
+    if ($href === '') { continue; }
+    $parts = parse_url($href);
+    $scheme = isset($parts['scheme']) ? strtolower($parts['scheme']) : '';
+    if ($scheme !== '' && $scheme !== 'http' && $scheme !== 'https') { continue; }
+    $label = trim(preg_replace('/\s+/', ' ', $a->textContent));
+    if ($label === '') { $label = $href; }
+    $link = array('href' => $href, 'text' => $label);
+    $title = trim($a->getAttribute('title'));
+    if ($title !== '') { $link['title'] = $title; }
+    $out['links'][] = $link;
+  }
+  return $out;
+}
 
 /**
  * Get links to bugs related to execution.
@@ -219,8 +278,8 @@ function getColumnsDefinition()
   $colDef = array();
   
   $colDef[] = array('title_key' => 'title_test_suite_name', 'width' => 30, 'type' => 'text');
-  $colDef[] = array('title_key' => 'title_test_case_title', 'width' => 30, 'type' => 'text');
-  $colDef[] = array('title_key' => 'title_test_case_bugs', 'width' => 40, 'type' => 'text');
+  $colDef[] = array('title_key' => 'title_test_case_title', 'width' => 30, 'type' => 'actions');
+  $colDef[] = array('title_key' => 'title_test_case_bugs', 'width' => 40, 'type' => 'links');
 
   return $colDef;
 }

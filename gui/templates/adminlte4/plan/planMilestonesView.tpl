@@ -101,6 +101,15 @@ var del_action=fRoot+'{$deleteAction}';
 		{/foreach}
 		</table>
 
+
+		<div class="groupBtn">
+			<form method="post" action="{$createAction}{$gui->tplan_id}">
+				<input class="{#BUTTON_CLASS#}" type="submit" 
+						id="create_milestone" name="create_milestone"
+						value="{$labels.btn_new_milestone}" />
+			</form>
+		</div>
+
 		{if $gui->itemsLive != "" && null != $gui->itemsLive}
 			<h2>{$labels.title_report_milestones}</h2>
 
@@ -143,14 +152,6 @@ var del_action=fRoot+'{$deleteAction}';
 		<p>{$labels.no_milestones}</p>
   {/if}
 
-   <div class="groupBtn">
-    <form method="post" action="{$createAction}{$gui->tplan_id}">
-      <input class="{#BUTTON_CLASS#}" type="submit" 
-             id="create_milestone" name="create_milestone"
-             value="{$labels.btn_new_milestone}" />
-    </form>
-  </div>
-</div>
 
 </div>
 {include file="supportJS.inc.tpl"}

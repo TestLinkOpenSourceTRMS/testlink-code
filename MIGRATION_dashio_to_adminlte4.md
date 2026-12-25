@@ -287,6 +287,16 @@ Exit criteria: default theme is adminlte4; print + responsive checks pass. Tag `
 
 Verification: zero live dashio/Ext-class code references (grep gate),
 `php -l` clean, ui-lint guardrail passed with 6 rules improved.
+Browser smoke (pw-work/p7-retirement-smoke.js, 12/12): login, shell,
+leaf page, results page render with zero 404 asset requests; deleted
+Ext routes 404; no dashio console errors.
+The smoke test caught one live break: `fontawesomeHomeURL` and
+`getLoginBackgroundImg` (tlsmarty.inc.php) still pointed at the deleted
+`gui/templates/dashio/` tree. Fixed in the follow-up commit: FA6 now
+served from `third_party/fontawesome-free-6.2.0-web`, login background
+from `gui/themes/adminlte4/images/login-background`, `dashioHome`
+re-pointed to the adminlte4 theme asset home (legacy alias), and the
+theme fallback in tlsmarty reduced to adminlte4.
 
 ---
 

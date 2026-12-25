@@ -105,11 +105,11 @@ class TLSmarty extends Smarty {
 
     parent::__construct();
     
-    // GUI theme (template tree). 'dashio' (default) keeps the existing tree;
-    // 'adminlte4' selects the parallel AdminLTE 4 tree (Phase 2). Additive only;
-    // any missing/unknown value falls back to Dashio so the site keeps working.
-    $theme = isset($tlCfg->theme) ? $tlCfg->theme : 'dashio';
-    if ($theme !== 'adminlte4') $theme = 'dashio';
+    // GUI theme (template tree): 'adminlte4' only - the Dashio tree was
+    // retired (MIGRATION_dashio_to_adminlte4.md, Phase 7). Any missing or
+    // unknown value falls back to 'adminlte4' so the site keeps working.
+    $theme = isset($tlCfg->theme) ? $tlCfg->theme : 'adminlte4';
+    if ($theme !== 'adminlte4') $theme = 'adminlte4';
     $this->theme = $theme;
     $this->assign('theme', $theme);
 
@@ -137,8 +137,10 @@ class TLSmarty extends Smarty {
     // Can not access $this->dashioHome in templates
     // without doing the ->assign().
     // I declare the variable anyway, to be able to access it from PHP code
-    //
-    $this->dashioHome = 'gui/templates/dashio/dashio-template/';
+    // (Phase 7: the Dashio template tree was retired; this variable is a
+    // legacy alias pointing at the adminlte4 theme asset home so the
+    // remaining PHP consumers - login background - keep working).
+    $this->dashioHome = 'gui/themes/adminlte4/';
     $this->assign('dashioHome', $this->dashioHome);
     $this->assign('dashioHomeURL', $basehref . $this->dashioHome);
 
@@ -154,8 +156,9 @@ class TLSmarty extends Smarty {
     $this->assign('flatpickrHome', $this->flatpickrHome);
     $this->assign('flatpickrHomeURL', $basehref . $this->flatpickrHome);
 
-    //$this->assign('fontawesomeHomeURL', $basehref . $this->dashioHome . 'lib/fontawesome-4.7.0');
-    $this->assign('fontawesomeHomeURL', $basehref . $this->dashioHome . 'lib/fontawesome-free-6.2.0-web');
+    // FontAwesome 6.2.0 pinned vendor (Phase 7: relocated out of the
+    // retired Dashio vendor tree).
+    $this->assign('fontawesomeHomeURL', $basehref . 'third_party/fontawesome-free-6.2.0-web');
 
 
     // ----------------------------------------------------------    
@@ -587,7 +590,7 @@ class TLSmarty extends Smarty {
   function getLoginBackgroundImg($mode='random') 
   {
 
-    $imgRepo = $this->dashioHome . 'img/login-background';
+    $imgRepo = 'gui/themes/adminlte4/images/login-background';
     switch($mode) {
       case 'random':
         $files = glob($imgRepo . '/*');

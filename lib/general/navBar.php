@@ -196,6 +196,10 @@ function initializeGui(&$db,&$args,$context) {
   }
   $gui->updateNavBar = $gui->updateMainPage;
 
+  // Phase 5.2: the shell header height is configurable; the titlebar document
+  // sizes its own navbar to the same value (frame.css .shell-header inline).
+  $gui->navbar_height = config_get('navbar_height');
+
   $gui->viewer = $args->viewer;
 
   $gui->plugins = array();

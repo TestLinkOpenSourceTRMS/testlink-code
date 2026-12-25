@@ -19,9 +19,11 @@ html, body {
   background: #f4f6f9;
 }
 
-/* ---- header bar (titlebar iframe container) ---- */
+/* ---- header bar (titlebar iframe container) ----
+   Fallback only: main.tpl sizes .shell-header inline to $tlCfg->navbar_height
+   (config.inc.php, default 70). Keep this value in sync with the config default. */
 .shell-header {
-  height: 50px;
+  height: 70px;
   flex-shrink: 0;
   background: #343a40;
   position: relative;

@@ -40,11 +40,12 @@ parent.tl4Shell.toggleSidebar().
   <style>
     html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
     body { background: #343a40; }
-    /* The titlebar iframe is exactly 50px tall (frame.css .shell-header; keep in sync).
-       Fix the navbar to that height and drop the Bootstrap padding (16px) and the
-       AdminLTE border (1px): together with a 50px inner row they made the
-       document 67px tall and the iframe scrolled. */
-    .app-header.navbar { height: 50px; min-height: 0; padding: 0; border-bottom: 0; box-shadow: none; }
+    /* The titlebar iframe is exactly $tlCfg->navbar_height tall (frame.css
+       .shell-header, sized inline by main.tpl; keep in sync).
+       Fix the navbar to that height and drop the Bootstrap padding (16px) and
+       the AdminLTE border (1px): together with the inner row they would make
+       the document taller than the iframe and the bar would scroll. */
+    .app-header.navbar { height: {$gui->navbar_height|default:70}px; min-height: 0; padding: 0; border-bottom: 0; box-shadow: none; }
     .app-header.navbar .container-fluid { height: 100%; min-height: 0; padding: 0 0.5rem 10px; flex-wrap: nowrap; }
     .app-header .brand-text { font-size: 1.15rem; }
     /* The switcher forms were inline (text-baseline aligned), which pushed the
@@ -61,6 +62,18 @@ parent.tl4Shell.toggleSidebar().
     }
     /* same problem for the user name link (was text-white on the white bar) */
     .app-header .nav-link.text-white { color: var(--bs-secondary-color) !important; }
+
+    /* Responsive (Phase 5.2): the bar is always expanded (no breakpoint) and
+       single-line (nowrap, fixed 70px iframe height), so at phone widths the
+       two switchers + logout overflow and the trailing links are clipped.
+       The switcher labels are decorative (each select is its own named
+       control), so drop them below the md breakpoint; let the selects tighten
+       to their min-width. The brand is already d-none d-md-block. Nothing
+       wraps, so the 70px bar height and the no-scroll invariant are kept. */
+    @media (max-width: 767.98px) {
+      .app-header .switcher-label { display: none; }
+      .app-header .form-select { min-width: 110px; }
+    }
   </style>
 </head>
 

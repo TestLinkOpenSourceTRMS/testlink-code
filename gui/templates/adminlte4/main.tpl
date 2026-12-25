@@ -28,6 +28,13 @@ theme CSS, not here.
   <link rel="stylesheet" href="{$fontawesomeHomeURL}/css/all.min.css">
   {* shell layout (iframe sizing, header/content/footer, footer)*}
   <link rel="stylesheet" href="{$basehref}gui/themes/adminlte4/css/frame.css?v=1">
+  {* Phase 5.2: header height is configurable; size it from config here as a
+  {* <style> block (not an inline attribute, to keep the template clean).
+  {* The titlebar document matches this height in navBar.tpl; frame.css
+  {* keeps the same 70px as a fallback. *}
+  <style>
+    .shell-header { height: {$gui->navbar_height|default:70}px; }
+  </style>
 </head>
 
 <body class="layout-fixed" style="margin:0;overflow:hidden;">

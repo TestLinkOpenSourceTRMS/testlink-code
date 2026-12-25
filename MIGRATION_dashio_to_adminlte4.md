@@ -247,6 +247,44 @@ Verification (final gate, see `docs/adminlte4-phase4-verify-report.md`): with `t
 
 Exit criteria: default theme is adminlte4; print + responsive checks pass. Tag `adminlte4-phase-5`.
 
+**Phase 5 execution record (2026-12-25; 5.1 set at the tag, 5.2/5.3
+completed in this follow-up):**
+- 5.1 executed (at the tag): `config.inc.php` default `theme = 'adminlte4'`.
+- 5.2 executed: header height wired to the `navbar_height` config
+  (`$tlCfg->navbar_height = 70`): `lib/general/navBar.php` exposes it as
+  `$gui->navbar_height`, `main.tpl` sizes `.shell-header` from config via a
+  `<style>` block in the head (not an inline attribute, to keep the template
+  clean of inline styles), `navBar.tpl` fixes the titlebar
+  `.app-header.navbar` to the same height (drops BS padding + AdminLTE border
+  so the bar never scrolls), and `frame.css` `.shell-header` fallback matches
+  the 70px default. Responsive
+  review: the bar is single-line/expanded (no breakpoint); at phone widths
+  the two switchers + logout overflow, so a `@media (max-width:767.98px)`
+  rule drops the decorative switcher labels and tightens the selects to
+  110px min-width (the brand is already `d-none d-md-block`); the 70px
+  no-scroll invariant is kept. Dark-mode: `data-bs-theme="dark"` left off
+  by default, reviewed only.
+- 5.3 executed (browser-verified, `pw-work/p5-printcheck.js`): all four
+  printable endpoints render HTTP 200 with content and zero PHP errors,
+  each loading its print stylesheet `tl_documents.css` (these are
+  standalone print documents, not the AdminLTE shell, so they have no
+  chrome by construction): test case (`tcPrint.php`), requirement
+  (`reqPrint.php`), test report (`printDocument.php` type=testreport),
+  requirement spec (`printDocument.php` type=reqspec). No print files were
+  touched by the chrome rework; the check confirms they survived Phases 4/7
+  intact.
+
+Verification: `pw-work/p5-printcheck.js` 4/4 endpoints clean (200, no
+fatal/parse/deprecated, content + `tl_documents.css` present). Smoke
+(`pw-work/p5-smoke-main.png`): main shell header renders at exactly 70px
+(computed height from the config-driven `<style>` block), single line, no
+clipping or scroll, zero console errors. Note: `reqPrint.php` requires the full canonical param set
+(`req_id` + `req_version_id` + `req_revision`, as the GUI `openPrintPreview`
+sends); hitting it without `req_revision` is a pre-existing upstream
+param-default quirk (an `intval(0)=0` revision is non-null, so it takes the
+revision branch and returns nothing -> `IN ()` SQL error) - unrelated to the
+AdminLTE rework and out of scope here.
+
 ### Phase 6 - De-risking cleanup (after at least one release cycle on the new theme)
 
 - 6.1 (optional) Replace Chosen with Tom Select (vanilla, no jQuery) per page.

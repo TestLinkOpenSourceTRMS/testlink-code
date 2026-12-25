@@ -316,6 +316,14 @@ theme fallback in tlsmarty reduced to adminlte4.
   console errors, zero requests to BS3.4.1/DT1.10.4 assets; projectEdit
   bootbox confirm dialog renders and closes on the BS5 shim. (Shell is a
   frame container, so its body-size threshold is 1KB instead of 2KB.)
+- Login regression found and fixed (fc27e4e72): f71954886 had dropped the
+- <div class="card-body"> opening tag of login-adminlte4.tpl (raw URL fragment
+- printed above the form, card styling lost) and login.php guarded the bg file
+- against a non-existent $smarty->themeHome property, so the background was
+- blanked even for valid algorithms. Tag restored, guard now uses the dashioHome
+- legacy alias; verified with algorithm=random (image renders) and with the
+- configured Unsplash URL (card falls back to its light background, as
+- designed for non-file algorithms).
 
 ---
 

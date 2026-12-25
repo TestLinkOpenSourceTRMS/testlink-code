@@ -12,6 +12,6 @@
  * other legacy components still expect it on leaf pages (Phase 4 scope).
  *}
 
-<script src="{$dashioHome}lib/bootstrap/js/bootstrap.min.js"></script>
+<script src="{$basehref}third_party/bootstrap/3.4.1/js/bootstrap.min.js"></script>
 <script src="{$adminlteHomeURL}js/adminlte.min.js"></script>
 

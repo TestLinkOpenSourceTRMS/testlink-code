@@ -66,9 +66,9 @@ has been done and what still needs to be done.
 ## 2. Release notes / CRITICAL Configuration Notes
 
 This release iS a MAJOR Release contains bugfixes and enhancement for 1.9.20
-The UX based on the Dashio - Bootstrap Admin Template 
-(https://templatemag.com/dashio-bootstrap-admin-template/)
-This template uses bootstrap v3.3.7
+The UX is based on the AdminLTE 4 admin theme (https://adminlte.io/),
+which uses Bootstrap 5. The previous Dashio (Bootstrap 3) UI was retired;
+see MIGRATION_dashio_to_adminlte4.md.
 
 See CHANGELOG file for detailed list of issues fixed.
 

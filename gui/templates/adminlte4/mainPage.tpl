@@ -29,7 +29,7 @@ Layout:
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <link rel="icon" href="{$dashioHomeURL}img/favicon.png">
+  <link rel="icon" href="{$basehref}gui/themes/adminlte4/images/favicon.png">
 
   {* AdminLTE 4 dist (bundles Bootstrap 5.3.9) + FontAwesome 6*}
   <link rel="stylesheet" href="{$adminlteHomeURL}css/adminlte.min.css">

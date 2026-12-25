@@ -333,7 +333,7 @@ function renderLoginScreen($guiObj)
   // otherwise leave it empty (the card falls back to its background color).
   if ($loginBgName === '' || strpos($loginBgName, '?') !== false
       || strpos($loginBgName, '/') !== false
-      || !is_file($smarty->dashioHome . 'img/login-background/' . $loginBgName)) {
+      || !is_file($smarty->themeHome . 'login-background/' . $loginBgName)) {
     $loginBgName = '';
   }
   $guiObj->loginBgName = $loginBgName;
@@ -341,12 +341,9 @@ function renderLoginScreen($guiObj)
 
   // $tpl = str_replace('.php','.tpl',basename($_SERVER['SCRIPT_NAME']));
   // $tpl = 'login/login-model-marcobiedermann.tpl';
-  // AdminLTE 4 migration (Phase 3): login template follows the active theme.
-  // 'dashio' keeps the original template; 'adminlte4' uses the AdminLTE auth
-  // page (same form fields / POST target).
-  $tpl = ($smarty->theme == 'adminlte4')
-       ? '../adminlte4/login/login-adminlte4.tpl'
-       : '../dashio/login/login-dashio.tpl';
+  // Dashio is retired (Phase 7): the login template is the AdminLTE 4 auth
+  // page (same form fields / POST target as the original).
+  $tpl = '../adminlte4/login/login-adminlte4.tpl';
   $smarty->display($tpl);
 }
 

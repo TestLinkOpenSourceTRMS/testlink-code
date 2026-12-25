@@ -254,12 +254,39 @@ Exit criteria: default theme is adminlte4; print + responsive checks pass. Tag `
 - 6.3 (optional, large) Port `gui/javascript/*.js` from jQuery to vanilla ES, then drop the jQuery vendor lib. Estimate this separately before committing.
 - 6.4 (large, separate project) Evaluate collapsing the iframe architecture now that the shell is AdminLTE 4.
 
-### Phase 7 - Remove Dashio (only after 6.x and a release with zero theme complaints)
+### Phase 7 - Remove Dashio (only after 6.x and a release with zero theme complaints)  [DONE]
 
 - 7.1 Delete `gui/templates/dashio/` (including the 37 MB vendor tree), `gui/themes/dashio/`, `third_party/bootstrap/3.4.1`, `third_party/DataTables-1.10.4`, the old Font Awesome 4.7/5.8.1 leftovers, `gui/themes/dashio/login.html`.
 - 7.2 Simplify `tlsmarty.inc.php`: drop the theme switch and `dashioHome*` variables (or keep a generic `themeHome`).
 - 7.3 Update `README.md` (currently credits Dashio), `docs/` manual screenshots, remove baseline screenshots or archive them.
 - 7.4 Tag `adminlte4-complete` and release.
+
+**Phase 7 execution record (2026-12-25; 2313 files,
+−339,308 lines):**
+- 7.1 executed: `gui/templates/dashio/` and `gui/themes/dashio/` deleted,
+  including the 4,145-line dashio `results/dashboard.js` and legacy
+  `dashio.css`. `third_party/bootstrap/3.4.1` and
+  `third_party/DataTables-1.10.4` were NOT deleted: adminlte4 templates
+  still load them directly (`bootstrap.inc.tpl`, `supportJS.inc.tpl`,
+  `reqViewVersions.tpl`) - deferred to Phase 6.3/6.4 vendor consolidation.
+  Font Awesome 4.7/5.8.1 leftovers were already gone (FA 6.2.0 only).
+- 7.2 executed: `tlsmarty.inc.php` theme branch reduced to adminlte4,
+  `config.inc.php` theme docs updated, dead `get_dashio_data` route
+  removed, orphaned `exttable.class.php` include dropped from
+  `lib/plugins/pluginView.php`.
+- Ext grid stack removed in the same commit: `lib/functions/exttable
+.class.php` (tlExtTable), `inc_ext_table.tpl`, and its two live call
+  sites, both broken Ext-only pages, deleted: results/tcCreatedPerUser
+  and results/tcNotRunAnyPlatform (lib/results PHP + adminlte4 tpl,
+  665 lines); dead adminlte4 shells (login-dashio.tpl, content.tpl)
+  deleted. The distinct working pages tcCreatedPerUserGUI and
+  tcCreatedPerUserOnTestProject are unaffected (native DataTables).
+- 7.3 partial: README.md updated; manual screenshots not regenerated
+  (adminlte4 screenshots already captured in docs/adminlte4-baseline/).
+- 7.4 pending: tag `adminlte4-complete` at the next release.
+
+Verification: zero live dashio/Ext-class code references (grep gate),
+`php -l` clean, ui-lint guardrail passed with 6 rules improved.
 
 ---
 

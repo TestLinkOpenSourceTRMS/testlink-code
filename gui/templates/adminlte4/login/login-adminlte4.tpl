@@ -8,10 +8,10 @@ login template; only the presentation is the AdminLTE 4 auth-page (card on a
 light background, teal brand header).
 
 Note on the background: getLoginBackgroundImg() (tlsmarty.inc.php) resolves the
-file with glob() against a filesystem path ($this->dashioHome . 'img/login-background').
+file with glob() against a filesystem path ($this->themeHome . 'login-background').
 When the configured algorithm is a real file, $gui->loginBgName is that file name;
 login.php computes it and the card rebuilds a web-relative URL under the
-existing dashio login-background asset folder. If the value is not a usable
+gui/themes/adminlte4/images/login-background. If the value is not a usable
 file name (e.g. the legacy dead Unsplash algorithm string), the card falls back
 to its light background color so the page never 404s on the background.
 
@@ -37,7 +37,7 @@ login template.
     {* Background: only set when login.php validated a real file name; the
        inline URL (variables placed adjacent) matches the original approach.
        Otherwise the card falls back to its background color. *}
-    <div class="card-body"{if $loginBgName neq ''} style="background-image:url('{$basehref}gui/templates/dashio/dashio-template/img/login-background/{$loginBgName}');"{/if}>
+url('{$basehref}gui/themes/adminlte4/images/login-background/{$loginBgName}')
 
       <form class="login-form" name="login" id="login"
             action="login.php?viewer={$gui->viewer}" method="post">

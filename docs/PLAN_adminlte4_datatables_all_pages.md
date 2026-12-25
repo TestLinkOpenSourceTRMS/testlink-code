@@ -475,10 +475,10 @@ Note: the A1-A6 and B1 verify scripts each end with a "reference page still Ext"
 6. **State migration** (`pw-work/p4-state-migration.js`, A1 neverRunByPP, all 3 browsers): a layout saved under Ext (cookie `tl_table_results_by_status` with phantom sort/group/columns) plus a stale `DataTables_` localStorage state with a wrong `tlSig` are both ignored - the table renders the 6 default rows with the PHP default sort (Platform desc), stable after reload, no console errors. 6/6 PASS on chromium, firefox, webkit.
 
 Also fixed during Phase 4 (pre-existing, found by the pass-through):
-- `inc_del_onclick.tpl` `TLDialog.setLabels` referenced `{$ok_b}`/`{$cancel_b}`/`{$close_b}` which that template never assigns - Smarty wrote 3 E_WARNINGs per load and the empty values blanked the OK/Cancel/Close buttons (only yes/no are set here; ok/cancel/close come from `inc_tl_dialogs.tpl`). Dropped the three from the call; verified with `pw-work/p4-delonclick-verify.js` (3/3 on chromium) and the debug log showed no new `close_b`/value-on-null warnings. Fix is in the working tree, uncommitted (commit after docs).
+- `inc_del_onclick.tpl` `TLDialog.setLabels` referenced `{$ok_b}`/`{$cancel_b}`/`{$close_b}` which that template never assigns - Smarty wrote 3 E_WARNINGs per load and the empty values blanked the OK/Cancel/Close buttons (only yes/no are set here; ok/cancel/close come from `inc_tl_dialogs.tpl`). Dropped the three from the call; verified with `pw-work/p4-delonclick-verify.js` (3/3 on chromium) and the debug log showed no new `close_b`/value-on-null warnings. Committed in `7a4cefc92`.
 - `p4-verify-eventviewer.js`: popup row targeting now matches by row text (hidden group rows shift the `.nth(idx)` index), and it emits `FAIL` lines so the sweep tallies it.
 
-Phase 4 complete: all 6 steps green on 3 browsers.
+Phase 4 complete: all 6 steps green on 3 browsers. Commit: `7a4cefc92` (fix + these results).
 
 ### Phase 5 - Cleanup (only after Phase 4 is green)
 

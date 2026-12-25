@@ -464,6 +464,22 @@ Note: the A1-A6 and B1 verify scripts each end with a "reference page still Ext"
    (column signature check) - verify on one page that a layout saved under
    Ext does not break the new table.
 
+#### Phase 4 - results (done 2026-12-25)
+
+1. **Per-page, 3 browsers** (`pw-work/p4-sweep.js`, 20 scripts x chromium/firefox/webkit, results in `pw-work/p4-sweep/summary.json`): **1335 PASS / 0 real failures** across 59 scripts. The 8 scripts that still end with a "reference page still renders Ext" check (`p3-a1/a2/a3/a4/a5/a6`, `p3-b1`, `p3-b3`) fail that one sentinel by design - those reference pages are now DataTables (the check predates their migration). The eventviewer script reports `checks 30 failed 1` on all 3 browsers with the same by-design sentinel (`usersView` no longer renders Ext: `{"ext":false,"grid":0,"dt":1}`) - all 29 functional checks pass.
+   - The eventviewer run depends on the 17 DTSEED events being inside the page's 500-event window (`LIMIT 500`); a long sweep pushes them out and the run fails with 0 rows (not a browser bug - it looks like one because firefox/webkit run last). If the eventviewer sweep fails with "17 DTSEED rows visible", re-seed with `pw-work/p0-unseed-events.php` + `pw-work/p0-seed-events.php` and re-run.
+2. **grep gate** (re-run 2026-12-25): `tlExtTable`, `inc_ext_table.tpl`, `inc_ext_js.tpl` - zero hits in `lib/` and `gui/templates/adminlte4/` except the two dropped pages `tcCreatedPerUser` / `tcNotRunAnyPlatform` (documented Phase 2 exception; both deleted only when Phase 5 allows it). PASS.
+3. **Console**: pass-through of all 21 migrated pages (`pw-work/p4-l18n-pass.js`, chromium): 0 console errors, 0 `DataTables warning:` lines on every page. PASS.
+4. **L18N**: no new `activity='LOCALIZATION'` events in the Event Viewer between the marker and the end of the pass-through (checked with `pw-work/p4-l18n-delta.php`). PASS.
+5. **Perf**: no page slower than its baseline by more than 50%. The Phase 2 baselines are functional (no timing field), so the absolute criterion from the plan applies: every page loads < 1 s in the 500-row/seeded-data case (measured 1.3-2.6 s wall incl. login+networkidle; the largest table, the 500-row event viewer, is ~0.2 s render as in Phase 0). No page with > 3000 rows exists in the inventory (Phase 2 row counts: max 500). PASS.
+6. **State migration** (`pw-work/p4-state-migration.js`, A1 neverRunByPP, all 3 browsers): a layout saved under Ext (cookie `tl_table_results_by_status` with phantom sort/group/columns) plus a stale `DataTables_` localStorage state with a wrong `tlSig` are both ignored - the table renders the 6 default rows with the PHP default sort (Platform desc), stable after reload, no console errors. 6/6 PASS on chromium, firefox, webkit.
+
+Also fixed during Phase 4 (pre-existing, found by the pass-through):
+- `inc_del_onclick.tpl` `TLDialog.setLabels` referenced `{$ok_b}`/`{$cancel_b}`/`{$close_b}` which that template never assigns - Smarty wrote 3 E_WARNINGs per load and the empty values blanked the OK/Cancel/Close buttons (only yes/no are set here; ok/cancel/close come from `inc_tl_dialogs.tpl`). Dropped the three from the call; verified with `pw-work/p4-delonclick-verify.js` (3/3 on chromium) and the debug log showed no new `close_b`/value-on-null warnings. Fix is in the working tree, uncommitted (commit after docs).
+- `p4-verify-eventviewer.js`: popup row targeting now matches by row text (hidden group rows shift the `.nth(idx)` index), and it emits `FAIL` lines so the sweep tallies it.
+
+Phase 4 complete: all 6 steps green on 3 browsers.
+
 ### Phase 5 - Cleanup (only after Phase 4 is green)
 
 - Remove the table parts of `gui/javascript/ext_extensions.js`

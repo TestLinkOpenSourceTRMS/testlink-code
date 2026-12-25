@@ -13,7 +13,8 @@ Testlink Open Source Project - http://testlink.sourceforge.net/
 {if isset($smarty.const.TL_NATIVE_DIALOGS) && !$smarty.const.TL_NATIVE_DIALOGS}
 window.TL_NATIVE_DIALOGS = false;
 {/if}
-TLDialog.setLabels({ldelim}yes:'{$yes_b|escape:"javascript"}', no:'{$no_b|escape:"javascript"}', ok:'{$ok_b|escape:"javascript"}', cancel:'{$cancel_b|escape:"javascript"}', close:'{$close_b|escape:"javascript"}'{rdelim});
+{* Only yes/no are assigned in this template (above). ok/cancel/close are set by inc_tl_dialogs.tpl (included above) from the tld_* language vars; referencing them here as {$ok_b} etc. wrote 3 E_WARNINGs per load and blanked those buttons. *}
+TLDialog.setLabels({ldelim}yes:'{$yes_b|escape:"javascript"}', no:'{$no_b|escape:"javascript"}'{rdelim});
 </script>
 <script type="text/javascript">
 /*

@@ -104,7 +104,7 @@ var del_action=fRoot+'{$deleteAction}';
 		{if $gui->itemsLive != "" && null != $gui->itemsLive}
 			<h2>{$labels.title_report_milestones}</h2>
 
-			<table class="simple_tableruler sortable" style="text-align: center; margin-left: 0px;">
+			<table class="simple_tableruler sortable" style="margin-left: 0px;">
 			<tr>
 				<th>{$labels.th_milestone}</th>
 				<th>{$labels.th_tc_priority_high}</th>
@@ -117,24 +117,24 @@ var del_action=fRoot+'{$deleteAction}';
 			</tr>
  			{foreach item=res from=$gui->itemsLive}
   			<tr>
-  				<td>{$res.name|escape} {$tlCfg->gui_separator_open}
+  				<td style="text-align: left">{$res.name|escape} {$tlCfg->gui_separator_open}
   						{if $res.start_date|escape != "0000-00-00"}
 						{$labels.from} {$res.start_date|escape}
 						{/if}
   						{$labels.until} {$res.target_date|escape} {$tlCfg->gui_separator_close}</td>
-	  			<td class="{if $res.high_incomplete}failed{else}passed{/if}">
+	  			<td class="{if $res.high_incomplete}failed{else}passed{/if}" style="text-align: right">
 	  					{$res.result_high_percentage} % {$tlCfg->gui_separator_open} 
 	  					{$res.results.3}/{$res.tcs_priority.3} {$tlCfg->gui_separator_close}</td>
-	  			<td>{$res.high_percentage} %</td>
-	  			<td class="{if $res.medium_incomplete}failed{else}passed{/if}">
+	  			<td style="text-align: right">{$res.high_percentage} %</td>
+	  			<td class="{if $res.medium_incomplete}failed{else}passed{/if}" style="text-align: right">
 	  					{$res.result_medium_percentage} % {$tlCfg->gui_separator_open} 
 	  					{$res.results.2}/{$res.tcs_priority.2} {$tlCfg->gui_separator_close}</td>
-	  			<td>{$res.medium_percentage} %</td>
-	  			<td class="{if $res.low_incomplete}failed{else}passed{/if}">
+	  			<td style="text-align: right">{$res.medium_percentage} %</td>
+	  			<td class="{if $res.low_incomplete}failed{else}passed{/if}" style="text-align: right">
 	  					{$res.result_low_percentage} % {$tlCfg->gui_separator_open} 
 	  					{$res.results.1}/{$res.tcs_priority.1} {$tlCfg->gui_separator_close}</td>
-	  			<td>{$res.low_percentage} %</td>
-				<td>{$res.percentage_completed} %</td>
+	  			<td style="text-align: right">{$res.low_percentage} %</td>
+				<td style="text-align: right">{$res.percentage_completed} %</td>
   			</tr>
   			{/foreach}
 		</table>

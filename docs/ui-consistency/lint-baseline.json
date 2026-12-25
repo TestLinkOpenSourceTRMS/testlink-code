@@ -60,6 +60,18 @@
     "important": 2,
     "hex-colour": 36
    }
+  },
+  {
+   "date": "2026-12-25",
+   "totals": {
+    "inline-style": 455,
+    "font-tag": 0,
+    "bgcolor": 3,
+    "align-attr": 93,
+    "plain-button": 105,
+    "important": 2,
+    "hex-colour": 35
+   }
   }
  ],
  "files": {
@@ -92,10 +104,6 @@
   },
   "gui/templates/adminlte4/codetrackers/codeTrackerView.tpl": {
    "inline-style": 1
-  },
-  "gui/templates/adminlte4/content.tpl": {
-   "inline-style": 2,
-   "align-attr": 4
   },
   "gui/templates/adminlte4/events/eventviewer.tpl": {
    "inline-style": 1
@@ -173,9 +181,6 @@
    "inline-style": 3,
    "plain-button": 1
   },
-  "gui/templates/adminlte4/include/inc_ext_table.tpl": {
-   "inline-style": 1
-  },
   "gui/templates/adminlte4/include/inc_filter_panel.tpl": {
    "plain-button": 1
   },
@@ -225,9 +230,6 @@
   "gui/templates/adminlte4/login/login-adminlte4.tpl": {
    "inline-style": 4
   },
-  "gui/templates/adminlte4/login/login-dashio.tpl": {
-   "inline-style": 3
-  },
   "gui/templates/adminlte4/login/login-model-marcobiedermann.tpl": {
    "inline-style": 3,
    "plain-button": 1
@@ -269,7 +271,7 @@
    "inline-style": 9
   },
   "gui/templates/adminlte4/plan/planMilestonesView.tpl": {
-   "inline-style": 6
+   "inline-style": 14
   },
   "gui/templates/adminlte4/plan/planTCNavigator.tpl": {
    "inline-style": 1
@@ -467,9 +469,6 @@
   "gui/templates/adminlte4/results/tcCreatedPerUserOnTestProjectGUI.inc.tpl": {
    "align-attr": 5
   },
-  "gui/templates/adminlte4/results/tcNotRunAnyPlatform.tpl": {
-   "inline-style": 1
-  },
   "gui/templates/adminlte4/results/testCasesWithCF.tpl": {
    "inline-style": 1
   },
@@ -603,16 +602,16 @@
   },
   "gui/themes/adminlte4/css/tl-ui.css": {
    "important": 2,
-   "hex-colour": 36
+   "hex-colour": 35
   }
  },
  "totals": {
-  "inline-style": 454,
+  "inline-style": 455,
   "font-tag": 0,
   "bgcolor": 3,
-  "align-attr": 97,
+  "align-attr": 93,
   "plain-button": 105,
   "important": 2,
-  "hex-colour": 36
+  "hex-colour": 35
  }
 }

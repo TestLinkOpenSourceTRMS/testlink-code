@@ -48,6 +48,18 @@
     "important": 2,
     "hex-colour": 36
    }
+  },
+  {
+   "date": "2026-12-25",
+   "totals": {
+    "inline-style": 454,
+    "font-tag": 0,
+    "bgcolor": 3,
+    "align-attr": 97,
+    "plain-button": 105,
+    "important": 2,
+    "hex-colour": 36
+   }
   }
  ],
  "files": {
@@ -437,6 +449,13 @@
   "gui/templates/adminlte4/results/resultsTC.tpl": {
    "inline-style": 1
   },
+  "gui/templates/adminlte4/results/resultsTCAbsoluteLatest.tpl": {
+   "inline-style": 2
+  },
+  "gui/templates/adminlte4/results/resultsTCAbsoluteLatestLauncher.tpl": {
+   "inline-style": 1,
+   "plain-button": 1
+  },
   "gui/templates/adminlte4/results/resultsTCFlatLauncher.tpl": {
    "inline-style": 1,
    "plain-button": 1
@@ -588,11 +607,11 @@
   }
  },
  "totals": {
-  "inline-style": 451,
+  "inline-style": 454,
   "font-tag": 0,
   "bgcolor": 3,
   "align-attr": 97,
-  "plain-button": 104,
+  "plain-button": 105,
   "important": 2,
   "hex-colour": 36
  }

@@ -547,6 +547,8 @@ no stale Ext-table wording. `adminlte4-smoke-checklist.md` already covers all
 migrated batches through its functional sections (9, 12, 15); no per-batch
 rewrite was needed.
 
+Phase 5 complete (audit-only): commit `fd1b2d491`. The Ext classes and the two dropped pages remain in the tree; their removal is a dashio-retirement task.
+
 ---
 
 ## 7. Risks and mitigations

@@ -20,7 +20,8 @@ use PhpOffice\PhpSpreadsheet\Style\Fill;
 
 require_once('common.php');
 require_once('displayMgr.php');
-require_once('exttable.class.php');
+require_once('dttable.class.php');
+require_once('tlHTMLTable.class.php');
 
 $timerOn = microtime(true);   // will be used to compute elapsed time
 $templateCfg = templateConfiguration();
@@ -115,7 +116,12 @@ function init_args(&$dbHandler)
     }  
   } else {
     testlinkInitPage($dbHandler,false,false,"checkRights");  
-    $args->tproject_id = isset($_SESSION['testprojectID']) ? intval($_SESSION['testprojectID']) : 0;
+    // Do not clobber a request-provided tproject_id (every entry point
+    // passes it). _SESSION['testprojectID'] is never written by TestLink,
+    // so fall back to it only if the request supplied no valid id.
+    if( $args->tproject_id <= 0 && isset($_SESSION['testprojectID']) ) {
+      $args->tproject_id = intval($_SESSION['testprojectID']);
+    }
   }
 
   if ($args->tproject_id <= 0) {
@@ -170,7 +176,7 @@ function buildMatrix(&$guiObj,&$argsObj,$forceFormat=null) {
   $columns = array(array('title_key' => 'title_test_suite_name', 
                          'width' => 100),
                    array('title_key' => 'title_test_case_title', 
-                         'width' => 150));
+                         'type' => 'actions', 'width' => 150));
 
   $lbl = init_labels(array('title_test_suite_name' => null,
                            'platform' => null,
@@ -198,11 +204,11 @@ function buildMatrix(&$guiObj,&$argsObj,$forceFormat=null) {
                      'type' => 'status', 'width' => 100);
 
   $columns[] = array('title_key' => 'latest_exec_notes', 
-                     'type' => 'status', 'width' => 100);
+                     'type' => 'text', 'width' => 100);
 
   $fo = !is_null($forceFormat) ? $forceFormat : $argsObj->format; 
   if ($fo == FORMAT_HTML) {
-    $matrix = new tlExtTable($columns, $guiObj->matrix, 'tl_table_results_tc');
+    $matrix = new tlDataTable($columns, $guiObj->matrix, 'tl_table_results_tc');
     
     // if platforms feature is enabled group by platform 
     // otherwise group by test suite
@@ -210,10 +216,6 @@ function buildMatrix(&$guiObj,&$argsObj,$forceFormat=null) {
     $matrix->sortDirection = 'DESC';
 
     if ($guiObj->options->testPriorityEnabled) {
-      // Developer Note:
-      // To understand 'filter' => 'Priority' => 
-      // see exttable.class.php => buildColumns()
-      $matrix->addCustomBehaviour('priority', array('render' => 'priorityRenderer', 'filter' => 'Priority'));
       $matrix->setSortByColumnName($lbl['priority']);
     } else {
       $matrix->setSortByColumnName($lbl['title_test_case_title']);
@@ -223,6 +225,39 @@ function buildMatrix(&$guiObj,&$argsObj,$forceFormat=null) {
     $matrix->showToolbar = true;
     $matrix->toolbarExpandCollapseGroupsButton = true;
     $matrix->toolbarShowAllColumnsButton = true;
+
+    // G1 renderers/sorters, registered by column TYPE (buildColumns() matches
+    // customBehaviour on the column 'type'; tl_datatable.js has NO built-in
+    // type->renderer map). The test case column (type 'actions') holds the safe
+    // history/edit row actions (the old javascript: links are gone); the
+    // latest-execution column (type 'status') renders/sorts by code; priority
+    // via the label map; the notes column (type 'text') wraps.
+    $matrix->addCustomBehaviour('status', array('render' => 'status', 'sort' => 'byCodeOrder'));
+    $matrix->addCustomBehaviour('priority', array('render' => 'codeLabel', 'sort' => 'byLabelOrder'));
+    $matrix->addCustomBehaviour('actions', array('render' => 'rowActions'));
+    $matrix->addCustomBehaviour('text', array('render' => 'columnWrap'));
+
+    $resultsCfg = config_get('results');
+    $statusLabels = array();
+    foreach($resultsCfg['status_label'] as $verboseStatus => $labelKey) 
+    {
+      if (isset($resultsCfg['status_code'][$verboseStatus])) {
+        $statusLabels[$resultsCfg['status_code'][$verboseStatus]] = $labelKey;
+      }
+    }
+    $statusOrder = array();
+    foreach(array_keys($resultsCfg['status_label_for_exec_ui']) as $order => $verboseStatus) 
+    {
+      if (isset($resultsCfg['status_code'][$verboseStatus])) {
+        $statusOrder[$resultsCfg['status_code'][$verboseStatus]] = $order;
+      }
+    }
+    $matrix->maps['status_label'] = $statusLabels;
+    $matrix->maps['status_order'] = $statusOrder;
+    $matrix->maps['prio_label'] = array(HIGH => 'high_priority',
+                                        MEDIUM => 'medium_priority',
+                                        LOW => 'low_priority');
+    $matrix->maps['prio_order'] = array(LOW => 1, MEDIUM => 2, HIGH => 3);
   } else {
     $matrix = new tlHTMLTable($columns, $guiObj->matrix, 'tl_table_results_tc');
   }
@@ -507,17 +542,22 @@ function buildDataSet(&$db,&$args,&$gui,&$metrics,$labels,$forceFormat=null)
 
         $fo = !is_null($forceFormat) ? $forceFormat : $args->format;
         if ($fo == FORMAT_HTML) {
-          $rows[$cols['link']] = "<!-- " . 
-            sprintf("%010d", $rf['external_id']) . " -->";
-
-          if($args->addOpAccess) {  
-            $rows[$cols['link']] .= 
-              "<a href=\"javascript:openExecHistoryWindow({$tcaseID});\">" .
-              $hist_img_tag .
-              "<a href=\"javascript:openTCEditWindow({$tcaseID});\">" .
-              $edit_img_tag; 
-          }                       
-          $rows[$cols['link']] .= $name;
+          // Canonical tlDataTable cell for the test case column: plain text
+          // display, and safe in-cell action icons (no javascript: links).
+          $name = htmlspecialchars("{$external_id}:{$rf['name']}",ENT_QUOTES);
+          $cell = tlDataTable::cell($name, $name, $name,
+                                    $tcaseID);
+          if($args->addOpAccess) {
+            $cell['action'][] = array('id' => 'execHistory',
+                                      'title' => $labels['history'],
+                                      'icon' => 'fa-solid fa-clock-rotate-left',
+                                      'args' => array('tcase_id' => $tcaseID));
+            $cell['action'][] = array('id' => 'tcEdit',
+                                      'title' => $labels['design'],
+                                      'icon' => 'fa-solid fa-pencil',
+                                      'args' => array('tcase_id' => $tcaseID));
+          }
+          $rows[$cols['link']] = $cell;
         } else {
           $rows[$cols['link']] = "{$external_id}:{$rf['name']}";
         }
@@ -541,9 +581,12 @@ function buildDataSet(&$db,&$args,&$gui,&$metrics,$labels,$forceFormat=null)
             break;
 
             default:
-              // Raw Code the human readable value will be 
-              // constructed while rendering.
-              $rows[$cols['priority']] = $rf['priority_level']; 
+              // display + filter = the localized label, 'code' face -> codeLabel
+              // renderer + byLabelOrder sort (matches tcAssignedToUser).
+              $rows[$cols['priority']] = tlDataTable::cell($args->cfg['priority'][$rf['priority_level']],
+                                                           null, $args->cfg['priority'][$rf['priority_level']],
+                                                           null, null, null,
+                                                           $rf['priority_level']);
             break;
           }  
         }
@@ -552,11 +595,12 @@ function buildDataSet(&$db,&$args,&$gui,&$metrics,$labels,$forceFormat=null)
                         sprintf($labels['versionTag'],$rf['version']);
 
         if ($fo == FORMAT_HTML) {
-          $execOut = array('text' => '', 'value' => '', 'cssClass' => '');
-          $execOut['text'] = $statusVerbose;
-          $execOut['value'] = $rf['status'];
-          $execOut['cssClass'] = $gui->map_status_css[$rf['status']];
-          $rows[] = $execOut;
+          // Canonical status cell: display + filter carry the localized text,
+          // the status face carries {value, cssClass} for render/sort.
+          $rows[] = tlDataTable::cell($statusVerbose, null, $statusVerbose,
+                                      null, null,
+                                      array('value' => $rf['status'],
+                                            'cssClass' => $gui->map_status_css[$rf['status']]));
         }
         else {
           $rows[] = $statusVerbose;
@@ -570,7 +614,8 @@ function buildDataSet(&$db,&$args,&$gui,&$metrics,$labels,$forceFormat=null)
           $rows[] = $nv;
         } 
         if( $fo == FORMAT_HTML) {
-          $rows[] = ['text' => $nv];
+          // tlDataTable uses the 'display' face (not the Ext 'text' key).
+          $rows[] = array('display' => $nv);
         }
         $gui->matrix[] = $rows;
       } // $platformSet

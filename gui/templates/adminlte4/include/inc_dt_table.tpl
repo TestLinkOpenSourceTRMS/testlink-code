@@ -28,7 +28,7 @@ Needs jQuery already loaded (inc_head.tpl does it) and Font Awesome 6 (toolbar i
   {include file="DataTables.inc.tpl" DataTablesSelector='' DataTablesLengthMenu=''}
 
   <link rel="stylesheet" href="{$basehref}gui/themes/adminlte4/css/tl-datatable.css?v=4">
-  <script type="text/javascript" src="{$basehref}gui/javascript/tl_datatable.js?v=5"></script>
+  <script type="text/javascript" src="{$basehref}gui/javascript/tl_datatable.js?v=7"></script>
   <script type="text/javascript">
   TLDataTable.setLabels({ldelim}
     expandCollapseGroups: '{$dtl.expand_collapse_groups|escape:"javascript"}',

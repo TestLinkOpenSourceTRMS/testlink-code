@@ -17,13 +17,28 @@ show Test Results and Metrics
 {foreach from=$gui->tableSet key=idx item=matrix name="initializer"}
   {if $smarty.foreach.initializer.first}
     {$matrix->renderCommonGlobals()}
-    {if $matrix instanceof tlExtTable}
-        {include file="inc_ext_js.tpl" bResetEXTCss=1}
-        {include file="inc_ext_table.tpl"}
+    {if $matrix instanceof tlDataTable}
+        {include file="inc_dt_table.tpl"}
     {/if}
   {/if}
   {$matrix->renderHeadSection()}
 {/foreach}
+
+{* Phase 3 C4: the matrix is now a tlDataTable. The history / edit / exec
+   popups that used to be javascript: links in the Ext cells are real
+   tl-dt-action buttons; this handler opens the same windows (testlink_library.js). *}
+<script type="text/javascript">
+document.addEventListener('tl-dt-action', function (e) {
+  var d = e.detail, a = d.args || {};
+  if (d.action === 'execHistory') {
+    openExecHistoryWindow(a.tcase_id, {$gui->tplan_id}, {$gui->tproject_id});
+  } else if (d.action === 'tcEdit') {
+    openTCEditWindow(a.tcase_id, undefined, {$gui->tproject_id});
+  } else if (d.action === 'openExec') {
+    openExecutionWindow(a.tc_id, a.tcversion_id, a.build_id, a.tplan_id, a.platform_id);
+  }
+});
+</script>
 
 </head>
 <body>

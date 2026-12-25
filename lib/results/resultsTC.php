@@ -19,7 +19,8 @@ use PhpOffice\PhpSpreadsheet\Style\Fill;
 
 require_once('common.php');
 require_once('displayMgr.php');
-require_once('exttable.class.php');
+require_once('dttable.class.php');
+require_once('tlHTMLTable.class.php');
 
 $timerOn = microtime(true);   // will be used to compute elapsed time
 $templateCfg = templateConfiguration();
@@ -131,10 +132,9 @@ function checkRights(&$db,&$user,$context = null)
 
 
 /**
- * Builds ext-js rich table to display matrix results
+ * Builds the tlDataTable (jQuery DataTables) matrix for the results view
  *
- *
- * return tlExtTable
+ * return tlDataTable
  *
  */
 function buildMatrix(&$guiObj,&$argsObj,$forceFormat=null) {  
@@ -142,7 +142,7 @@ function buildMatrix(&$guiObj,&$argsObj,$forceFormat=null) {
   $latestBuild = $argsObj->builds->latest;
 
   $columns = array(array('title_key' => 'title_test_suite_name', 'width' => 100),
-                   array('title_key' => 'title_test_case_title', 'width' => 150));
+                   array('title_key' => 'title_test_case_title', 'type' => 'actions', 'width' => 150));
 
   $lbl = init_labels(array('title_test_suite_name' => null,'platform' => null,
                            'priority' => null, 'result_on_last_build' => null, 
@@ -182,18 +182,18 @@ function buildMatrix(&$guiObj,&$argsObj,$forceFormat=null) {
 
   if ($guiObj->matrixCfg->buildColumns['showExecutionNoteLatestCreatedBuild']) {
     $columns[] = array('title_key' => 'test_exec_notes_latest_created_build', 
-      'type' => 'status', 'width' => 100);
+      'type' => 'text', 'width' => 100);
   }
 
   // --------------------------------------------------------------------
   $columns[] = array('title_key' => 'last_execution', 'type' => 'status', 'width' => 100);
 
-  $columns[] = array('title_key' => 'latest_exec_notes', 'type' => 'status', 'width' => 100);
+  $columns[] = array('title_key' => 'latest_exec_notes', 'type' => 'text', 'width' => 100);
 
   $fo = !is_null($forceFormat) ? $forceFormat : $argsObj->format; 
   if ($fo == FORMAT_HTML) 
   {
-    $matrix = new tlExtTable($columns, $guiObj->matrix, 'tl_table_results_tc');
+    $matrix = new tlDataTable($columns, $guiObj->matrix, 'tl_table_results_tc');
     
     //if platforms feature is enabled group by platform otherwise group by test suite
     $matrix->setGroupByColumnName($group_name);
@@ -201,9 +201,6 @@ function buildMatrix(&$guiObj,&$argsObj,$forceFormat=null) {
 
     if($guiObj->options->testPriorityEnabled) 
     {
-      // Developer Note:
-      // To understand 'filter' => 'Priority' => see exttable.class.php => buildColumns()
-      $matrix->addCustomBehaviour('priority', array('render' => 'priorityRenderer', 'filter' => 'Priority'));
       $matrix->setSortByColumnName($lbl['priority']);
     } 
     else 
@@ -215,6 +212,38 @@ function buildMatrix(&$guiObj,&$argsObj,$forceFormat=null) {
     $matrix->showToolbar = true;
     $matrix->toolbarExpandCollapseGroupsButton = true;
     $matrix->toolbarShowAllColumnsButton = true;
+
+    // G1 renderers/sorters, registered by column TYPE (buildColumns() matches
+    // customBehaviour on the column 'type'; tl_datatable.js has NO built-in
+    // type->renderer map). 'status' renders/sorts by code, 'priority' shows the
+    // code via the label map, the test case column (type 'actions') holds the
+    // safe history/edit row actions, and the notes columns (type 'text') wrap.
+    $matrix->addCustomBehaviour('status', array('render' => 'status', 'sort' => 'byCodeOrder'));
+    $matrix->addCustomBehaviour('priority', array('render' => 'codeLabel', 'sort' => 'byLabelOrder'));
+    $matrix->addCustomBehaviour('actions', array('render' => 'rowActions'));
+    $matrix->addCustomBehaviour('text', array('render' => 'columnWrap'));
+
+    $resultsCfg = config_get('results');
+    $statusLabels = array();
+    foreach($resultsCfg['status_label'] as $verboseStatus => $labelKey) 
+    {
+      if (isset($resultsCfg['status_code'][$verboseStatus])) {
+        $statusLabels[$resultsCfg['status_code'][$verboseStatus]] = $labelKey;
+      }
+    }
+    $statusOrder = array();
+    foreach(array_keys($resultsCfg['status_label_for_exec_ui']) as $order => $verboseStatus) 
+    {
+      if (isset($resultsCfg['status_code'][$verboseStatus])) {
+        $statusOrder[$resultsCfg['status_code'][$verboseStatus]] = $order;
+      }
+    }
+    $matrix->maps['status_label'] = $statusLabels;
+    $matrix->maps['status_order'] = $statusOrder;
+    $matrix->maps['prio_label'] = array(HIGH => 'high_priority',
+                                        MEDIUM => 'medium_priority',
+                                        LOW => 'low_priority');
+    $matrix->maps['prio_order'] = array(LOW => 1, MEDIUM => 2, HIGH => 3);
 
   } 
   else 
@@ -593,15 +622,24 @@ function buildDataSet(&$db,&$args,&$gui,&$exec,$labels,$forceFormat=null)
         $fo = !is_null($forceFormat) ? $forceFormat : $args->format;
         if($fo == FORMAT_HTML)
         {
-          $rows[$cols['link']] = "<!-- " . sprintf("%010d", $rf[$top]['external_id']) . " -->";
+          // The test case name is plain text; the old javascript: links are gone.
+          // History/edit open as in-cell row actions (cell.action -> tl-dt-action)
+          // handled by the page (resultsTC.tpl). The HTML comment marker is kept
+          // only as the cell detail (row index hint), never rendered.
+          $cell = tlDataTable::cell($name, $name, $name,
+                                    sprintf("%010d", $rf[$top]['external_id']));
           if($args->addOpAccess)
-          {  
-            $rows[$cols['link']] .= "<a href=\"javascript:openExecHistoryWindow({$tcaseID});\">" .
-                                    $hist_img_tag .
-                                    "<a href=\"javascript:openTCEditWindow({$tcaseID});\">" .
-                                    $edit_img_tag; 
-          }                       
-          $rows[$cols['link']] .= $name;
+          {
+            $cell['action'][] = array('id' => 'execHistory',
+                                      'title' => $labels['history'],
+                                      'icon' => 'fa-solid fa-clock-rotate-left',
+                                      'args' => array('tcase_id' => $tcaseID));
+            $cell['action'][] = array('id' => 'tcEdit',
+                                      'title' => $labels['design'],
+                                      'icon' => 'fa-solid fa-pencil',
+                                      'args' => array('tcase_id' => $tcaseID));
+          }
+          $rows[$cols['link']] = $cell;
         }
         else
         {
@@ -623,7 +661,12 @@ function buildDataSet(&$db,&$args,&$gui,&$exec,$labels,$forceFormat=null)
               
             default:
               // is better to use code to do reorder instead of localized string ???
-              $rows[$cols['priority']] = $rf[$top]['priority_level'];
+              // display + filter = the localized label, 'code' face -> codeLabel
+              // renderer + byLabelOrder sort (matches tcAssignedToUser).
+              $rows[$cols['priority']] = tlDataTable::cell($args->cfg['priority'][$rf[$top]['priority_level']],
+                                                           null, $args->cfg['priority'][$rf[$top]['priority_level']],
+                                                           null, null, null,
+                                                           $rf[$top]['priority_level']);
             break;
           }  
         }
@@ -666,20 +709,34 @@ function buildDataSet(&$db,&$args,&$gui,&$exec,$labels,$forceFormat=null)
 
           if ($fo == FORMAT_HTML ) 
           {
+            // Rich status cell (canonical tlDataTable::cell): display + filter keep
+            // the old "Label (vN)" text, the status face carries {value, cssClass}
+            // for the 'status' renderer/sort (cssClass lives INSIDE the status
+            // face, matching tcAssignedToUser), and the exec popup
+            // (openExecutionWindow, testlink_library.js) becomes a row action
+            // (no javascript: link).
+            $stDisplay = $labels[$rf[$buildID]['status']] .
+                         sprintf($labels['versionTag'],$rf[$buildID]['version']);
+            $statusCell = tlDataTable::cell($stDisplay, null, $stDisplay, null, null,
+                                            array('value' => $rf[$buildID]['status'],
+                                                  'cssClass' => $gui->map_status_css[$rf[$buildID]['status']]));
             if ($args->addOpAccess)
             {
-              $r4build['text'] = "<a href=\"javascript:openExecutionWindow(" .
-                                 "{$tcaseID}, {$rf[$buildID]['tcversion_id']}, {$buildID}, " .
-                                 "{$args->tplan_id}, {$platformID});\">" .
-                                  "<img title=\"{$labels['execution']}\" src=\"{$gui->img->exec}\" /></a> ";
-            }  
-    
-            $r4build['text'] .= $labels[$rf[$buildID]['status']] .
-                                sprintf($labels['versionTag'],$rf[$buildID]['version']);
-    
-            $r4build['value'] = $rf[$buildID]['status'];
-            $r4build['cssClass'] = $gui->map_status_css[$rf[$buildID]['status']];
-            $buildExecStatus[] = $r4build;
+              $statusCell['action'][] = array('id' => 'openExec',
+                                              'title' => $labels['execution'],
+                                              'icon' => 'fa-solid fa-play',
+                                              'args' => array('tc_id' => $tcaseID,
+                                                              'tcversion_id' => $rf[$buildID]['tcversion_id'],
+                                                              'build_id' => $buildID,
+                                                              'tplan_id' => $args->tplan_id,
+                                                              'platform_id' => $platformID));
+            }
+            // Reuse the SAME rich cell for the per-build column AND (below) for the
+            // "latest created build" pseudo-column and the "latest execution" column,
+            // exactly as the old code did with $r4build. Keeping it in $r4build means
+            // the two $r4build captures a few lines down render the rich cell too.
+            $r4build = $statusCell;
+            $buildExecStatus[] = $statusCell;
           }
 
           
@@ -727,7 +784,7 @@ function buildDataSet(&$db,&$args,&$gui,&$exec,$labels,$forceFormat=null)
             $rows[] = $execNoteLatestCreatedBuild['text'];
           } 
           if( $fo == FORMAT_HTML) {
-            $rows[] = $execNoteLatestCreatedBuild;
+            $rows[] = array('display' => $execNoteLatestCreatedBuild['text']);
           }
         }
 
@@ -749,7 +806,7 @@ function buildDataSet(&$db,&$args,&$gui,&$exec,$labels,$forceFormat=null)
           $rows[] = $nv;
         } 
         if( $fo == FORMAT_HTML) {
-          $rows[] = ['text' => $nv];
+          $rows[] = array('display' => $nv);
         }
 
         $gui->matrix[] = $rows;

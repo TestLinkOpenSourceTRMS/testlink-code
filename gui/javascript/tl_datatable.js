@@ -230,16 +230,24 @@
     return '<div class="tl-dt-wrap">' + html.join('<br>') + '</div>';
   };
 
-  // Execution status: shows the localized label of cell.status.value, colored via
-  // cell.status.cssClass. The label comes from this.maps.status_label (set by the PHP class
-  // from config, replacing the old global status_code_label). Unknown code -> the code itself.
+  // Execution status: the cell carries {status:{value,cssClass}}. When the cell
+  // has a non-empty display text (PHP puts the full "Label (vN)" here) that text
+  // is shown; otherwise the label comes from this.maps.status_label via the code
+  // (replaces the old global status_code_label). Unknown code -> the code itself.
+  // The cell may also carry action icons (C4: the per-build exec button,
+  // 'openExec'); they are drawn in front of the label, like the rowActions icons.
   renderers.status = function (text, cell) {
     var st = isObj(cell) ? (cell.status || {}) : {};
     var code = st.value !== undefined ? st.value : text;
-    var label = this.maps.status_label && this.maps.status_label[code] !== undefined
-                 ? this.maps.status_label[code] : str(code);
+    var hasText = (text !== undefined && text !== null && String(text) !== '');
+    var label = hasText ? text
+                 : (this.maps.status_label && this.maps.status_label[code] !== undefined
+                    ? this.maps.status_label[code] : str(code));
     var cls = st.cssClass ? ' class="' + esc(st.cssClass) + '"' : '';
-    return '<span' + cls + '>' + esc(label) + '</span>';
+    var acts = isObj(cell) ? faceArray(cell, 'action') : null;
+    var btns = '';
+    if (acts) { for (var i = 0; i < acts.length; i++) { btns += actionButton(acts[i]); } }
+    return '<div class="tl-dt-wrap">' + btns + '<span' + cls + '>' + esc(label) + '</span></div>';
   };
 
   // Generic label-map renderer (priority / importance). cell.code -> text via

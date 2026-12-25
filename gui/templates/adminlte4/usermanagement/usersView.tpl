@@ -11,7 +11,7 @@ users overview
 {include file="inc_del_onclick.tpl"}
 
 {* Populate $labels BEFORE any head <script> that interpolates it: Smarty renders top-down,
-   so a {lang_get var="labels"} that sits after </head> would leave {$labels.*} empty inside
+   so a {lang_get var="labels"} that sits after the head would leave the labels empty inside
    the disable-action handler below (blank dialog title/message). *} {lang_get var="labels"
           s="title_user_mgmt,th_login,title_user_mgmt,th_login,th_first_name,th_last_name,th_email,
              th_role,order_by_role_descr,order_by_role_dir,th_locale,th_active,th_api,th_delete,

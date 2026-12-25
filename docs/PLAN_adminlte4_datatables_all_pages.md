@@ -496,6 +496,57 @@ Phase 4 complete: all 6 steps green on 3 browsers. Commit: `7a4cefc92` (fix + th
   wording), `docs/UI_STYLE_GUIDE.md`, `docs/adminlte4-smoke-checklist.md`
   (one section per batch), `docs/UI_PR_CHECKLIST.md`.
 
+#### Phase 5 - results (audit done 2026-12-25, no deletions made)
+
+Every Phase 5 deletion was re-audited against its guardrail. **None is
+actionable in this plan** - all three are gated on the dashio tree (a separate
+Ext project, out of scope per the plan's own rules). Recorded here so the gate
+is never re-derived from scratch.
+
+1. **`ext_extensions.js` table parts - stay.** Consumers found: dashio's
+   `include/inc_ext_table.tpl` (builds the Ext grids for every dashio page), the
+   10 adminlte4 navigator/tree pages (`tcTree`, `execNavigator`,
+   `planTCNavigator`, `planAddTCNavigator`, `reqSpecListTree`, `reqEdit`,
+   `reqSpecEdit`, `tcEdit`, `tcStepEdit`, `containerEdit` - trees are out of
+   scope), and `Ext.ux.requireSessionAndSubmit` (the re-login dialog,
+   `TLDialog_API.md` section 5). Trees + dashio are live consumers, so the
+   table parts (SlimGridPanel, TableToolbar, filters, cookie state provider)
+   cannot be removed yet.
+2. **`exttable.class.php` + adminlte4 `inc_ext_table.tpl` - stay.** dashio has
+   its **own** `include/inc_ext_table.tpl` and ~20 `results/` + `requirements/`
+   templates that include it and rely on `tlExtTable` built by the shared PHP.
+   The plan leaves dashio alone, so both stay until dashio is migrated or
+   retired (see `MIGRATION_dashio_to_adminlte4.md`).
+3. **The two dropped pages (B2 `tcCreatedPerUser`, B5 `tcNotRunAnyPlatform`) -**
+   **deletion blocked, not because they work but because their PHP is shared.**
+   Verified with `pw-work/p5-probe-dropped.js` (2026-12-25): both crash with
+   `Fatal error: Uncaught Error: Failed opening required 'results.class.php'`
+   on every load (theme-agnostic). Root cause: `results.class.php` does not exist
+   **anywhere in the repo** - `lib/functions/results.class.php` was deleted in 2012
+   (commit `0beebe8c5`, "deprecated") and the `results` class was never restored or
+   renamed, so the `require_once('results.class.php')` in both pages can never
+   resolve. They were dropped from the batch in Phase 2 (2026-12-23) for exactly
+   this reason and are not in the reports menu (the working B3 page
+   `tcCreatedPerUserOnTestProject` is the replacement for B2, wired in
+   `lib/functions/common.php` `tcCreatedUser`). (Same fatal class of defect: the
+   B2 launcher `tcCreatedPerUserGUI.php` and `lib/results/priorityBarChart.php`
+   also require the missing file; none of the four is in the reports menu.) Deleting the shared
+   `lib/results/tcCreatedPerUser.php` + `tcNotRunAnyPlatform.php` would break
+   dashio, which still renders them through its own templates (dashio's
+   `tcCreatedPerUser.tpl` / `tcNotRunAnyPlatform.tpl` exist and include its own
+   `inc_ext_table.tpl`). Deleting only the adminlte4 `.tpl` files (safe: the PHP
+   picks the template by basename + theme, dashio has its own copies) would
+   leave the shared PHP rendering a missing template in adminlte4 - the same
+   fatal, just later. The clean removal of these two pages is therefore a
+   dashio-retirement task, together with item 2 above.
+
+Docs: `docs/TLDataTable_API.md` refreshed ("first user: Event Viewer" wording
+replaced - the class now serves all 21 migrated pages, the Event Viewer is the
+reference example). `UI_STYLE_GUIDE.md` and `UI_PR_CHECKLIST.md` were checked:
+no stale Ext-table wording. `adminlte4-smoke-checklist.md` already covers all
+migrated batches through its functional sections (9, 12, 15); no per-batch
+rewrite was needed.
+
 ---
 
 ## 7. Risks and mitigations

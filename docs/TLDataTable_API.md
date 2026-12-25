@@ -4,7 +4,7 @@ Knowledge is power: this page explains **what happens**, not only what to type. 
 
 `tlDataTable` (PHP) + `TLDataTable` (JS) replace the Ext JS grid (`tlExtTable` + `inc_ext_table.tpl` + `ext_extensions.js`) with **jQuery DataTables 1.13 (Bootstrap 5 styling)**. It keeps the same layers, the same toolbar and almost the same PHP code, so moving a page is mostly a rename.
 
-Scope: only `gui/templates/adminlte4`. The `dashio` template still uses Ext. Pages that still use `tlExtTable` are not affected. First user of the class: the Event Viewer (`lib/events/eventviewer.php`).
+Scope: only `gui/templates/adminlte4`. The `dashio` template still uses Ext. As of 2026-12-25 (Phase 5 of `PLAN_adminlte4_datatables_all_pages.md`) every in-scope `adminlte4` page is on this class (21 pages); the Event Viewer (`lib/events/eventviewer.php`) was the first user and remains the reference example.
 
 ## 1. How it works (the picture in your head)
 
@@ -250,8 +250,8 @@ Reusable scripts (in `pw-work/`): `p1-test-dttable.php` (PHP class, 48 checks), 
 | `gui/javascript/tl_datatable.js` | `TLDataTable` (builds and drives the table) |
 | `gui/themes/adminlte4/css/tl-datatable.css` | styles (toolbar, group rows, filters, "+" button) |
 | `gui/templates/adminlte4/include/inc_dt_table.tpl` | loads everything and sets the labels |
-| `gui/templates/adminlte4/events/eventviewer.tpl`, `lib/events/eventviewer.php` | first user (example to copy) |
+| `gui/templates/adminlte4/events/eventviewer.tpl`, `lib/events/eventviewer.php` | reference example (first user) |
 | `third_party/datatables/1.13.11/` | vendored DataTables, RowGroup, Buttons, JSZip (no Select extension: do not use it) |
 | `docs/PLAN_adminlte4_datatables_eventviewer.md` | plan, decisions and test results of each phase |
 
-Rollback: `git revert` of the Event Viewer commit puts the Ext table back (the Ext classes were not touched).
+Rollback: `git revert` of a page's migration commit puts that page's Ext table back (the Ext classes were audited in Phase 5 and stay in the tree until dashio is retired).

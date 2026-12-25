@@ -91,7 +91,7 @@ function initialize_gui(&$dbHandler,&$argsObj) {
   }  
 
   $gui->managerURL = "lib/plan/planMilestonesEdit.php" .
-                     "?tproject_id=$gui->tproject&tplan_id=$gui->tplan_id";
+                     "?tproject_id=$gui->tproject_id&tplan_id=$gui->tplan_id";
 
 	return $gui;
 }

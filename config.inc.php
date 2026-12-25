@@ -193,7 +193,7 @@ $tlCfg->gui->tl_ui_enabled = true;
 
 /*
 Images present in filesystem
-(location dashioHome . 'img/login-background')
+(location gui/themes/adminlte4/images/login-background)
  - fixed
  - random
 

@@ -333,7 +333,7 @@ function renderLoginScreen($guiObj)
   // otherwise leave it empty (the card falls back to its background color).
   if ($loginBgName === '' || strpos($loginBgName, '?') !== false
       || strpos($loginBgName, '/') !== false
-      || !is_file($smarty->themeHome . 'login-background/' . $loginBgName)) {
+      || !is_file($smarty->dashioHome . 'images/login-background/' . $loginBgName)) {
     $loginBgName = '';
   }
   $guiObj->loginBgName = $loginBgName;

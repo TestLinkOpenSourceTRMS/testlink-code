@@ -238,7 +238,7 @@ Exit criteria: all areas migrated, full smoke matrix green for both themes, no n
 
 Verification (final gate, see `docs/adminlte4-phase4-verify-report.md`): with `theme='adminlte4'` the 15-page project-scoped matrix shows **no regression** vs the Phase 0 Dashio baseline (login, status, no new PHP errors, no new console/uncaught JS, frames intact, no new asset 404s) and `tools/phase4-verify.js` confirms the four leaf pages (projectView / keywordsView / cfieldsView / platformsView) render their data tables **inside the viewport** with a small length-control-to-table gap and **zero JS errors** at 1000x1000 and 1600x900 (8/8 PASS). With `theme='dashio'` at the clean empty-project state the full 15-page matrix is **byte-identical** to the Phase 0 baseline (15/15; metrics + screenshot SHA256, with the two known non-deterministic pages eventviewer/home allowed to drift on screenshots only). One flagged item, `cfieldsAssign` `aDataSort` uncaught error, was proven to be a pre-existing upstream DataTables quirk triggered by seed data and is identical under the Dashio theme (see report), so it is not a Phase 4 theme regression.
 
-### Phase 5 - Default the theme, polish
+### Phase 5 - Default the theme, polish  [DONE - tag adminlte4-phase-5]
 
 - 5.1 Set `theme = 'adminlte4'` as the **default** in `config.inc.php` (Dashio remains available via config for one release).
 - 5.2 Visual polish pass: spacing in `.app-content`, header height vs `navbar_height` config, scrollbars (drop nicescroll; native or OverlayScrollbars), sticky header behavior inside iframes, mobile/responsive review (AdminLTE `sidebar-mini` / `sidebar-collapse` on small screens), high-contrast/dark mode review (optional `data-bs-theme="dark"` support, off by default).
@@ -283,7 +283,7 @@ Exit criteria: default theme is adminlte4; print + responsive checks pass. Tag `
   tcCreatedPerUserOnTestProject are unaffected (native DataTables).
 - 7.3 partial: README.md updated; manual screenshots not regenerated
   (adminlte4 screenshots already captured in docs/adminlte4-baseline/).
-- 7.4 pending: tag `adminlte4-complete` at the next release.
+- 7.4 executed (2026-12-25): tag `adminlte4-complete` @ 4a83a0db7.
 
 Verification: zero live dashio/Ext-class code references (grep gate),
 `php -l` clean, ui-lint guardrail passed with 6 rules improved.

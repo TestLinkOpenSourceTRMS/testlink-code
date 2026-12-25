@@ -266,10 +266,10 @@ Exit criteria: default theme is adminlte4; print + responsive checks pass. Tag `
 - 7.1 executed: `gui/templates/dashio/` and `gui/themes/dashio/` deleted,
   including the 4,145-line dashio `results/dashboard.js` and legacy
   `dashio.css`. `third_party/bootstrap/3.4.1` and
-  `third_party/DataTables-1.10.4` were NOT deleted: adminlte4 templates
-  still load them directly (`bootstrap.inc.tpl`, `supportJS.inc.tpl`,
-  `reqViewVersions.tpl`) - deferred to Phase 6.3/6.4 vendor consolidation.
-  Font Awesome 4.7/5.8.1 leftovers were already gone (FA 6.2.0 only).
+  `third_party/DataTables-1.10.4` were NOT deleted yet (adminlte4
+  templates still referenced them via `bootstrap.inc.tpl`) - retired
+  in the 2026-12-25 follow-up below. Font Awesome 4.7/5.8.1 leftovers
+  were already gone (FA 6.2.0 only).
 - 7.2 executed: `tlsmarty.inc.php` theme branch reduced to adminlte4,
   `config.inc.php` theme docs updated, dead `get_dashio_data` route
   removed, orphaned `exttable.class.php` include dropped from
@@ -297,6 +297,25 @@ served from `third_party/fontawesome-free-6.2.0-web`, login background
 from `gui/themes/adminlte4/images/login-background`, `dashioHome`
 re-pointed to the adminlte4 theme asset home (legacy alias), and the
 theme fallback in tlsmarty reduced to adminlte4.
+
+**Phase 7 follow-up execution record (2026-12-25; 2 commits):**
+- 4fd427983 `feat(dialogs)`: `bootstrap.inc.tpl` drops the BS3.4.1 css/js
+  include and loads
+  `third_party/bootstrap/5.3.9/dist/js/bootstrap.bundle.min.js` +
+  new `gui/javascript/bs5-jquery-modal-shim.js` (wraps the native BS5
+  Modal on `$.fn.modal`, exposes `$.fn.tooltip`, so legacy pages firing
+  `bootbox.alert` / `$(...).modal("show")` keep working without the BS3
+  bundle); `supportJS.inc.tpl` and `reqViewVersions.tpl` comments
+  refreshed.
+- 513c43cf3 `chore(third_party)`: `third_party/bootstrap/3.4.1/` and
+  `third_party/DataTables-1.10.4/` deleted (grep gate: zero live refs in
+  `gui/`; adminlte4 loads DataTables 1.13.11 via `DataTables.inc.tpl`);
+  `third_party/bootbox/bootbox.all.min.js` bumped 6.0.0 -> 6.0.4.
+- Smoke (pw-work/p8b-bs3-retire-smoke.js, ALL PASS): login -> index
+  shell, 9 post-login pages render with HTTP 200, zero 4xx/5xx, zero
+  console errors, zero requests to BS3.4.1/DT1.10.4 assets; projectEdit
+  bootbox confirm dialog renders and closes on the BS5 shim. (Shell is a
+  frame container, so its body-size threshold is 1KB instead of 2KB.)
 
 ---
 

@@ -267,7 +267,7 @@ html.tl-ui .tl-btn-row {
 
 /* 2 + 3. text inputs, selects, textareas: Bootstrap look, one height, no legacy gradient.
       chosen internals (.chosen-container *) are left alone. */
-html.tl-ui :is(input[type=text], input[type=password], input[type=number], input[type=search], input[type=date], input[type=email], input[type=url], input[type=tel], input:not([type]), select, textarea):not(.form-control):not(.form-select):not(.chosen-container *) {
+html.tl-ui :is(input[type=text], input[type=password], input[type=number], input[type=search], input[type=date], input[type=email], input[type=url], input[type=tel], input:not([type]), select, textarea):not(.form-control):not(.form-select):not(.chosen-container *):not(.ts-control *):not(.ts-dropdown *) {
   box-sizing: border-box;
   margin: 0;
   padding: .25rem .5rem;
@@ -279,11 +279,11 @@ html.tl-ui :is(input[type=text], input[type=password], input[type=number], input
   border: 1px solid var(--tl-border);
   border-radius: var(--tl-radius);
 }
-html.tl-ui :is(input[type=text], input[type=password], input[type=number], input[type=search], input[type=date], input[type=email], input[type=url], input[type=tel], input:not([type]), select):not([multiple]):not(.form-control-sm):not(.form-select-sm):not(.chosen-container *) {
+html.tl-ui :is(input[type=text], input[type=password], input[type=number], input[type=search], input[type=date], input[type=email], input[type=url], input[type=tel], input:not([type]), select):not([multiple]):not(.form-control-sm):not(.form-select-sm):not(.chosen-container *):not(.ts-control *):not(.ts-dropdown *) {
   height: var(--tl-control-h);
 }
 /* single-select: same arrow as .form-select */
-html.tl-ui select:not([multiple]):not([size]):not(.form-select):not(.chosen-container *) {
+html.tl-ui select:not([multiple]):not([size]):not(.form-select):not(.chosen-container *):not(.ts-control *):not(.ts-dropdown *) {
   -webkit-appearance: none;
   appearance: none;
   padding-right: 1.75rem;
@@ -292,13 +292,13 @@ html.tl-ui select:not([multiple]):not([size]):not(.form-select):not(.chosen-cont
   background-position: right .6rem center;
   background-size: 12px 10px;
 }
-html.tl-ui :is(input[type=text], input[type=password], input[type=number], input[type=search], input[type=date], input[type=email], input[type=url], input[type=tel], input:not([type]), select, textarea):not(.form-control):not(.form-select):not(.chosen-container *):focus {
+html.tl-ui :is(input[type=text], input[type=password], input[type=number], input[type=search], input[type=date], input[type=email], input[type=url], input[type=tel], input:not([type]), select, textarea):not(.form-control):not(.form-select):not(.chosen-container *):not(.ts-control *):not(.ts-dropdown *):focus {
   background-color: #fff;
   border-color: #86b7fe;
   outline: 0;
   box-shadow: 0 0 0 .2rem rgba(var(--bs-primary-rgb), .25);
 }
-html.tl-ui :is(input[type=text], input[type=password], input[type=number], input[type=search], input[type=date], input[type=email], input[type=url], input[type=tel], input:not([type]), select, textarea):not(.form-control):not(.form-select):not(.chosen-container *):disabled {
+html.tl-ui :is(input[type=text], input[type=password], input[type=number], input[type=search], input[type=date], input[type=email], input[type=url], input[type=tel], input:not([type]), select, textarea):not(.form-control):not(.form-select):not(.chosen-container *):not(.ts-control *):not(.ts-dropdown *):disabled {
   background-color: var(--bs-secondary-bg);
   color: var(--bs-secondary-color);
 }
@@ -314,9 +314,10 @@ html.tl-ui .form-check-input {
   border-color: var(--tl-checkbox-border);
 }
 
-/* chosen: same border, radius, height and focus ring as the inputs above */
-html.tl-ui .chosen-container-multi .chosen-choices,
-html.tl-ui .chosen-container-single .chosen-single {
+/* Tom Select: same border, radius, height and focus ring as the inputs above */
+html.tl-ui .ts-control,
+html.tl-ui .ts-control__dropdown,
+html.tl-ui .ts-control--multiple .ts-control__input {
   min-height: var(--tl-control-h);
   box-sizing: border-box;
   background-image: none;
@@ -325,28 +326,15 @@ html.tl-ui .chosen-container-single .chosen-single {
   border-radius: var(--tl-radius);
   box-shadow: none;
 }
-html.tl-ui .chosen-container-multi .chosen-choices {
+html.tl-ui .ts-control--multiple .ts-control__input {
   padding: 1px 4px;
 }
-html.tl-ui .chosen-container-multi .chosen-choices li.search-field {
-  margin: 0;
-  padding: 0;
-}
-html.tl-ui .chosen-container-multi .chosen-choices li.search-field input[type=text] {
-  height: calc(var(--tl-control-h) - 4px);
-  margin: 0;
-  padding: 0 .25rem;
-  line-height: calc(var(--tl-control-h) - 4px);
-}
-html.tl-ui .chosen-container-multi .chosen-choices li.search-choice {
-  margin: 2px 5px 2px 0;
-}
-html.tl-ui .chosen-container-single .chosen-single {
+html.tl-ui .ts-control--single .ts-control__input {
   line-height: calc(var(--tl-control-h) - 2px);
   height: var(--tl-control-h);
 }
-html.tl-ui .chosen-container-active .chosen-choices,
-html.tl-ui .chosen-container-active.chosen-with-drop .chosen-single {
+html.tl-ui .ts-control--focus .ts-control,
+html.tl-ui .ts-control--single .ts-control--focus {
   border-color: #86b7fe;
   box-shadow: 0 0 0 .2rem rgba(var(--bs-primary-rgb), .25);
 }
@@ -356,7 +344,7 @@ html.tl-ui .chosen-container-active.chosen-with-drop .chosen-single {
    One font stack and the sizes of the tokens; headings, links, small, code, pre, labels.
    Nothing in html.tl-ui refers to Trebuchet MS or Arial any more.
    Third-party widgets keep their own type (.x-*, .mce-*, .cke*, .dataTables_*, .wb-*,
-   .chosen-*, .ui-*): headings and links inside them are not matched below because
+   .ts-*, .ui-*): headings and links inside them are not matched below because
    those widgets do not use plain h1-h6 / unclassed links for their chrome.
    ========================================================================== */
 
@@ -484,7 +472,7 @@ html.tl-ui :is(input, textarea)::placeholder {
 
 /* readonly / disabled: same box as a normal field, muted fill.
    Specificity must beat the Phase 3 legacy skin and the form-control reset above. */
-html.tl-ui :is(input[type=text], input[type=password], input[type=number], input[type=search], input[type=date], input[type=email], input[type=url], input[type=tel], input:not([type]), textarea)[readonly]:not(.form-control):not(.form-select):not(.chosen-container *),
+html.tl-ui :is(input[type=text], input[type=password], input[type=number], input[type=search], input[type=date], input[type=email], input[type=url], input[type=tel], input:not([type]), textarea)[readonly]:not(.form-control):not(.form-select):not(.chosen-container *):not(.ts-control *):not(.ts-dropdown *),
 html.tl-ui .form-control[readonly]:not(textarea):not(.form-control-sm):not(.form-control-color),
 html.tl-ui textarea.form-control[readonly] {
   background-color: var(--bs-secondary-bg);
@@ -499,7 +487,7 @@ html.tl-ui select.form-select[multiple]:disabled {
 }
 
 /* multi-select and sized selects: no fixed 32 px height, same border as a single select */
-html.tl-ui select:is([multiple], [size]):not(.form-select):not(.chosen-container *) {
+html.tl-ui select:is([multiple], [size]):not(.form-select):not(.chosen-container *):not(.ts-control *):not(.ts-dropdown *) {
   height: auto;
   min-height: calc(var(--tl-control-h) * 2);
   padding: .25rem .5rem;
@@ -582,7 +570,7 @@ html.tl-ui legend.x-fieldset-header {
 /* form tables: label and control on one baseline. The legacy 4 px top margin
    on inputs is already cleared above. Data tables that only show text keep
    their current vertical alignment (Phase 8 owns the table look). */
-html.tl-ui table tr:has(> th):has(> td :is(input:not([type=hidden]), select, textarea, .chosen-container)) > :is(th, td) {
+html.tl-ui table tr:has(> th):has(> td :is(input:not([type=hidden]), select, textarea, .chosen-container, .ts-control, .ts-dropdown) > :is(th, td) {
   vertical-align: middle;
   padding-top: var(--tl-space-1);
   padding-bottom: var(--tl-space-1);
@@ -606,7 +594,7 @@ html.tl-ui .tl-required::after {
 
 /* field-level validation. Page banners (.error / .warning / .info) stay Phase 9.
    Selectors match the Phase 3 / form-control reset specificity, then add .is-invalid. */
-html.tl-ui :is(input[type=text], input[type=password], input[type=number], input[type=search], input[type=date], input[type=email], input[type=url], input[type=tel], input:not([type]), select, textarea):not(.form-control):not(.form-select):not(.chosen-container *):is(.is-invalid, :user-invalid),
+html.tl-ui :is(input[type=text], input[type=password], input[type=number], input[type=search], input[type=date], input[type=email], input[type=url], input[type=tel], input:not([type]), select, textarea):not(.form-control):not(.form-select):not(.chosen-container *):not(.ts-control *):not(.ts-dropdown *):is(.is-invalid, :user-invalid),
 html.tl-ui .form-control.is-invalid:not(textarea):not(.form-control-sm):not(.form-control-color),
 html.tl-ui .form-control:user-invalid:not(textarea):not(.form-control-sm):not(.form-control-color),
 html.tl-ui .form-select.is-invalid:not([multiple]):not(.form-select-sm),
@@ -615,7 +603,7 @@ html.tl-ui textarea.form-control.is-invalid,
 html.tl-ui textarea.form-control:user-invalid {
   border-color: var(--bs-danger);
 }
-html.tl-ui :is(input[type=text], input[type=password], input[type=number], input[type=search], input[type=date], input[type=email], input[type=url], input[type=tel], input:not([type]), select, textarea):not(.form-control):not(.form-select):not(.chosen-container *):is(.is-invalid, :user-invalid):focus,
+html.tl-ui :is(input[type=text], input[type=password], input[type=number], input[type=search], input[type=date], input[type=email], input[type=url], input[type=tel], input:not([type]), select, textarea):not(.form-control):not(.form-select):not(.chosen-container *):not(.ts-control *):not(.ts-dropdown *):is(.is-invalid, :user-invalid):focus,
 html.tl-ui .form-control.is-invalid:not(textarea):not(.form-control-sm):not(.form-control-color):focus,
 html.tl-ui .form-control:user-invalid:not(textarea):not(.form-control-sm):not(.form-control-color):focus,
 html.tl-ui .form-select.is-invalid:not([multiple]):not(.form-select-sm):focus,
@@ -645,19 +633,14 @@ html.tl-ui table tr:has(> th):has(> td input) td > img {
   cursor: pointer;
 }
 
-/* chosen placeholder stays visible; dropdown internals are otherwise unchanged */
-html.tl-ui .chosen-container-single .chosen-default,
-html.tl-ui .chosen-container-multi .chosen-choices li.search-field input.default,
-html.tl-ui .chosen-container-multi .chosen-choices li.search-field input[type=text].default {
+/* Tom Select placeholder stays visible; dropdown internals are otherwise unchanged */
+html.tl-ui .ts-control--single .ts-placeholder,
+html.tl-ui .ts-control--multiple .ts-control__input .placeholder,
+html.tl-ui .ts-control--multiple .ts-control__input input.placeholder {
   color: var(--bs-secondary-color);
 }
-html.tl-ui .chosen-container-active .chosen-choices,
-html.tl-ui .chosen-container-active.chosen-with-drop .chosen-single {
-  border-color: #86b7fe;
-  box-shadow: 0 0 0 .2rem rgba(var(--bs-primary-rgb), .25);
-}
-html.tl-ui .chosen-disabled .chosen-choices,
-html.tl-ui .chosen-disabled .chosen-single {
+html.tl-ui .ts-control--disabled .ts-control,
+html.tl-ui .ts-control--disabled .ts-control__input {
   background-color: var(--bs-secondary-bg);
   color: var(--bs-secondary-color);
 }

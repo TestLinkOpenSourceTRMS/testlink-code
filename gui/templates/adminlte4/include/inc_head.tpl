@@ -62,12 +62,17 @@ editorType: used to understand if code for tinymce need to be loaded
 	{/if}
 
 
-  <link rel="stylesheet" href="{$basehref}third_party/chosen/chosen.css">
+  <link rel="stylesheet" href="{$basehref}third_party/tom-select/2.7.0/tom-select.bootstrap5.min.css">
 
 	<script type="text/javascript" 
     src="{$basehref}{$smarty.const.TL_JQUERY}" language="javascript"></script>
 
-	<script type="text/javascript" src="{$basehref}third_party/chosen/chosen.jquery.js"></script>
+	{* Phase 6.1 (2026-12-25): Chosen -> Tom Select. The helper wraps the raw *}
+	{*   TomSelect constructor with TestLink's historical option names (width, *}
+	{*   allow_single_deselect, search_contains, auto_submit) and the *}
+	{*   TLTomSelect.update() refresh API. *}
+	<script type="text/javascript" src="{$basehref}third_party/tom-select/2.7.0/tom-select.complete.min.js"></script>
+	<script type="text/javascript" src="{$basehref}gui/javascript/tl-tom-select.js"></script>
  
   {$tproject_id = 0}
 	{$tplan_id = 0}

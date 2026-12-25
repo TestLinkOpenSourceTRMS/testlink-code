@@ -45,8 +45,8 @@ function probe() {
     btn: 'input[type=button],input[type=submit],button,.btn',
     textInput: 'input[type=text]',
     select: 'select:not([multiple])',
-    chosenMulti: '.chosen-container-multi .chosen-choices',
-    chosenSingle: '.chosen-container-single .chosen-single',
+    chosenMulti: '.ts-control--multiple .ts-control__input',
+    chosenSingle: '.ts-control--single .ts-control__input',
   };
   for (const [k, sel] of Object.entries(sets)) {
     const hs = [...document.querySelectorAll(sel)].filter(vis).map(e => r(e).h);

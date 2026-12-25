@@ -241,29 +241,8 @@ Author : franciscom
 
 
       <script>
-      jQuery( document ).ready(function() {
-          // IMPORTANT
-          // For some chosen select I want on page load to be DISPLAY NONE
-          // That's why I've changes from original example on the line where styles were applied
-          // 
-          jQuery(".chosen-select-artifact").chosen({ width: "35%" });
-
-          // From https://github.com/harvesthq/chosen/issues/515
-          jQuery(".chosen-select-artifact").each(function(){
-          
-          // take each select and put it as a child of the chosen container
-          // this mean it'll position any validation messages correctly
-          jQuery(this).next(".chosen-container").prepend(jQuery(this).detach());
-
-          // apply all the styles, personally, I've added this to my stylesheet
-          // TESTLINK NOTE
-          jQuery(this).attr("style","display:none!important; position:absolute; clip:rect(0,0,0,0)");
-
-          // to all of these events, trigger the chosen to open and receive focus
-          jQuery(this).on("click focus keyup",function(event){
-              jQuery(this).closest(".chosen-container").trigger("mousedown.chosen");
-          });
-      });
+      document.addEventListener('DOMContentLoaded', function() {
+        TLTomSelect.init(".chosen-select-artifact", { width: "35%" });
       });
       </script>
 

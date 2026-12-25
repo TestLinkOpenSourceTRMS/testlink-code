@@ -773,9 +773,8 @@
 <p>
 
 <script>
-/* Chosen Config */
-jQuery( document ).ready(function() {
-jQuery(".chosen-select").chosen({ width: "85%" , allow_single_deselect: true, search_contains: true});
-jQuery('select[data-cfield="list"]').chosen({ width: "85%" , allow_single_deselect: true, search_contains: true});
+document.addEventListener('DOMContentLoaded', function() {
+  TLTomSelect.init(".chosen-select", { width: "85%", allow_single_deselect: true });
+  TLTomSelect.init('select[data-cfield="list"]', { width: "85%", allow_single_deselect: true });
 });
 </script>

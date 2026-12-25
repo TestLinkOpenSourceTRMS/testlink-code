@@ -129,11 +129,9 @@ var pF_remove_keyword = remove_keyword;
       </td>  
 
       <script>
-      jQuery( document ).ready(
-        function() { 
-          jQuery(".chosen-add-keywords").chosen({ width: "75%", allow_single_deselect: true }); 
-        }
-      );
+      document.addEventListener('DOMContentLoaded', function() {
+        TLTomSelect.init(".chosen-add-keywords", { width: "75%", allow_single_deselect: true });
+      });
       </script>  
       {/if}
     </tr>

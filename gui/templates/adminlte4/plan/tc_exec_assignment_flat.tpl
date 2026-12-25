@@ -48,8 +48,8 @@ function check_action_precondition(container_id,action)
 }
 
 /**
- * Uses JQuery.
- * Needed if select uses chosen plugin !!!
+ * Uses Tom Select (replaces the legacy Chosen plugin).
+ * Re-syncs each combo after its value is changed.
  */
 function setComboIfCbx(oid,combo_id_prefix,oid4value)
 {
@@ -107,7 +107,7 @@ function setComboIfCbx(oid,combo_id_prefix,oid4value)
       }
       jQuery('#' + cb_id[idx]).val(cv);
     }  
-    jQuery('#' + cb_id[idx]).trigger("chosen:updated");  // needed by chosen
+    TLTomSelect.update('#' + cb_id[idx]);  // re-sync Tom Select after value change
   }
 }
 </script>
@@ -354,10 +354,9 @@ function setComboIfCbx(oid,combo_id_prefix,oid4value)
   
 </form>
 <script>
-jQuery( document ).ready(function() {
-jQuery(".chosen-select").chosen({ width: "100%", allow_single_deselect: true });
-jQuery(".chosen-bulk-select").chosen({ width: "100%", allow_single_deselect: true });
-
+document.addEventListener('DOMContentLoaded', function() {
+  TLTomSelect.init(".chosen-select", { width: "100%", allow_single_deselect: true });
+  TLTomSelect.init(".chosen-bulk-select", { width: "100%", allow_single_deselect: true });
 });
 </script>
 </body>

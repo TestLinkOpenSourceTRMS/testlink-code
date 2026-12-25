@@ -31,11 +31,9 @@ Purpose:
          DataTablesSelector="#item_view" DataTableslengthMenu=$ll}
 
 <script type="text/javascript">
-{if !$gui->testCasesTableView}
-  jQuery( document ).ready(function() {
-  jQuery(".chosen-select").chosen({ width: "50%", search_contains: true });
-  });
-{/if}
+document.addEventListener('DOMContentLoaded', function() {
+  TLTomSelect.init(".chosen-select", { width: "50%", search_contains: true });
+});
 
 
 var alert_box_title = "{$labels.warning|escape:'javascript'}";

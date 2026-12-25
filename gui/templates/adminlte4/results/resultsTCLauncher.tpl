@@ -14,8 +14,8 @@ GUI to ask user for filters, due to excesive amount of data
 {include file="inc_ext_js.tpl" bResetEXTCss=1}
 
 <script>
-jQuery( document ).ready(function() {
-jQuery(".chosen-select").chosen({ width: "100%" });
+document.addEventListener('DOMContentLoaded', function() {
+  TLTomSelect.init(".chosen-select", { width: "100%" });
 });
 </script>
 </head>

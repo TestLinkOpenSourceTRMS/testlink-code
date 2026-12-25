@@ -112,11 +112,9 @@ var pF_remove_platform = remove_platform;
       </td>  
 
       <script>
-      jQuery( document ).ready(
-        function() { 
-          jQuery(".chosen-add-platforms").chosen({ width: "75%", allow_single_deselect: true }); 
-        }
-      );
+      document.addEventListener('DOMContentLoaded', function() {
+        TLTomSelect.init(".chosen-add-platforms", { width: "75%", allow_single_deselect: true });
+      });
       </script>  
       {/if}
     </tr>

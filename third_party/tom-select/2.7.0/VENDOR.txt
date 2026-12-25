@@ -1,0 +1,48 @@
+Tom Select 2.7.0 - vendored for the AdminLTE 4 theme (Phase 6.1)
+
+Purpose
+-------
+Replaces Chosen (third_party/chosen/, 1.8.7, bundled, unmaintained) as the
+picker for <select> elements in the adminlte4 templates. Chosen is a jQuery
+plugin that TestLink has carried since 2014; Tom Select is the modern,
+jQuery-free successor (same original author) and is the replacement the
+migration plan (MIGRATION_dashio_to_adminlte4.md, Phase 6.1) specifies.
+
+Why 2.7.0
+---------
+Latest stable at vendoring time (2026-12-25), from the official npm package
+tom-select. No CDN: offline installs (TestLink is often intranet-only) must
+work, and the version must not drift.
+
+Source
+------
+- Registry entry: https://registry.npmjs.org/tom-select/latest (resolved to 2.7.0)
+- Tarball: https://registry.npmjs.org/tom-select/-/tom-select-2.7.0.tgz
+- Integrity: sha512-i/iuTfrzYfGPAILfgPdU9/CCSm8XcnomjO2bHjAcFQPV7od0ghVngjaMfB5x5Agkrpe+49/tK6soegrwWyi6Lg==
+- Tarball SHA256 (verified at download time):
+  0d3f538965e215cfc32e80cc08710bc11898ab02eaf014b7b10de1aa41463b79
+
+Files kept (browser bundles only; the node/esm/cjs/scss trees of the
+package were dropped - nothing in TestLink consumes them)
+---------------------------------------------------------
+- tom-select.complete.min.js   52525 bytes  5C1315FE8E62C7B9342CBF82C4D5454B83AB97D507A2E9803DBAEF72433438BC
+- tom-select.complete.js       159983 bytes 9CEAB476FF30E645F0B89571CA94573E84843CC3BFC59FC536E016C4B4B5985F
+- tom-select.bootstrap5.min.css 16472 bytes 4B819A8A46757F55122D93BD7AA2D2018DBA6A83466734C5C32322A2B4270353
+- tom-select.bootstrap5.css    18873 bytes 10A5F1358E5749A95305BF3F7ACDB3D9E32273E04055BE7A6DF64F7F2F6D2CAA
+- LICENSE (MIT), README.md, package.json
+
+The bootstrap5 CSS variant is used (the theme is Bootstrap 5.3.9); it sets
+form-control-compatible metrics on .ts-control so the pickers line up with
+the native inputs. The app layer (gui/themes/adminlte4/css/testlink.css)
+adds the TestLink-specific widths and focus ring on top.
+
+How it is loaded
+----------------
+- CSS:  third_party/tom-select/2.7.0/tom-select.bootstrap5.min.css
+- JS:   third_party/tom-select/2.7.0/tom-select.complete.min.js
+- Helper: gui/javascript/tl-tom-select.js (TLTomSelect.init/update/setValue)
+
+All three are included by gui/templates/adminlte4/include/inc_head.tpl and
+by workbench.tpl / frmInner.tpl - exactly where chosen.css /
+chosen.jquery.js were loaded before. The dashio tree (deleted in Phase 7)
+no longer references Chosen.

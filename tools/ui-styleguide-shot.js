@@ -26,7 +26,7 @@ const URL = pathToFileURL(path.join(ROOT, 'docs', 'ui-style-guide.html')).href;
     const info = await page.evaluate(() => ({
       htmlClass: document.documentElement.className,
       tokens: getComputedStyle(document.documentElement).getPropertyValue('--tl-control-h').trim(),
-      chosenBoxes: document.querySelectorAll('.chosen-container').length,
+      tomSelectBoxes: document.querySelectorAll('.ts-control').length,
       faLoaded: !!document.fonts && [...document.fonts].some(f => /Font Awesome/i.test(f.family) && f.status === 'loaded'),
       hOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
       bodyFont: getComputedStyle(document.body).fontFamily.split(',')[0],

@@ -17,8 +17,8 @@ Purpose: smarty template - form for move/copy container in test specification
 
 {include file="inc_head.tpl" openHead="yes"}
 <script type="text/javascript">
-jQuery( document ).ready(function() {
-jQuery(".chosen-select").chosen({ width: "50%", search_contains: true });
+document.addEventListener('DOMContentLoaded', function() {
+  TLTomSelect.init(".chosen-select", { width: "50%", search_contains: true });
 });
 </script>
 

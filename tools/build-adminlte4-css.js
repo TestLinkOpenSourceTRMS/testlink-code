@@ -87,13 +87,13 @@ div.workBack {
   margin-bottom: 1rem;
 }
 
-/* Chosen (jQuery plugin, kept in this phase) - sit inside the content */
-.chosen-container, .chosen-container-single .chosen-single {
+/* Tom Select (vanilla JS, replaced Chosen) - sit inside the content */
+.ts-control, .tom-select .ts-control {
   min-height: 34px;
   background: #fff;
 }
-.chosen-container .chosen-drop,
-.chosen-container-single .chosen-single {
+.ts-control .ts-dropdown,
+.ts-control {
   border: 1px solid #ced4da;
   border-radius: .25rem;
 }

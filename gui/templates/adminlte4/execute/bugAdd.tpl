@@ -95,23 +95,8 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
 </div>
 
 <script>
-jQuery( document ).ready(function() {
-jQuery(".chosen-select").chosen({ width: "35%" });
-
-// From https://github.com/harvesthq/chosen/issues/515
-jQuery(".chosen-select").each(function(){
-    //    take each select and put it as a child of the chosen container
-    //    this mean it'll position any validation messages correctly
-    jQuery(this).next(".chosen-container").prepend(jQuery(this).detach());
-
-    //    apply all the styles, personally, I've added this to my stylesheet
-    jQuery(this).attr("style","display:block!important; position:absolute; clip:rect(0,0,0,0)");
-
-    //    to all of these events, trigger the chosen to open and receive focus
-    jQuery(this).on("click focus keyup",function(event){
-        jQuery(this).closest(".chosen-container").trigger("mousedown.chosen");
-    });
-});
+document.addEventListener('DOMContentLoaded', function() {
+  TLTomSelect.init(".chosen-select", { width: "35%" });
 });
 </script>
 </body>

@@ -47,8 +47,8 @@ TestLink Open Source Project - http://testlink.sourceforge.net/
 
 {if $gui->buildInfoSet != ''}
 <script>
-jQuery( document ).ready(function() {
-jQuery(".chosen-select").chosen({ width: "100%" });
+document.addEventListener('DOMContentLoaded', function() {
+  TLTomSelect.init(".chosen-select", { width: "100%" });
 });
 
 

@@ -39,7 +39,10 @@ expected mid-migration - the leaf content is restyled per page in Phase 4.
     	<script type="text/javascript"
                 src="{$basehref}{$smarty.const.TL_JQUERY}" language="javascript"></script>
 
-    	<script type="text/javascript" src="{$basehref}third_party/chosen/chosen.jquery.js"></script>
+    	{* Phase 6.1: Chosen -> Tom Select (see VENDOR.txt in the vendor dir) *}
+    	<link rel="stylesheet" href="{$basehref}third_party/tom-select/2.7.0/tom-select.bootstrap5.min.css">
+    	<script type="text/javascript" src="{$basehref}third_party/tom-select/2.7.0/tom-select.complete.min.js"></script>
+    	<script type="text/javascript" src="{$basehref}gui/javascript/tl-tom-select.js"></script>
     	{include file="bootstrap.inc.tpl"}
     </head>
     <body class="workbench-body" style="margin:0;overflow:hidden;background:#f4f6f9;">

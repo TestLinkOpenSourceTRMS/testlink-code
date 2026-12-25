@@ -8,10 +8,11 @@
  * loaded here: they target the old Dashio markup (dcjq-*, sub-menu, #sidebar)
  * and would fight the AdminLTE treeview over the same #nav-accordion.
  *
- * The Bootstrap 3.4.1 bundle is kept: DataTables (Bootstrap 3 flavour) and
- * other legacy components still expect it on leaf pages (Phase 4 scope).
+ * Phase 7 follow-up: the Bootstrap 3.4.1 bundle that used to be loaded here
+ * is retired with the Dashio tree. The AdminLTE 4 dist (adminlte.min.css / .js)
+ * bundles Bootstrap 5; bootbox on leaf pages gets its $.fn.modal driver from
+ * bootstrap.inc.tpl (BS5 bundle + gui/javascript/bs5-jquery-modal-shim.js).
  *}
 
-<script src="{$basehref}third_party/bootstrap/3.4.1/js/bootstrap.min.js"></script>
 <script src="{$adminlteHomeURL}js/adminlte.min.js"></script>
 

@@ -217,9 +217,12 @@ var {$gui->dialogName} = new std_dialog('&refreshTree');
 {/if}
 
 
-<link rel="stylesheet" type="text/css" href="{$basehref}/third_party/DataTables-1.10.4/media/css/jquery.dataTables.TestLink.css">
-<script type="text/javascript" language="javascript" src="{$basehref}/third_party/DataTables-1.10.4/media/js/jquery.js"></script>
-<script type="text/javascript" language="javascript" src="{$basehref}/third_party/DataTables-1.10.4/media/js/jquery.dataTables.js"></script>
+{* Phase 7 follow-up: the inline DataTables 1.10.4 block that used to sit here
+   (jquery.dataTables.TestLink.css + a second, older jQuery 1.11.1 +
+   jquery.dataTables.js) is dead code: no page script ever calls
+   $('#relations').DataTable(), and the extra jQuery silently replaced the
+   app's jQuery 3.4.1 for everything loaded after it. Removed with the
+   retirement of third_party/DataTables-1.10.4. *}
 
 
 {include file="bootstrap.inc.tpl"}

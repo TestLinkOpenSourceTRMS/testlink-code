@@ -11,9 +11,9 @@
  * @internal important development notice
  * Because we use ext-js grid is important/critic that you consider
  * interaction bewteen:
- *                      exttable.class.php
- *                      ext_extensions.js
- *                      inc_ext_table.tpl
+ *                      dttable.class.php
+ *                      tl_datatable.js
+ *                      inc_dt_table.tpl
  *
  * in order to avoid 'surprises' with filter behaivour
  *  

@@ -557,7 +557,7 @@ function buildMailCfg(&$guiObj)
  *
  * @param map dataSet: data to be displayed on matrix
  *
- * return tlExtTable
+ * return tlDataTable
  *
  */
 function buildMatrix($dataSet, &$args, $platforms, $options = array(), $customFieldColumns = null)

@@ -168,7 +168,7 @@ function checkRights(&$db,&$user,$context = null)
  * Builds ext-js rich table to display matrix results
  *
  *
- * return tlExtTable
+ * return tlDataTable
  *
  */
 function buildMatrix(&$guiObj,&$argsObj,$forceFormat=null) {  

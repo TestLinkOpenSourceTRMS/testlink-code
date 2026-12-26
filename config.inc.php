@@ -540,6 +540,7 @@ $tlCfg->noExpDateUsers = array('admin');
 /**
  * OAUTH auth
  * Configure this on custom_config.inc.php
+ * See docs/OAUTH_CONFIGURATION.md for the provider setup guide.
  */
 
 $tlCfg->OAuthServers = array();
@@ -558,6 +559,9 @@ $tlCfg->OAuthServers = array();
 
 // Azure AD 
 // see cfg/oauth_samples/oauth.azuread.inc.php
+
+// Keycloak
+// see cfg/oauth_samples/oauth.keycloak.inc.php
 
 /**
  * Single Sign On authentication

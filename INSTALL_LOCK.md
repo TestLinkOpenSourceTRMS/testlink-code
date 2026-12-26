@@ -59,7 +59,7 @@ or delete the whole install/ directory.
                                              (delete install.lock to re-run;
                                               fresh DB only!)
 
-   app start (index.php / login.php / ltx.php / linkto.php / microsoftoauth.php)
+   app start (index.php / login.php / ltx.php / linkto.php)
        │
        ▼
    checkConfiguration()

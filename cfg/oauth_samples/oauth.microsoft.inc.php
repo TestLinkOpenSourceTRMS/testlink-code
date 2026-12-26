@@ -3,7 +3,7 @@
  * TestLink OAuth sample configuration: Microsoft
  *
  * Copy this file to cfg/ and include it from custom_config.inc.php:
- *   require_once(__DIR__ . '/oauth.microsoft.inc.php');
+ *   require_once(__DIR__ . '/cfg/oauth.microsoft.inc.php');
  *
  * Replace all placeholders with your Microsoft identity application settings.
  * Register the redirect_uri value exactly with Microsoft.

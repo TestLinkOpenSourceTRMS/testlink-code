@@ -3,7 +3,7 @@
  * TestLink OAuth sample configuration: Azure AD
  *
  * Copy this file to cfg/ and include it from custom_config.inc.php:
- *   require_once(__DIR__ . '/oauth.azuread.inc.php');
+ *   require_once(__DIR__ . '/cfg/oauth.azuread.inc.php');
  *
  * Replace all placeholders with your Azure AD application settings.
  * Register the redirect_uri value exactly with Azure AD.

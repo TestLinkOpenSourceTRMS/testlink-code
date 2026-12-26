@@ -62,34 +62,70 @@ switch($args->action)
 
 
   case 'oauth':
-    //If code is empty then break
-    if (!isset($_GET['code'])){
-        renderLoginScreen($gui);
-        die();
-    }
+    doSessionStart();
+    $oauthError = '';
+    $oauthCfg = null;
+    $oauthName = $args->oauth_name;
 
-    //Switch between oauth providers
-    if (!include_once('lib/functions/oauth_providers/'.$_GET['oauth'].'.php')) {
-        die("Oauth client doesn't exist");
-    }
-
-    $oau = config_get('OAuthServers');
-    foreach ($oau as $oprov) {
-      if (strcmp($oprov['oauth_name'],$_GET['oauth']) == 0){
-        $oauth_params = $oprov;
-        break;
+    if (!is_string($oauthName) || $oauthName === '') {
+      $oauthError = 'Invalid OAuth provider.';
+    } else if ($args->oauth_code === null || $args->oauth_code === '') {
+      $oauthError = 'OAuth authentication failed.';
+    } else {
+      $oauthCfg = getOAuthProviderCfg($oauthName, true);
+      if ($oauthCfg === null) {
+        $oauthError = 'Invalid OAuth provider.';
       }
     }
 
-    $user_token = oauth_get_token($oauth_params, $_GET['code']);
-    if($user_token->status['status'] == tl::OK) {
-      doSessionStart(true);
-      $op = doAuthorize($db,$user_token->options->user,'oauth',$user_token->options);
-      $doAuthPostProcess = true;
+    if ($oauthError === '') {
+      $stateOK = oauth_validate_state($args->oauth_state, $oauthName);
+      oauth_state_clear();
+      if (!$stateOK) {
+        $oauthError = 'Invalid OAuth state. Please try again.';
+      }
     } else {
-        $gui->note = $user_token->status['msg'];
-        renderLoginScreen($gui);
-        die();
+      oauth_state_clear();
+    }
+
+    if ($oauthError === '') {
+      $providerFile = __DIR__ . '/lib/functions/oauth_providers/' . $oauthName . '.php';
+      if (!is_file($providerFile)) {
+        $oauthError = 'Invalid OAuth provider.';
+      } else {
+        require_once($providerFile);
+        if (!function_exists('oauth_get_token')) {
+          $oauthError = 'OAuth authentication failed.';
+        } else {
+          $user_token = oauth_get_token($oauthCfg, $args->oauth_code);
+          if (is_object($user_token)
+              && isset($user_token->status['status'])
+              && $user_token->status['status'] == tl::OK
+              && isset($user_token->options)
+              && is_object($user_token->options)
+              && !empty($user_token->options->user)) {
+            doSessionStart(true);
+            if (!property_exists($user_token->options, 'doSessionExistsCheck')) {
+              $user_token->options->doSessionExistsCheck = false;
+            }
+            $op = doAuthorize($db,$user_token->options->user,'oauth',$user_token->options);
+            $doAuthPostProcess = true;
+            $gui->draw = true;
+          } else {
+            $oauthError = (is_object($user_token)
+              && isset($user_token->status['msg'])
+              && is_string($user_token->status['msg'])
+              && $user_token->status['msg'] !== '')
+              ? $user_token->status['msg'] : 'OAuth authentication failed.';
+          }
+        }
+      }
+    }
+
+    if ($oauthError !== '') {
+      $gui->note = $oauthError;
+      $gui->draw = true;
+      $doRenderLoginScreen = true;
     }
   break;
 
@@ -151,6 +187,8 @@ function init_args()
                    "loginform_token" => array(tlInputParameter::STRING_N, 0, 255),
                    "viewer" => array(tlInputParameter::STRING_N, 0, 3),
                    "oauth" => array(tlInputParameter::STRING_N,0,100),
+                   "code" => array(tlInputParameter::STRING_N, 0, 4000),
+                   "state" => array(tlInputParameter::STRING_N, 0, 100),
                   );
   $pParams = R_PARAMS($iParams);
 
@@ -166,6 +204,18 @@ function init_args()
   $args->loginform_token = urldecode($pParams['loginform_token']);
 
   $args->viewer = $pParams['viewer']; 
+  $args->oauth_name = null;
+  $args->oauth_code = null;
+  $args->oauth_state = null;
+
+  $oauthParam = trim((string)$pParams['oauth']);
+  $oauthCode = trim((string)$pParams['code']);
+  $oauthState = trim((string)$pParams['state']);
+  $oauthStateProvider = '';
+  if ($oauthState !== '' && strpos($oauthState, '$$$') !== false) {
+    $stateParts = explode('$$$', $oauthState, 2);
+    $oauthStateProvider = $stateParts[0];
+  }
 
   $k2c = array('ajaxcheck' => 'do','ajaxlogin' => 'do');
   if (isset($k2c[$pParams['action']])) 
@@ -176,15 +226,55 @@ function init_args()
   {
     $args->action = 'doLogin';
   } 
-  else if (!is_null($pParams['oauth']) && $pParams['oauth'])
+  else if ($oauthParam !== '')
   {
     $args->action = 'oauth';
+    $args->oauth_name = $oauthParam;
+    $args->oauth_code = $oauthCode;
+    $args->oauth_state = $oauthState;
+  }
+  else if ($oauthCode !== '' && $oauthStateProvider !== '')
+  {
+    $args->action = 'oauth';
+    $args->oauth_name = $oauthStateProvider;
+    $args->oauth_code = $oauthCode;
+    $args->oauth_state = $oauthState;
   }
   else
   {
     $args->action = 'loginform';
   }
+
+  if ($args->action === 'oauth') {
+    $args->oauth_name = validateOauth($args->oauth_name);
+  }
   return $args;
+}
+
+/**
+ * Resolve and whitelist an OAuth provider against enabled configuration.
+ *
+ * @param string $name
+ * @return string|null canonical lowercase provider name, or null when invalid
+ */
+function validateOauth($name)
+{
+  $name = trim((string)$name);
+  if ($name === '') {
+    return null;
+  }
+
+  $oauthCfg = getOAuthProviderCfg($name, true);
+  if ($oauthCfg === null) {
+    return null;
+  }
+
+  $canonical = oauth_provider_name($oauthCfg);
+  if ($canonical === '' || !in_array($canonical, oauth_supported_providers(), true)) {
+    return null;
+  }
+
+  return $canonical;
 }
 
 /**
@@ -211,13 +301,23 @@ function init_gui(&$db,$args)
   // Oauth buttons
   $oau = config_get('OAuthServers');
   $gui->oauth = array();
-  foreach ($oau as $oauth_prov) {
-    if ($oauth_prov['oauth_enabled']) {
-        $name = $oauth_prov['oauth_name'];
-        $gui->oauth[$name] = new stdClass();
-        $gui->oauth[$name]->name = ucfirst($name);
-        $gui->oauth[$name]->link = oauth_link($oauth_prov);
-        $gui->oauth[$name]->icon = $oauth_prov['oauth_icon'];
+  if (is_array($oau)) {
+    foreach ($oau as $oauth_prov) {
+      if (!is_array($oauth_prov) || empty($oauth_prov['oauth_enabled'])) {
+        continue;
+      }
+      $name = oauth_provider_name($oauth_prov);
+      if ($name === '' || !in_array($name, oauth_supported_providers(), true)) {
+        continue;
+      }
+      $link = oauth_link($oauth_prov);
+      if ($link === '') {
+        continue;
+      }
+      $gui->oauth[$name] = new stdClass();
+      $gui->oauth[$name]->name = ucfirst($name);
+      $gui->oauth[$name]->link = $link;
+      $gui->oauth[$name]->icon = $name . '.png';
     }
   }
 

@@ -103,6 +103,7 @@ try {
 
     case 'microsoft':
     case 'azuread':
+    case 'keycloak':
       if (empty($cfg['oauth_url']) || empty($cfg['oauth_client_id']) || empty($cfg['oauth_scope'])) {
         throw new RuntimeException('Missing OAuth provider configuration.');
       }
@@ -119,7 +120,7 @@ try {
         if (!empty($cfg['oauth_domain'])) {
           $oap['domain_hint'] = $cfg['oauth_domain'];
         }
-      } else {
+      } elseif ($oauth2Name === 'microsoft') {
         if (!empty($cfg['oauth_force_single'])) {
           $oap['prompt'] = 'consent';
         }

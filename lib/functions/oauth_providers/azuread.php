@@ -6,87 +6,126 @@
  * @filesource  azuread.php
  *
  * Azure OAUTH API (authentication)
- *
- * @internal revisions
- *
  */
 
-// Get token
-function oauth_get_token($authCfg, $code) {
+require_once __DIR__ . '/../../../vendor/autoload.php';
+require_once __DIR__ . '/../oauth_api.php';
 
-  $result = new stdClass();
-  $result->status = array('status' => tl::OK, 'msg' => null);
-
-  // Params to get token
-  $oauthParams = array(
-    'code'          => $code,
-    'grant_type'    => $authCfg['oauth_grant_type'],
-    'client_id'     => $authCfg['oauth_client_id'],
-    'client_secret' => $authCfg['oauth_client_secret']
-  );
-
-  $oauthParams['redirect_uri'] = trim($authCfg['redirect_uri']);     
-  if( isset($_SERVER['HTTPS']) ) {
-    $oauthParams['redirect_uri'] = 
-      str_replace('http://', 'https://', $oauthParams['redirect_uri']);  
-  }  
-
-  $token_curl = curl_init();
-  curl_setopt($token_curl, CURLOPT_URL, $authCfg['token_url']);
-  curl_setopt($token_curl, CURLOPT_POST, 1);
-  curl_setopt($token_curl, CURLOPT_POSTFIELDS, http_build_query($oauthParams));
-  curl_setopt($token_curl, CURLOPT_RETURNTRANSFER, true);
-  curl_setopt($token_curl, CURLOPT_SSL_VERIFYPEER, false);
-  $result_token_curl = curl_exec($token_curl);
-  $tokenInfo = json_decode($result_token_curl, true);
-
-  // To get user principal name, given name, and surname from token endpoint, Directory.ReadWriteAll permission is required.
-  // However, it is too much to give Write permission, so if you get them via the graph API, only User.Read and Email.Read will be sufficient.
-  $graph_curl = curl_init();
-  $graph_api_header = [
-    'Content-Type: application/json',
-    'Authorization: Bearer ' . $tokenInfo['access_token']
-  ];
-  curl_setopt($graph_curl, CURLOPT_URL, 'https://graph.microsoft.com/v1.0/me');
-  curl_setopt($graph_curl, CURLOPT_HTTPHEADER, $graph_api_header);
-  curl_setopt($graph_curl, CURLOPT_RETURNTRANSFER, true);
-  curl_setopt($graph_curl, CURLOPT_SSL_VERIFYPEER, false);
-  $result_graph_curl = curl_exec($graph_curl);
-  $userInfo = json_decode($result_graph_curl, true);
-
-  // At this point we may turn to the user_info endpoint for additional information
-  // but for now, we are going to ignore it, as all neccessary information is available
-  // in the id_token
-  if (isset($tokenInfo['id_token'])){
-    list($header, $payload, $signature) = explode(".", $tokenInfo['id_token']);
-    $jwtInfo = json_decode(base64_decode ($payload), true);
-
-    if (isset($jwtInfo['oid'])){
-      if (isset($authCfg['oauth_domain'])) {
-        $domain = substr(strrchr($userInfo['userPrincipalName'], "@"), 1);
-        if ($domain !== $authCfg['oauth_domain']){
-          $result->status['msg'] = 
-          "TestLink Oauth policy - User email domain:$domain does not 
-           match \$authCfg['oauth_domain']:{$authCfg['oauth_domain']} ";
-          $result->status['status'] = tl::ERROR;
-        }
-      }
-    } else {
-      $result->status['msg'] = 'TestLink - User ID is empty';
-      $result->status['status'] = tl::ERROR;
-    }
-
-    $options = new stdClass();
-    $options->givenName = $userInfo['givenName'];
-    $options->familyName = $userInfo['surname'];
-    $options->user = $userInfo['userPrincipalName'];
-    $options->auth = 'oauth';
-
-    $result->options = $options;
-  } else {
-    $result->status['msg'] = 'TestLink - An error occurred during get token e'.$result_curl.'e';
-    $result->status['status'] = tl::ERROR;
+/**
+ * Retrieve the Azure AD user profile using the authorization code.
+ *
+ * @param array $authCfg
+ * @param string $code
+ * @return stdClass
+ */
+function oauth_get_token($authCfg, $code)
+{
+  $redirectUri = oauth_redirect_uri($authCfg);
+  $code = trim((string)$code);
+  if ($redirectUri === '' || $code === '' || empty($authCfg['oauth_client_id'])
+      || empty($authCfg['oauth_client_secret']) || empty($authCfg['token_url'])
+      || empty($authCfg['oauth_profile'])) {
+    return oauth_result_error('OAuth provider is not configured correctly.');
   }
 
-  return $result;
+  try {
+    $oauthParams = array(
+      'code' => $code,
+      'grant_type' => !empty($authCfg['oauth_grant_type'])
+        ? $authCfg['oauth_grant_type'] : 'authorization_code',
+      'client_id' => $authCfg['oauth_client_id'],
+      'client_secret' => $authCfg['oauth_client_secret'],
+      'redirect_uri' => $redirectUri
+    );
+    if (!empty($authCfg['oauth_scope'])) {
+      $oauthParams['scope'] = $authCfg['oauth_scope'];
+    }
+
+    $tokenResponse = oauth_http_request(
+      $authCfg['token_url'],
+      'POST',
+      array('Accept: application/json'),
+      http_build_query($oauthParams)
+    );
+    if (!$tokenResponse['ok']) {
+      return oauth_result_error('An error occurred during getting token.');
+    }
+
+    $tokenInfo = json_decode($tokenResponse['body'], true);
+    if (!is_array($tokenInfo) || empty($tokenInfo['access_token'])
+        || empty($tokenInfo['id_token']) || !is_string($tokenInfo['id_token'])) {
+      return oauth_result_error('An error occurred during getting token.');
+    }
+
+    $jwtParts = explode('.', $tokenInfo['id_token']);
+    if (count($jwtParts) < 2) {
+      return oauth_result_error('TestLink - User ID is empty');
+    }
+    $payload = $jwtParts[1];
+    $remainder = strlen($payload) % 4;
+    if ($remainder > 0) {
+      $payload .= str_repeat('=', 4 - $remainder);
+    }
+    $decodedPayload = base64_decode(strtr($payload, '-_', '+/'), true);
+    $jwtInfo = $decodedPayload === false ? null : json_decode($decodedPayload, true);
+    if (!is_array($jwtInfo) || empty($jwtInfo['oid'])) {
+      return oauth_result_error('TestLink - User ID is empty');
+    }
+
+    $profileResponse = oauth_http_request(
+      $authCfg['oauth_profile'],
+      'GET',
+      array('Content-Type: application/json', 'Authorization: Bearer ' . $tokenInfo['access_token'])
+    );
+    if (!$profileResponse['ok']) {
+      return oauth_result_error('Unable to retrieve user profile.');
+    }
+
+    $userInfo = json_decode($profileResponse['body'], true);
+    if (!is_array($userInfo)) {
+      return oauth_result_error('Unable to retrieve user profile.');
+    }
+
+    $email = '';
+    foreach (array('email', 'mail', 'userPrincipalName') as $key) {
+      if (!empty($userInfo[$key])) {
+        $email = trim((string)$userInfo[$key]);
+        break;
+      }
+    }
+    if ($email === '') {
+      return oauth_result_error('User ID is empty');
+    }
+
+    $allowedDomain = isset($authCfg['oauth_domain']) ? $authCfg['oauth_domain'] : '';
+    if (!oauth_email_domain_allowed($email, $allowedDomain)) {
+      return oauth_result_error('OAuth user email domain is not allowed.');
+    }
+
+    $result = oauth_result_ok();
+    $result->options = new stdClass();
+    $givenName = '';
+    foreach (array('given_name', 'givenName') as $key) {
+      if (!empty($userInfo[$key])) {
+        $givenName = trim((string)$userInfo[$key]);
+        break;
+      }
+    }
+    $familyName = '';
+    foreach (array('family_name', 'surname') as $key) {
+      if (!empty($userInfo[$key])) {
+        $familyName = trim((string)$userInfo[$key]);
+        break;
+      }
+    }
+    $result->options->givenName = $givenName;
+    $result->options->familyName = $familyName;
+    $result->options->user = $email;
+    $result->options->email = $email;
+    $result->options->login = $email;
+    $result->options->auth = 'oauth';
+    return $result;
+  } catch (\Throwable $e) {
+    return oauth_result_error('Unable to authenticate with Azure AD.');
+  }
 }

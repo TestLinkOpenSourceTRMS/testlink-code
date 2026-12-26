@@ -46,8 +46,8 @@ function doAuthorize(&$db,$login,$pwd,$options=null) {
   } 
 
   $isOauth = false;
-  if( property_exists($options, 'auth') ) {
-    $isOauth = strpos($options->auth,'oauth') !== false;
+  if( is_object($options) && property_exists($options, 'auth') ) {
+    $isOauth = strpos((string)$options->auth,'oauth') !== false;
   }
 
   $loginExists = false;
@@ -110,11 +110,17 @@ function doAuthorize(&$db,$login,$pwd,$options=null) {
     $user->isActive = true;
 
     if ($isOauth){
-      $forceUserCreation = true;
-      $user->authentication = 'OAUTH';
-      $user->emailAddress = $login;
-      $user->firstName = $options->givenName;
-      $user->lastName = $options->familyName;
+      if ($login === '') {
+        $result['msg'] = 'OAuth authentication failed: missing email address.';
+      } else {
+        $forceUserCreation = true;
+        $user->authentication = 'OAUTH';
+        $user->emailAddress = $login;
+        $user->firstName = (is_object($options) && isset($options->givenName))
+          ? (string)$options->givenName : '';
+        $user->lastName = (is_object($options) && isset($options->familyName))
+          ? (string)$options->familyName : '';
+      }
     
     } else {
       if( $authCfg['ldap_automatic_user_creation'] ) {
@@ -134,8 +140,22 @@ function doAuthorize(&$db,$login,$pwd,$options=null) {
     }  
 
     if( $forceUserCreation ) {
-      // Anyway, write a password on the DB.
-      $fake = 'the quick brown fox jumps over the lazy dog';
+      // first & last name are mandatory
+      $user->firstName = trim((string)$user->firstName);
+      $user->lastName = trim((string)$user->lastName);
+      $porsi = explode('@', (string)$user->emailAddress, 2);
+      $localPart = trim($porsi[0]);
+      $domainPart = isset($porsi[1]) ? trim($porsi[1]) : '';
+
+      if ($user->firstName == '') {
+        $user->firstName = 'DynGen ' . ($localPart !== '' ? $localPart : 'User');
+      }
+      if ($user->lastName == '') {
+        $user->lastName = 'DynGen ' . ($domainPart !== '' ? $domainPart : ($localPart !== '' ? $localPart : 'User'));
+      }
+
+      // Anyway, write an unguessable password on the DB.
+      $fake = bin2hex(random_bytes(32));
       $user->setPassword( $fake );  
       $doLogin = ($user->writeToDB($db) == tl::OK);
     }
@@ -172,7 +192,7 @@ function doAuthorize(&$db,$login,$pwd,$options=null) {
     tlSetCookie($ckObj);
 
     // Disallow two sessions within one browser
-    if ($options->doSessionExistsCheck && 
+    if (is_object($options) && !empty($options->doSessionExistsCheck) &&
         isset($_SESSION['currentUser']) && !is_null($_SESSION['currentUser'])) {
       $result['msg'] = lang_get('login_msg_session_exists1') . 
                        ' <a style="color:white;" href="logout.php">' . 
@@ -371,7 +391,7 @@ function doSSOWebServerVar(&$dbHandler,$authCfg=null)
 
     $rs = $dbHandler->get_recordset($sql);
     
-    $login_exists = !is_null($rs) && ($accountQty =count($rs)) == 1;
+    $login_exists = !is_null($rs) && ($accountQty =count((array)$rs)) == 1;
     $loginKO = true;
 
     if( $login_exists  ) {
@@ -418,7 +438,7 @@ function doSessionSetUp(&$dbHandler,&$userObj) {
 
   $ckObj = new stdClass();
   $ckObj->name = config_get('auth_cookie');
-  $ckObj->value = $user->getSecurityCookie();
+  $ckObj->value = $userObj->getSecurityCookie();
   $ckObj->expire = $expireOnBrowserClose = false;
   tlSetCookie($ckObj);
 

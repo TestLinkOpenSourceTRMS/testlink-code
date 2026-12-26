@@ -97,29 +97,43 @@ If you are going to re-import an XML file to update its test case data, the
 system might run out of memory. [The original issue][mem] was resolved with
 a `memory_limit` value of 256MB.
 
-### Oauth configuration
+### OAuth configuration
 
-Since 1.9.17 there is new authorization method - using OAuth providers.
-Authentication against multiple oauth providers is supported.
-Currently it configured to work with Google OAuth and Github, but you can add
-any OAuth server that support protocol 2.0 and 2-step authentication.
+TestLink supports OAuth login with GitHub, Google, GitLab, Microsoft,
+Azure AD, and Keycloak. You can enable one or more providers at the same time.
+Only these providers are supported.
 
-#### There are some restrictions in using OAuth:
-1. OAuth should not be specified as Default Authentication method
-2. If user does not exist in DB and you try to login through oauth - userID
-will be saved to db with special auth type. And for secure reasons you can't
-logon via regular email/password into Testlink.
-3. If user already exists in DB then you can logon via password or via OAuth
+See [docs/OAUTH_CONFIGURATION.md](docs/OAUTH_CONFIGURATION.md) for the full
+setup guide. It contains the application registration steps for each provider,
+all configuration options, and troubleshooting.
 
-#### To configure OAuth you should set in config provided by OAuth provider
- oauth_client_id - id of OAuth program
- oauth_client_secret - secret code
- oauth_grant_type - authorization_code is default value
- oauth_url - url of OAuth server
- token_url - url for getting token
- oauth_profile - url of OAuth profile page
+Sample configuration files are in `cfg/oauth_samples/`. Include the needed
+files from `custom_config.inc.php`, for example:
 
- oauth_grant_type, oauth_scope - specific parameters for several OAuth providers. They are not necessary
+```php
+require_once(__DIR__ . '/cfg/oauth.github.inc.php');
+```
+
+#### Restrictions and behavior
+1. Do not set OAuth as the default authentication method.
+2. A new OAuth user is stored with authentication type `OAUTH` and gets a
+random password. The user cannot log in with a TestLink password.
+3. TestLink matches OAuth users by email address. An existing user with the
+same email address can log in with OAuth. The existing password login stays
+available when that authentication method is enabled.
+4. Each provider must return an email address. Use `oauth_domain` to limit
+login to one email domain where the provider supports this option.
+
+#### Common configuration options
+- `oauth_enabled` - set to `true` to enable the provider
+- `oauth_name` - provider name: `github`, `google`, `gitlab`, `microsoft`, `azuread`, or `keycloak`
+- `oauth_client_id` - client ID from the OAuth application
+- `oauth_client_secret` - client secret from the OAuth application
+- `redirect_uri` - exact callback URL registered with the provider
+
+Microsoft, Azure AD, and Keycloak also use `oauth_url`, `token_url`,
+`oauth_profile`, `oauth_scope`, and `oauth_grant_type`. See the sample files
+and the guide for all provider options.
 
 ### Changes on LDAP CONFIGURATION
 

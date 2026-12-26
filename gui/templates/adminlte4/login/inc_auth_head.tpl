@@ -18,12 +18,12 @@ Use it right after the <html> tag:
   <link rel="stylesheet" href="{$adminlteHomeURL}css/adminlte.min.css">
   <link rel="stylesheet" href="{$fontawesomeHomeURL}/css/all.min.css">
   {* auth page card, header, footer (see "Auth pages" in gui/themes/adminlte4/css/testlink.css) *}
-  <link rel="stylesheet" href="{$basehref}gui/themes/adminlte4/css/testlink.css?v=2">
+  <link rel="stylesheet" href="{$basehref}gui/themes/adminlte4/css/testlink.css?v=3">
   {* Consistent UI layer: opt in while the global switch is on. The card keeps its
      own brand layout; this layer aligns the form controls and buttons with the
      rest of the admin UI. *}
   {if $tlUiEnabled|default:false}
-  <link rel="stylesheet" href="{$basehref}gui/themes/adminlte4/css/tl-ui.css?v=33">
+  <link rel="stylesheet" href="{$basehref}gui/themes/adminlte4/css/tl-ui.css?v=34">
   <script type="text/javascript">document.documentElement.classList.add('tl-ui');</script>
   {/if}
 </head>

@@ -125,7 +125,7 @@ parent.tl4Shell.toggleSidebar().
                   target="{$topBrowsingContext}"
                   action="index.php?action=projectChange" method="post">
               <span class="switcher-label me-1">{$labels.testproject}</span>
-              <select name="tproject_id" class="form-select form-select-sm"
+              <select id="tl-nav-project-select" name="tproject_id" class="form-select form-select-sm"
                       onchange="this.form.submit();">
                 {foreach key=item_id item=tproject_name from=$gui->testProjects}
                 <option value="{$item_id}" title="{$tproject_name|escape}"

@@ -36,7 +36,7 @@ editorType: used to understand if code for tinymce need to be loaded
 	{* Consistent UI layer (Phase 19: the default for every page that includes this head).
 	   The only switch is the global flag $tlCfg->gui->tl_ui_enabled. *}
 	{if $tlUiEnabled|default:false}
-	<link rel="stylesheet" href="{$basehref}gui/themes/adminlte4/css/tl-ui.css?v=33">
+	<link rel="stylesheet" href="{$basehref}gui/themes/adminlte4/css/tl-ui.css?v=34">
 	<script type="text/javascript">document.documentElement.classList.add('tl-ui');</script>
 	{/if}
 	
@@ -72,7 +72,7 @@ editorType: used to understand if code for tinymce need to be loaded
 	{*   allow_single_deselect, search_contains, auto_submit) and the *}
 	{*   TLTomSelect.update() refresh API. *}
 	<script type="text/javascript" src="{$basehref}third_party/tom-select/2.7.0/tom-select.complete.min.js"></script>
-	<script type="text/javascript" src="{$basehref}gui/javascript/tl-tom-select.js"></script>
+	<script type="text/javascript" src="{$basehref}gui/javascript/tl-tom-select.js?v=1"></script>
  
   {$tproject_id = 0}
 	{$tplan_id = 0}

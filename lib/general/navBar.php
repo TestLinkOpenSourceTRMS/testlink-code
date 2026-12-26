@@ -200,6 +200,11 @@ function initializeGui(&$db,&$args,$context) {
   // sizes its own navbar to the same value (frame.css .shell-header inline).
   $gui->navbar_height = config_get('navbar_height');
 
+  // The navbar is the single source of truth for the test project (and, within
+  // it, the test plan). It persists the project in the testProjectMemory.<uid>
+  // cookie (tlSetCookie below) and the shell (index.php) stamps it onto every
+  // page URL; pages resolve it once (see usersAssign.php::resolveContext). No
+  // separate nav_* echo is needed.
   $gui->viewer = $args->viewer;
 
   $gui->plugins = array();

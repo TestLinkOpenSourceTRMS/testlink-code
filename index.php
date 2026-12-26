@@ -141,6 +141,25 @@ function initGui(&$dbH,&$argsObj) {
   $sso = ($argsObj->ssodisable ? '&ssodisable' : '');
   $gui->logout = 'logout.php?viewer=' . $sso;
 
+  // NAVBAR-owns-context (docs/PLAN_navbar_owns_context_tpid_tplan.md): the shell
+  // is the single writer of the context into a page URL. When the incoming
+  // request carries no tproject_id (a bare deep-link / F5), default to the
+  // project the NAVBAR last persisted (testProjectMemory.<uid> cookie) rather
+  // than the alphabetically-first accessible project, so a direct load
+  // reproduces the navbar selection. A valid request tproject_id still wins.
+  if (intval($argsObj->tproject_id) == 0 && intval($argsObj->user->dbID) > 0) {
+    $ckCfg = config_get('cookie');
+    $ckName = $ckCfg->testProjectMemory . $argsObj->user->dbID;
+    $prjSet = is_array($gui->prjSet) ? $gui->prjSet : array();
+    if (isset($_COOKIE[$ckName]) && intval($_COOKIE[$ckName]) > 0
+        && array_key_exists(intval($_COOKIE[$ckName]), $prjSet)) {
+      $argsObj->tproject_id = intval($_COOKIE[$ckName]);
+      if (intval($argsObj->current_tproject_id) == 0) {
+        $argsObj->current_tproject_id = $argsObj->tproject_id;
+      }
+    }
+  }
+
   $gui->current_tproject_id = $argsObj->current_tproject_id;
   if( $argsObj->current_tproject_id == 0 ) {
     $gui->current_tproject_id = $argsObj->tproject_id;
@@ -172,6 +191,11 @@ function initGui(&$dbH,&$argsObj) {
   $gui->mainframe .= "tproject_id={$gui->tproject_id}&" .
                      "tplan_id={$gui->tplan_id}{$activateMenu}{$projView}";
 
+  // NAVBAR-owns-context: the mainframe URL now carries the navbar value as the
+  // page's own tproject_id / tplan_id (above). The previous separate
+  // nav_tproject_id / nav_tplan_id channel is gone - a page needs only its own
+  // params; the page's single resolver (usersAssign.php::resolveContext) turns
+  // them + the navbar cookie into the one context.
 
   return $gui;
 }

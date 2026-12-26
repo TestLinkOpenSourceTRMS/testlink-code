@@ -35,12 +35,12 @@ Layout:
   <link rel="stylesheet" href="{$adminlteHomeURL}css/adminlte.min.css">
   <link rel="stylesheet" href="{$fontawesomeHomeURL}/css/all.min.css">
   {* AdminLTE chrome overrides (sidebar / top bar / workbench)*}
-  <link rel="stylesheet" href="{$basehref}gui/themes/adminlte4/css/testlink.css?v=2">
+  <link rel="stylesheet" href="{$basehref}gui/themes/adminlte4/css/testlink.css?v=3">
   <link rel="stylesheet" type="text/css" href="{$basehref}gui/themes/adminlte4/css/frame.css?v=1">
 
   {* Consistent UI layer (Phase 13): same kill switch as inc_head.tpl. *}
   {if $tlUiEnabled|default:false}
-  <link rel="stylesheet" href="{$basehref}gui/themes/adminlte4/css/tl-ui.css?v=33">
+  <link rel="stylesheet" href="{$basehref}gui/themes/adminlte4/css/tl-ui.css?v=34">
   {/if}
 </head>
 <body class="mainframe-body" style="margin:0;overflow:hidden;background:#f4f6f9;">

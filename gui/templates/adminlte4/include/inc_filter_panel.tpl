@@ -412,8 +412,7 @@
                               selected=$control->filters.filter_assigned_user.selected}
         </select>
 
-        <br/>
-        <br />
+        <div class="mt-2">
         <input type="checkbox"
                id="filter_assigned_user_include_unassigned"
                name="filter_assigned_user_include_unassigned"
@@ -422,7 +421,10 @@
                       checked="checked"
                    {/if}
             />
-        {$labels.include_unassigned_testcases}
+        <label for="filter_assigned_user_include_unassigned" class="ms-1">
+          {$labels.include_unassigned_testcases}
+        </label>
+        </div>
       {/if}
 
       </td>

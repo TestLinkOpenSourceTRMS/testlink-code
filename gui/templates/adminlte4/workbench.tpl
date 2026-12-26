@@ -38,7 +38,7 @@ frmInner.tpl (AdminLTE 4 chrome CSS + adminlte4 frame.css flex layout).
     	{* Phase 6.1: Chosen -> Tom Select (see VENDOR.txt in the vendor dir) *}
     	<link rel="stylesheet" href="{$basehref}third_party/tom-select/2.7.0/tom-select.bootstrap5.min.css">
     	<script type="text/javascript" src="{$basehref}third_party/tom-select/2.7.0/tom-select.complete.min.js"></script>
-    	<script type="text/javascript" src="{$basehref}gui/javascript/tl-tom-select.js"></script>
+    	<script type="text/javascript" src="{$basehref}gui/javascript/tl-tom-select.js?v=1"></script>
     	{include file="bootstrap.inc.tpl"}
 
     	{* AdminLTE 4 core JS: drives the sidebar sub-menu treeview (see aside.tpl) *}

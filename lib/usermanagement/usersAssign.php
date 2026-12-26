@@ -123,7 +123,6 @@ switch ($assignRolesFor) {
 $gui->grants = getGrantsForUserMgmt($db,$args->user,$target->testprojectID,-1);
 $gui->accessTypeImg = '';
 
-
 if(is_null($gui->features) || count($gui->features) == 0) {
   $gui->features = null;
   if( $gui->user_feedback == '' ) {
@@ -339,15 +338,102 @@ function init_args(&$dbH)
     $args->per_page = $defaultPerPage;
   }
 
-  // Warning: 
-  // This value is used when doing Test Plan role assignment
+  $args->user = $_SESSION['currentUser'];
+  $args->userID = $args->user->dbID;
+
+  // ---------------------------------------------------------------------------
+  // NAVBAR-owns-context architecture
+  // (docs/PLAN_navbar_owns_context_tpid_tplan.md).
+  //
+  // Only the NAVBAR may change tproject_id / tplan_id. This page is a pure
+  // consumer: it resolves the context exactly ONCE, for BOTH feature types, and
+  // the body, the tab menu, the rights check and every re-GET link share that
+  // single value. Resolution order (first match wins; each candidate is
+  // validated against get_accessible_for_user() so access is never widened):
+  //   1. request tproject_id  - the navbar value, stamped by the shell
+  //                             (index.php) or echoed back by this page's links;
+  //   2. session cookie       - the project the navbar last persisted
+  //                             (testProjectMemory.<uid>);
+  //   3. first accessible     - last resort (no shell, no cookie).
+  // ---------------------------------------------------------------------------
+  resolveContext($dbH, $args);
+
+  // Warning:
+  // This value is used when doing Test Plan role assignment. It is set from the
+  // RESOLVED project (resolveContext), not the raw request, so body / tabs /
+  // rights / links all agree on one project.
   $args->testprojectID = $args->tproject_id;
   $args->testprojectName = testproject::getName($dbH,$args->tproject_id);
   $args->testplanID = $args->tplan_id;
 
-  $args->user = $_SESSION['currentUser'];
-  $args->userID = $args->user->dbID;
-    
+  return $args;
+}
+
+/**
+ * Resolve the single test project / test plan context for this page.
+ *
+ * Implements the "NAVBAR owns the context" rule (see
+ * docs/PLAN_navbar_owns_context_tpid_tplan.md): the navbar is the only writer
+ * of tproject_id / tplan_id; this function is the one place the page turns the
+ * incoming request + the navbar's persisted project into a single, rights-
+ * validated pair. Applied to both feature types so the body, the tab menu, the
+ * rights check and the re-GET links never disagree.
+ *
+ * Resolution order (first match wins; each candidate is checked against
+ * get_accessible_for_user() so access can never be widened):
+ *   1. request tproject_id  - the navbar selection (shell-stamped or echoed
+ *                             back by changeFeature / the re-GET links);
+ *   2. testProjectMemory cookie - the project the navbar last persisted;
+ *   3. first accessible project - last resort.
+ *
+ * A tplan_id that does not belong to the resolved project is stale and is
+ * cleared, keeping the test plan list / menu links consistent.
+ *
+ * @param object $dbH  adodb db handle
+ * @param object $args the args object (modified in place); needs ->userID
+ * @return object the same $args, with ->tproject_id / ->tplan_id resolved
+ */
+function resolveContext(&$dbH, $args) {
+  $tprojectMgr = new testproject($dbH);
+  $accessible = array_keys(
+    $tprojectMgr->get_accessible_for_user($args->userID,
+      array('output' => 'map_of_map_full')));
+
+  // 1. request value (the navbar selection, stamped by the shell / echoed by links).
+  $resolvedProject = 0;
+  if (in_array(intval($args->tproject_id), $accessible, true)) {
+    $resolvedProject = intval($args->tproject_id);
+  }
+
+  // 2. navbar session cookie (the project the navbar last persisted).
+  if ($resolvedProject == 0) {
+    $ckCfg = config_get('cookie');
+    $ckName = $ckCfg->testProjectMemory . $args->userID;
+    if (isset($_COOKIE[$ckName]) && in_array(intval($_COOKIE[$ckName]), $accessible, true)) {
+      $resolvedProject = intval($_COOKIE[$ckName]);
+    }
+  }
+
+  // 3. first accessible project (last resort).
+  if ($resolvedProject == 0 && count($accessible) > 0) {
+    $resolvedProject = $accessible[0];
+  }
+
+  if ($resolvedProject > 0) {
+    $args->tproject_id = $resolvedProject;
+
+    // A tplan_id carried from another project's page is stale (it does not
+    // belong to the resolved project) - clear it so the test plan list / menu
+    // links are consistent with the active project.
+    if (intval($args->tplan_id) > 0) {
+      $tplanInfo = (new testplan($dbH))->get_by_id(intval($args->tplan_id),
+        array('output' => 'testPlanFields', 'testPlanFields' => 'testproject_id'));
+      if (is_null($tplanInfo) || intval($tplanInfo['testproject_id']) != $resolvedProject) {
+        $args->tplan_id = 0;
+      }
+    }
+  }
+
   return $args;
 }
 
@@ -365,15 +451,24 @@ function checkRights(&$db,&$user)
     
   // Two checks needed:
   // First on current test project without using test plan rights
-  // if this fails then check again adding current test plan
-  $answers->testplan_user_role_assignment = $user->hasRight($db,"testplan_user_role_assignment",$args->testprojectID,-1);
+  // if this fails then check again adding current test plan.
+  // The project here is the ONE resolved by init_args() -> resolveContext()
+  // (request tproject_id -> navbar cookie -> first accessible), so this rights
+  // check shares exactly the project the body / tabs / links use. On a fresh
+  // tab click the page's own tproject_id may be empty; resolveContext() has
+  // already normalised it, so $args->testprojectID is valid for every feature.
+  $rightsTprojectID = $args->testprojectID;
+
+  $answers->testplan_user_role_assignment = $user->hasRight($db,"testplan_user_role_assignment",$rightsTprojectID,-1);
   if ($answers->testplan_user_role_assignment != "yes") {
     $targetTestPlanID = null;
     if ($args->featureType == 'testplan') {
       $targetTestPlanID = $args->featureID;
     }
 
-    $cx = array('tproject_id' => null,
+    // check against the resolved test project (not null) so the test plan is
+    // looked up under the project it actually belongs to
+    $cx = array('tproject_id' => $rightsTprojectID,
                 'tplan_id' => $targetTestPlanID,
                 'checkPublicPrivateAttr' => false);
     $answers->testplan_user_role_assignment = 
@@ -746,7 +841,12 @@ function doUpdate(&$dbHandler,&$argsObj,&$featureMgr)
 function initializeGui(&$dbHandler,$argsObj)
 {
   $gui = new stdClass();
-  
+
+  // NAVBAR-OWNS-PROJECT: the gui project/plan are the RESOLVED values (init_args
+  // already normalised $args->tproject_id to the navbar project). Using them
+  // here - instead of the raw request value - keeps the body, the tab menu
+  // (menu.inc.tpl) and the re-GET links on a single consistent project, and
+  // removes the split-brain where $gui->tproject_id diverged from the tabs.
   $gui->tproject_id = $argsObj->tproject_id;
   $gui->tplan_id = $argsObj->tplan_id;
   $gui->tproject_name = $argsObj->testprojectName;

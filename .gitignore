@@ -36,6 +36,9 @@ config_db.inc.php-2.0
 /tools/verify_*
 /tools/p12-optin.js
 /tools/p12_final_check.js
+# Playwright test run output
+test-results/
+
 # Before/after captures and per-phase verification output (regenerate with tools/ui-matrix.js)
 /docs/dp*-verify/
 /docs/ui-consistency/p[0-9]*-*/

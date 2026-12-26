@@ -314,27 +314,37 @@ html.tl-ui .form-check-input {
   border-color: var(--tl-checkbox-border);
 }
 
-/* Tom Select: same border, radius, height and focus ring as the inputs above */
-html.tl-ui .ts-control,
-html.tl-ui .ts-control__dropdown,
-html.tl-ui .ts-control--multiple .ts-control__input {
+/* Tom Select 2.7.0 (markup: .ts-wrapper[.single|.multi] > .ts-control > input/.item):
+   same border, radius, height and focus ring as the inputs above.
+   Keep the chevron background tom-select.bootstrap5.css paints on
+   .ts-wrapper.single .ts-control, so do not reset background-image here. */
+html.tl-ui .ts-wrapper {
+  min-height: 0;
+}
+html.tl-ui .ts-control {
   min-height: var(--tl-control-h);
   box-sizing: border-box;
-  background-image: none;
   background-color: #fff;
   border: 1px solid var(--tl-border);
   border-radius: var(--tl-radius);
   box-shadow: none;
 }
-html.tl-ui .ts-control--multiple .ts-control__input {
-  padding: 1px 4px;
-}
-html.tl-ui .ts-control--single .ts-control__input {
-  line-height: calc(var(--tl-control-h) - 2px);
+html.tl-ui .ts-wrapper.single .ts-control {
   height: var(--tl-control-h);
+  padding: .25rem .5rem;
+  font-size: var(--tl-fs-sm);
+  line-height: 1.4;
 }
-html.tl-ui .ts-control--focus .ts-control,
-html.tl-ui .ts-control--single .ts-control--focus {
+html.tl-ui .ts-wrapper.multi .ts-control {
+  padding: 1px 4px;
+  font-size: var(--tl-fs-sm);
+  line-height: 1.4;
+}
+html.tl-ui .ts-control > input {
+  font-size: inherit;
+  line-height: inherit;
+}
+html.tl-ui .ts-wrapper.focus .ts-control {
   border-color: #86b7fe;
   box-shadow: 0 0 0 .2rem rgba(var(--bs-primary-rgb), .25);
 }
@@ -570,7 +580,7 @@ html.tl-ui legend.x-fieldset-header {
 /* form tables: label and control on one baseline. The legacy 4 px top margin
    on inputs is already cleared above. Data tables that only show text keep
    their current vertical alignment (Phase 8 owns the table look). */
-html.tl-ui table tr:has(> th):has(> td :is(input:not([type=hidden]), select, textarea, .chosen-container, .ts-control, .ts-dropdown) > :is(th, td) {
+html.tl-ui table tr:has(> th):has(> td :is(input:not([type=hidden]), select, textarea, .chosen-container, .ts-control, .ts-dropdown)) > :is(th, td) {
   vertical-align: middle;
   padding-top: var(--tl-space-1);
   padding-bottom: var(--tl-space-1);
@@ -634,13 +644,12 @@ html.tl-ui table tr:has(> th):has(> td input) td > img {
 }
 
 /* Tom Select placeholder stays visible; dropdown internals are otherwise unchanged */
-html.tl-ui .ts-control--single .ts-placeholder,
-html.tl-ui .ts-control--multiple .ts-control__input .placeholder,
-html.tl-ui .ts-control--multiple .ts-control__input input.placeholder {
+html.tl-ui .ts-wrapper.single .ts-control > input::placeholder,
+html.tl-ui .ts-wrapper.multi .ts-control > input::placeholder {
   color: var(--bs-secondary-color);
 }
-html.tl-ui .ts-control--disabled .ts-control,
-html.tl-ui .ts-control--disabled .ts-control__input {
+html.tl-ui .ts-wrapper.disabled .ts-control,
+html.tl-ui .ts-wrapper.disabled .ts-control > input {
   background-color: var(--bs-secondary-bg);
   color: var(--bs-secondary-color);
 }

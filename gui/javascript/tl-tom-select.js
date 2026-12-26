@@ -12,9 +12,9 @@ templates call:
                                  search_contains: true, auto_submit: true });
 
 Option translation (Chosen -> Tom Select):
-  width: "NN%"            -> controlClass "tl-ts-wNN" (CSS sets the width)
-                             + a fallback inline width in case the theme CSS
-                             is missing (e.g. custom deployments).
+  width: "NN%"            -> "tl-ts-wNN" class on wrapper and control,
+                             plus the inline width on the native <select>
+                             (Tom Select copies it to the wrapper).
   allow_single_deselect   -> allowEmptyOption: true  (placeholder = "Choose...")
   search_contains: true   -> filter: (item, data) => text.includes(query)
                              (Chosen's default substring matching)
@@ -82,38 +82,37 @@ three include sites Chosen previously occupied.
       if (el.getAttribute('data-tl-ts-init') !== null) { return; } // already initialized
       el.setAttribute('data-tl-ts-init', '1');
 
+      var isMultiple = el.multiple === true;
       var o = {
-        // Keep the native element in place and style it; Tom Select wraps it.
-        controlClass: 'form-select tl-ts-ctl',
+        // Keep Tom Select's default class names: .ts-wrapper gives position
+        // relative, min-height and the state classes (.single/.multi/.focus),
+        // .ts-control draws the border, flex row and the single chevron.
+        // Replacing them breaks the control and the dropdown position.
+        wrapperClass: 'ts-wrapper tl-ts-wrap',
+        controlClass: 'ts-control tl-ts-ctl',
         placeholder: (el.getAttribute('data-placeholder') !== null
           ? el.getAttribute('data-placeholder')
-          : (el.multiple ? null : 'Choose...')),
-        allowEmptyOption: opts.allow_single_deselect === true,
+          : (isMultiple ? 'Select Some Options' : 'Choose...')),
+        // Chosen hid the placeholder once items were selected (single and multi).
+        hidePlaceholder: true,
+        // Chosen's allow_single_deselect only applies to single selects.
+        allowEmptyOption: !isMultiple && opts.allow_single_deselect === true,
         // Chosen always matched on substring (search_contains was the
         // common usage); keep it the default here for parity.
-        filter: makeFilter()
+        filter: makeFilter(),
+        // Chosen offered a search box on single selects that already had a
+        // selection; Tom Select needs the dropdown_input plugin for that.
+        // Multi selects already have an inline input - no plugin needed.
+        plugins: isMultiple ? [] : ['dropdown_input']
       };
-
-      // allow_single_deselect also needs an empty option to select.
-      if (opts.allow_single_deselect === true) {
-        var hasEmpty = Array.prototype.some.call(el.options, function (op) {
-          return op.value === '';
-        });
-        if (!hasEmpty) {
-          var empty = document.createElement('option');
-          empty.value = '';
-          empty.textContent = '';
-          el.insertBefore(empty, el.firstChild);
-        }
-      }
 
       var width = opts.width;
       if (width) {
         var w = toPct(width);
         var cls = 'tl-ts-w' + Math.round(parseFloat(w) || 100);
         o.controlClass += ' ' + cls;
-        o.wrapperClass = 'tl-ts-wrap ' + cls;
-        // Fallback for deployments where the theme CSS did not ship.
+        o.wrapperClass += ' ' + cls;
+        // Tom Select copies the native select's inline width to the wrapper.
         el.style.width = w;
       }
 
@@ -145,17 +144,7 @@ three include sites Chosen previously occupied.
    */
   function update(selector) {
     var el = typeof selector === 'string' ? document.querySelector(selector) : selector;
-    if (!el) { return; }
-    var ts = (typeof jQuery !== 'undefined' && window.jQuery)
-      ? jQuery(el).data('tl-tomselect')
-      : el._tomselect;
-    if (ts && typeof ts.refreshOptions === 'function') {
-      ts.refreshOptions(false);
-    }
-    if (ts && typeof ts.sync === 'function') {
-      // No-op guard: sync() re-reads the DOM options into the instance.
-      try { ts.refreshItems(); } catch (e) { /* older instance */ }
-    }
+    if (el && el.tomselect) { el.tomselect.sync(); }
   }
 
   /*
@@ -182,4 +171,10 @@ three include sites Chosen previously occupied.
     setValue: setValue,
     version: TS_VERSION
   };
+
+  // The navbar test-project switcher (navBar.tpl #tl-nav-project-select) uses
+  // its plain inline onchange="this.form.submit()" to post
+  // index.php?action=projectChange. The selected project is the single source
+  // of truth for the whole shell (see docs/PLAN_usersAssign_letter_filter_tpid.md,
+  // "NAVBAR-OWNS-PROJECT"); no client-side interception is required.
 })(window);

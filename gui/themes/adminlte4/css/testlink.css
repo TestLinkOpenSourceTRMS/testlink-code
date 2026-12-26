@@ -1402,14 +1402,15 @@ div.workBack {
 }
 
 /* Tom Select (vanilla JS, replaced Chosen) - sit inside the content */
-.ts-control, .tom-select .ts-control {
-  min-height: 34px;
-  background: #fff;
-}
-.ts-control .ts-dropdown,
 .ts-control {
+  min-height: 34px;
+  background-color: #fff;
   border: 1px solid #ced4da;
   border-radius: .25rem;
+}
+.ts-dropdown {
+  border: 1px solid #ced4da;
+  border-radius: 0 0 .25rem .25rem;
 }
 
 /* DataTables: the item_view table is the primary data grid; keep it full width */
@@ -1615,14 +1616,13 @@ div.workBack {
 }
 
 /* Tom Select (multi select) looks like a Bootstrap input */
-.tl-assign-exec .ts-control--multiple .ts-control__input {
+.tl-assign-exec .ts-wrapper.multi .ts-control {
   min-height: 34px;
   padding: 2px 4px;
-  background-image: none;
   border: 1px solid #ced4da;
   border-radius: .25rem;
 }
-.tl-assign-exec .ts-control--multiple .ts-control--focus .ts-control {
+.tl-assign-exec .ts-wrapper.multi.focus .ts-control {
   border-color: #86b7fe;
   box-shadow: 0 0 0 .2rem rgba(13,110,253,.25);
 }
@@ -1891,4 +1891,61 @@ body.login-page .login-card form.auth-form .input-group-text {
 }
 .btn-close-white {
   filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+/* ==========================================================================
+   User management: "Assign Test Project roles" / "Assign Test Plan roles"
+   (gui/templates/adminlte4/usermanagement/usersAssign.tpl)
+   Plan: docs/PLAN_adminlte4_users_assign_ux.md
+   Scoped to #users-assign (div.workBack of that page), so no other page
+   changes. The same template renders both assign tabs.
+   ========================================================================== */
+
+/* (1) The letter-chip count numbers read black on the light chips.
+   (The chips themselves are real Bootstrap 5 buttons now: btn-sm
+   btn-outline-secondary, set in the template.) */
+#users-assign .btn-toolbar .badge {
+  color: #000;
+}
+/* dark theme: black text on a dark badge would vanish; keep it readable */
+html[data-bs-theme="dark"] #users-assign .btn-toolbar .badge {
+  color: #fff;
+}
+
+/* (2) The role table header has the theme data-table header look
+   (the Phase 8 look of tl-ui.css, which this table - it carries
+   Bootstrap's .table class - is exempt from by design): primary
+   background, white text, no legacy gradient.
+   NOTE: the legacy rule "table.common th" above (line ~396) paints every
+   th of this table #CDDEF3 + a gradient image; its specificity (0,2,1)
+   plus position beats "thead.thead-dark th" (0,2,1), so the header is
+   overridden with a higher-specificity scoped selector. */
+#users-assign thead.thead-dark th {
+  padding: .35rem .5rem;
+  background: var(--tl-table-head, var(--bs-primary, #0d6efd));
+  background-image: none;
+  color: var(--tl-table-head-text, #fff);
+  font: var(--tl-fw-heading, 600) var(--tl-fs-sm, .875rem)/1.3 var(--tl-font, var(--bs-font-sans-serif));
+  text-align: left;
+  vertical-align: middle;
+  border: 1px solid var(--tl-table-head, var(--bs-primary, #0d6efd));
+  border-bottom-color: rgba(255, 255, 255, .35);
+}
+
+/* (3) A clear, consistent gap between the role table (or its pagination
+   footer) and the Update button row. Explicit value (not --tl-space-2)
+   so it is predictable across themes; large enough that the button
+   does not read as part of the table. The global .groupBtn rule in
+   tl-ui.css is NOT changed. */
+#users-assign .ua-actions {
+  margin-top: 1.5rem;
+}
+
+/* (4) Gap between the filter toolbar (chips + user search) and the
+   Test Project / Test Plan / Set-roles form table, so the two blocks
+   read as separate sections. Targets only the 3-row form table
+   (first <table> inside the panel-body), not the role table below.
+   Plan: docs/PLAN_adminlte4_assign_spacing_v2.md */
+#users-assign .panel .panel-body > table:first-of-type {
+  margin-top: 1rem;
 }

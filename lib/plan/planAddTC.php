@@ -29,7 +29,7 @@ $req_mgr = new requirement_mgr($db);
 $req_spec_mgr = new requirement_spec_mgr($db);
 
 $templateCfg = templateConfiguration();
-$args = init_args($db,$tplan_mgr);
+$args = init_args($db,$tplan_mgr,$tproject_mgr);
 $gui = initializeGui($db,$args,$tplan_mgr,$tcase_mgr);
 
 // exception
@@ -396,7 +396,7 @@ if($do_display) {
 /**
  *
  */
-function init_args(&$dbH,&$tplanMgr)
+function init_args(&$dbH,&$tplanMgr,&$tproject_mgr)
 {
   $_REQUEST = strings_stripSlashes($_REQUEST);
 

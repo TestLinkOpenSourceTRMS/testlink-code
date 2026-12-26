@@ -90,7 +90,7 @@ function toggleRowByClass(oid,className,displayCheckOn,displayCheckOff,displayVa
 {$my_feature_name=''}
 
 {include file="usermanagement/menu.inc.tpl"}
-<div class="workBack">
+<div class="workBack" id="users-assign">
 
 {include file="inc_update.tpl" result=$result 
          item=$gui->featureType action=$action 
@@ -112,13 +112,13 @@ during refresh feature, and then we have a bad refresh on page getting a bug.
       <div class="panel-body">
         <div class="btn-toolbar" role="toolbar">
           <div class="btn-group">
-            <a class="btn btn-xs btn-default {if $gui->pager->filter == 'ALL'}active{/if}"
-               href="{$basehref}lib/usermanagement/usersAssign.php?featureType={$gui->featureType}&amp;featureID={$gui->featureID}&amp;search={$gui->pager->search|escape:urlencode}">
+            <a class="btn btn-sm btn-outline-secondary {if $gui->pager->filter == 'ALL'}active{/if}"
+               href="{$basehref}lib/usermanagement/usersAssign.php?featureType={$gui->featureType}&amp;featureID={$gui->featureID}&amp;tproject_id={$gui->tproject_id}&amp;tplan_id={$gui->tplan_id}&amp;search={$gui->pager->search|escape:urlencode}">
                {$labels.filter_all} <span class="badge">{$gui->pager->all_count}</span></a>
             {foreach item=ch from=array_merge(array('A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z','0','1','2','3','4','5','6','7','8','9'))}
 {if isset($gui->pager->letter_counts.$ch)}
-                <a class="btn btn-xs btn-default {if $gui->pager->filter == $ch}active{/if}"
-                   href="{$basehref}lib/usermanagement/usersAssign.php?featureType={$gui->featureType}&amp;featureID={$gui->featureID}&amp;filter={$ch}&amp;search={$gui->pager->search|escape:urlencode}">
+                <a class="btn btn-sm btn-outline-secondary {if $gui->pager->filter == $ch}active{/if}"
+                   href="{$basehref}lib/usermanagement/usersAssign.php?featureType={$gui->featureType}&amp;featureID={$gui->featureID}&amp;tproject_id={$gui->tproject_id}&amp;tplan_id={$gui->tplan_id}&amp;filter={$ch}&amp;search={$gui->pager->search|escape:urlencode}">
                    {$ch} <span class="badge">{$gui->pager->letter_counts.$ch}</span></a>
 {/if}
 {/foreach}
@@ -129,6 +129,8 @@ during refresh feature, and then we have a bad refresh on page getting a bug.
             <input type="hidden" name="featureType" value="{$gui->featureType}" />
             <input type="hidden" name="featureID" value="{$gui->featureID}" />
             <input type="hidden" name="filter" value="{$gui->pager->filter}" />
+            <input type="hidden" name="tproject_id" value="{$gui->tproject_id}" />
+            <input type="hidden" name="tplan_id" value="{$gui->tplan_id}" />
             <label for="userSearchInput">{$labels.User}:</label>
             <input id="userSearchInput" type="text" name="search" value="{$gui->pager->search|escape}"
                    placeholder="{$labels.search_user_hint}" />
@@ -154,8 +156,11 @@ during refresh feature, and then we have a bad refresh on page getting a bug.
 	<input type="hidden" name="search" value="{$gui->pager->search}" />
 	<input type="hidden" name="per_page" value="{$gui->pager->per_page}" />
 
-	<input type="hidden" name="tproject_id" value="{$gui->tproject_id}" />
-	<input type="hidden" name="tplan_id" value="{$gui->tplan_id}" />
+	{* id on these two fields: changeFeature() (testlink_library.js) reads them to
+	   echo the resolved project/plan back so switching the feature never leaves
+	   the navbar project. *}
+	<input type="hidden" id="ctx_tproject_id" name="tproject_id" value="{$gui->tproject_id}" />
+	<input type="hidden" id="ctx_tplan_id" name="tplan_id" value="{$gui->tplan_id}" />
 
   {$styleLH="padding: 0px 30px 10px 5px;"}
   <div class="panel panel-default" style="background-color: #EAEAED;">
@@ -300,7 +305,7 @@ during refresh feature, and then we have a bad refresh on page getting a bug.
     <div class="groupBtn" style="text-align:right;">
       <ul class="pagination pagination-sm" style="margin: 0;">
         <li {if !$gui->pager->has_prev}class="disabled"{/if}>
-          <a {if $gui->pager->has_prev}href="{$basehref}lib/usermanagement/usersAssign.php?featureType={$gui->featureType}&amp;featureID={$gui->featureID}&amp;filter={$gui->pager->filter}&amp;search={$gui->pager->search|escape:urlencode}&amp;page_number={$gui->pager->page_number - 1}""{/if}>
+          <a {if $gui->pager->has_prev}href="{$basehref}lib/usermanagement/usersAssign.php?featureType={$gui->featureType}&amp;featureID={$gui->featureID}&amp;tproject_id={$gui->tproject_id}&amp;tplan_id={$gui->tplan_id}&amp;filter={$gui->pager->filter}&amp;search={$gui->pager->search|escape:urlencode}&amp;page_number={$gui->pager->page_number - 1}""{/if}>
             &laquo; {$labels.prev_page}</a>
         </li>
         {foreach item=pl from=$gui->pager->page_links}
@@ -308,13 +313,13 @@ during refresh feature, and then we have a bad refresh on page getting a bug.
             <li class="disabled"><a>&hellip;</a></li>
           {else}
             <li {if $pl.active}class="active"{/if}>
-              <a {if !$pl.active}href="{$basehref}lib/usermanagement/usersAssign.php?featureType={$gui->featureType}&amp;featureID={$gui->featureID}&amp;filter={$gui->pager->filter}&amp;search={$gui->pager->search|escape:urlencode}&amp;page_number={$pl.page}""{/if}>
+              <a {if !$pl.active}href="{$basehref}lib/usermanagement/usersAssign.php?featureType={$gui->featureType}&amp;featureID={$gui->featureID}&amp;tproject_id={$gui->tproject_id}&amp;tplan_id={$gui->tplan_id}&amp;filter={$gui->pager->filter}&amp;search={$gui->pager->search|escape:urlencode}&amp;page_number={$pl.page}""{/if}>
                 {$pl.label|escape}</a>
             </li>
           {/if}
         {/foreach}
         <li {if !$gui->pager->has_next}class="disabled"{/if}>
-          <a {if $gui->pager->has_next}href="{$basehref}lib/usermanagement/usersAssign.php?featureType={$gui->featureType}&amp;featureID={$gui->featureID}&amp;filter={$gui->pager->filter}&amp;search={$gui->pager->search|escape:urlencode}&amp;page_number={$gui->pager->page_number + 1}""{/if}>
+          <a {if $gui->pager->has_next}href="{$basehref}lib/usermanagement/usersAssign.php?featureType={$gui->featureType}&amp;featureID={$gui->featureID}&amp;tproject_id={$gui->tproject_id}&amp;tplan_id={$gui->tplan_id}&amp;filter={$gui->pager->filter}&amp;search={$gui->pager->search|escape:urlencode}&amp;page_number={$gui->pager->page_number + 1}""{/if}>
             {$labels.next_page} &raquo;</a>
         </li>
       </ul>
@@ -323,7 +328,7 @@ during refresh feature, and then we have a bad refresh on page getting a bug.
    </div> 	
    	
    	
-   	<div class="groupBtn">	
+   	<div class="groupBtn ua-actions">	
     	{if $tlCfg->demoMode}
 			{$labels.warn_demo}
 		{else}	
@@ -335,5 +340,6 @@ during refresh feature, and then we have a bad refresh on page getting a bug.
   </form>
 {/if} {* if $gui->features *}
 </div>
+
 </body>
 </html>

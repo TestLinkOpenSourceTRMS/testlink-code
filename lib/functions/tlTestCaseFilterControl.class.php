@@ -1236,7 +1236,15 @@ class tlTestCaseFilterControl extends tlFilterControl {
       $this->testplan_mgr = new testplan($this->db);
     }
     
-    $this->args->reset_filters = true;
+    // Force reset on initial load (no filter form submitted) in plan_mode and
+    // execution_mode, where a stale test plan selection from a previous page
+    // must not carry over.  When the filter form itself submits (caller=
+    // filter_panel), reset_filters is already false from init_args() and must
+    // not be overridden, or all filter values would be cleared.
+    $isFilterFormSubmit = isset($_REQUEST['caller']) && $_REQUEST['caller'] == 'filter_panel';
+    if ($this->mode != 'plan_add_mode' && !$isFilterFormSubmit) {
+      $this->args->reset_filters = true;
+    }
 
     $testplans = $this->user->getAccessibleTestPlans($this->db, $this->args->testproject_id);
     

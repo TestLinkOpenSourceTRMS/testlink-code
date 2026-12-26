@@ -418,8 +418,19 @@ function changeFeature(feature)
   fID = tmp.value;
   if(fID)
   {
-    location = fRoot+"lib/usermanagement/usersAssign.php?featureType="+feature+"&featureID="+fID;
-  } 
+    // NAVBAR-owns-context (docs/PLAN_navbar_owns_context_tpid_tplan.md):
+    // echo the page's project / plan back (they are the navbar values). Without
+    // this, changing the feature navigates to a URL with no tproject_id, so the
+    // page re-resolves the project from scratch and can land on a different
+    // project than the one selected in the navbar. The values live in the two
+    // hidden form fields (ctx_tproject_id / ctx_tplan_id), always present on
+    // this page.
+    var tpid = document.getElementById('ctx_tproject_id');
+    var tid  = document.getElementById('ctx_tplan_id');
+    var ctx  = (tpid ? '&tproject_id=' + encodeURIComponent(tpid.value) : '') +
+               (tid  ? '&tplan_id=' + encodeURIComponent(tid.value) : '');
+    location = fRoot+"lib/usermanagement/usersAssign.php?featureType="+feature+"&featureID="+fID+ctx;
+  }
 }
 
 /**

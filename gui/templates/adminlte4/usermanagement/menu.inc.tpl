@@ -10,6 +10,10 @@ include to generate menu when managing users and roles
 CTX {$context}
 *}
 
+{* NAVBAR-OWNS-PROJECT: $gui->tproject_id / tplan_id are already the resolved
+   (navbar) project, set by initializeGui() from the values normalised by
+   init_args(). All menu links therefore point at the project selected in the
+   NAVBAR - no per-link fallback needed. *}
 {$tproject_id = $gui->tproject_id}
 {$tplan_id = $gui->tplan_id}
 {$context="tproject_id=$tproject_id&tplan_id=$tplan_id"}
